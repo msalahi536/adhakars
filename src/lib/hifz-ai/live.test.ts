@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { buildReference, check, checkReached, type CheckResult, type Reference, type WordResult } from "./checker";
+import { buildReference, check, checkReached, judgeWord, type CheckResult, type Reference, type WordResult } from "./checker";
 import { QuranIndex } from "./quran-index";
 import { detectElsewhere, withoutOpeners } from "./smart";
 
@@ -307,4 +307,10 @@ describe("strict mode: other riwayat read against Hafs", () => {
   test("a light letter made heavy: ذَٰلِكَ with ظ", () => expect(one(2, 2, 1, (p) => p.replace("ذ", "ظ"))).toBe("wrong:letter"));
   test("Warsh's tas-hil in ءَأَنذَرْتَهُمْ", () => expect(one(2, 6, 6, (p) => p.replace("ءَءَ", "ءَٲ"))).toBe("wrong:tashil"));
   test("heavy/light swaps are forgiven when strict mode is off", () => expect(one(2, 2, 1, (p) => p.replace("ذ", "ظ"), false)).toBe("correct"));
+});
+
+describe("a short word's swapped letter must be heard clearly", () => {
+  // Al-Baqarah 285: لَا heard "مَا" with the م at 61% - the sure vowel hid it in the average
+  test("unsure letter -> unsure", () => expect(judgeWord("لَاا", "مَاا", 0.9, 0.61).status).toBe("unsure"));
+  test("clear letter -> wrong", () => expect(judgeWord("لَاا", "مَاا", 0.97, 0.95).status).toBe("wrong"));
 });

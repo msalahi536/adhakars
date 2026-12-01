@@ -294,20 +294,23 @@ function judgeLev(a: string[], b: string[]): number {
   return prev[b.length];
 }
 
-export function judgeWord(expected: string, heardTxt: string, wconf: number): WordJudgement {
+/** wconf: the model's average confidence over the word's sounds; lconf: its LOWEST confidence on a
+ *  letter (not a vowel) of the word - one unsure letter in a short word (لَا heard "مَا" at 61%) is
+ *  hidden by the sure vowels around it in the average. */
+export function judgeWord(expected: string, heardTxt: string, wconf: number, lconf: number = wconf): WordJudgement {
   // the tanween / ikhfa nasal (ں) is tajweed, not memory: said or not, judge whichever fits better
   const nasal = (c: string) => (c === "ں" ? "ن" : c);
   const heardSk = skeleton(heardTxt).map(nasal);
   const full = skeleton(expected).map(nasal);
   const bare = skeleton(expected).filter((c) => c !== "ں");
-  const a = judgeSkeleton(expected, full, heardTxt, heardSk, wconf);
+  const a = judgeSkeleton(expected, full, heardTxt, heardSk, wconf, lconf);
   if (bare.length === full.length) return a;
-  const b = judgeSkeleton(expected, bare, heardTxt, heardSk, wconf);
+  const b = judgeSkeleton(expected, bare, heardTxt, heardSk, wconf, lconf);
   const rank = (x: WordJudgement) => ["correct", "unsure", "wrong", "skipped"].indexOf(x.status) * 10 + x.strays.length;
   return rank(b) < rank(a) ? b : a;
 }
 
-function judgeSkeleton(expected: string, expSk: string[], heardTxt: string, heardSk: string[], wconf: number): WordJudgement {
+function judgeSkeleton(expected: string, expSk: string[], heardTxt: string, heardSk: string[], wconf: number, lconf: number): WordJudgement {
   if (heardSk.length === 0) {
     // a short word's long vowel heard in its place (وَلَا / وَمَا said quickly: the model caught only
     // the "aa"): something was said there, so not a skip. A skipped word leaves no sound at all.
@@ -355,7 +358,9 @@ function judgeSkeleton(expected: string, expSk: string[], heardTxt: string, hear
     // (رَبَّهُم said as "مِن") make it a different word.
     const onlyMissing = hard === L - (b - a) && extraCons === 0;
     const need = L <= 2 && !added ? 0.85 : 0.6; // a swapped sound in a 1-2 letter word needs a surer model
-    status = wconf >= need && !onlyMissing ? "wrong" : "unsure";
+    // ...and in a 1-2 letter word the swapped letter itself must be heard clearly (not just its vowel)
+    const conf = L <= 2 && !added ? Math.min(wconf, Math.max(lconf, 0.75)) : wconf;
+    status = conf >= need && !onlyMissing ? "wrong" : "unsure";
   } else status = "unsure";
   const strays: string[][] = [];
   if (hard < L) for (const piece of [heardSk.slice(0, a), heardSk.slice(b)]) if (piece.length >= 3) strays.push(piece);
