@@ -49,6 +49,13 @@ export function wordsWorth(sk: string[]): boolean {
   return solid >= 2 || (sk.length >= TRACKER.minExtra && solid >= 1);
 }
 /** Exactly one letter differs, the letters are not alike or soft, and the model was sure of it. */
+/** the model's lowest confidence on a letter of a word (vowels, the nasal ں and the bounce ڇ left out) */
+export function letterConf(heard: { c: string; p: number }[]): number {
+  let m = 1;
+  for (const h of heard) if (h.c.trim() && !isVowel(h.c) && h.c !== "ں" && h.c !== "ڇ") m = Math.min(m, h.p);
+  return m;
+}
+
 export function letterSwap(expected: string, heard: { c: string; p: number }[], minConf = TRACKER.swapConf): boolean {
   const nasal = (c: string) => (c === "ں" ? "ن" : c);
   const exp = skeleton(expected).map(nasal);
@@ -641,7 +648,7 @@ export class RecitationTracker {
       }
       const heardTxt = js.map((j) => tail[j]).join("");
       const wconf = js.length ? js.reduce((t, j) => t + rconf[base + j], 0) / js.length : 1;
-      const jw = judgeWord(expected, heardTxt, wconf);
+      const jw = judgeWord(expected, heardTxt, wconf, letterConf(js.map((j) => ({ c: tail[j], p: rconf[base + j] }))));
       let status: WordStatus = jw.status;
       // one clear letter swapped (ٱلصِّرَاطَ said with ز): the word judge leaves a single change in a
       // longer word as "unsure" (the model mishears now and then), but when the model is sure of the
@@ -833,7 +840,7 @@ export class RecitationTracker {
           continue;
         }
         const wconf = js.length ? js.reduce((t, j) => t + rconf[base + j], 0) / js.length : 1;
-        const jw = judgeWord(expected, heardTxt, wconf);
+        const jw = judgeWord(expected, heardTxt, wconf, letterConf(js.map((j) => ({ c: rec[base + j] ?? "", p: rconf[base + j] }))));
         // not final yet: a mistake shows once the reciter has moved past it (committed)
         if (jw.status === "correct") { shown.set(o.word, { key: w.key, text: w.text, status: "correct", expected, heard: heardTxt, ...range }); liveAt = o.word; }
         else if (!jw.skippedOutright) { shown.set(o.word, { key: w.key, text: w.text, status: "unsure", expected, heard: heardTxt, ...range }); liveAt = o.word; }
