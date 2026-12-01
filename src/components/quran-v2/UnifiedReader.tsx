@@ -20,7 +20,7 @@ import {VoiceConsent} from "@/components/quran-voice/VoiceConsent";
 import {EchoMode} from "@/components/hifz/EchoMode";
 import {ReaderPage} from "./ReaderPage";
 import {ReaderMistakes,ReaderNavigation,ReaderReciters,ReaderSettings,ReaderSheet,type ReaderPreferences,type ReadingLocation} from "./ReaderSheets";
-import {adjacentPage,nextLayout,pageRanges,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
+import {adjacentPage,nextLayout,pageRanges,sessionRanges,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
 import {useReaderVoice} from "./use-reader-voice";
 import {useRecitationAudioSession,withRecitationAudioSession} from "@/lib/recitation-audio-session";
 import {SilenceMonitor} from "./SilenceMonitor";
@@ -90,7 +90,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       }).catch(()=>setError("Couldn’t locate that ayah. Keep reading or retry."));
     },
     position:(p:FollowPosition)=>{if(!p.locked)return;const token=++locationGeneration.current;setHighlight(p.key);setReadingKey(`${p.sura}:${p.aya}`);void followLocation(p.sura,p.aya,p.word).then(target=>{if(token!==locationGeneration.current)return;if(target!==viewingPage()?.page)void gotoRef.current(p.sura,p.aya,target,false);}).catch(()=>undefined);},
-    answer:a=>{const top=a.matches[0];if(a.confident&&top){void gotoRef.current(top.sura,top.aya,undefined,false).then(()=>{const p=currentRef.current;if(p)void withRecitationAudioSession(()=>voiceRef.current.request("smart",pageRanges(p)));});}else {setError("Not sure yet. Recite a little more.");setSheet("search");}},
+    answer:a=>{const top=a.matches[0];if(a.confident&&top){void gotoRef.current(top.sura,top.aya,undefined,false).then(()=>{const p=currentRef.current;if(p)void withRecitationAudioSession(()=>voiceRef.current.request("smart",sessionRanges(p)));});}else {setError("Not sure yet. Recite a little more.");setSheet("search");}},
   });
   useRecitationAudioSession(!lesson&&(voice.phase==="loading"||voice.phase==="finishing"||!!voice.stream),lesson?null:voice.stream);
   const requestVoice=(...args:Parameters<typeof voice.request>)=>withRecitationAudioSession(()=>voice.request(...args));
@@ -120,7 +120,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       setConfirmReset(false);
     }finally{resetPending.current=false;setResetting(false);}
   }
-  useEffect(()=>{if(voice.phase==="active"&&voice.mode==="smart"){debugStart.current=performance.now();debugUpdates.current=[];sessionPassages.current=currentRef.current?pageRanges(currentRef.current):[];}},[voice.phase,voice.mode]);
+  useEffect(()=>{if(voice.phase==="active"&&voice.mode==="smart"){debugStart.current=performance.now();debugUpdates.current=[];sessionPassages.current=currentRef.current?sessionRanges(currentRef.current):[];}},[voice.phase,voice.mode]);
   useEffect(()=>{
     try{const saved=JSON.parse(localStorage.getItem("quran-v2:preferences")??"null");if(saved)setPrefs({...DEFAULTS,...saved,layout:lesson?"Framed mushaf":saved.layout??"Mushaf text"});setRecent(JSON.parse(localStorage.getItem("quran-v2:recent")??"[]"));setBookmarks(JSON.parse(localStorage.getItem("quran-v2:bookmarks")??"[]"));const p=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");setReciter(p.reciter??7);}catch{/* Defaults remain usable. */}
     const sync=()=>{setTheme(mushafThemeId(getPresetId()));setPhase(resolveVisualPhase("/app/quran"));};sync();
@@ -244,7 +244,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const play=()=>{if(lesson){lesson.listen();return;}if(player.playing){quranPlayer.pause();return;}voice.cancel();if(first)void quranPlayer.select(reciter,first.chapter,name,true,first.key).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
   const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);if(w?.audio){const a=new Audio(w.audio);audio.current=a;void a.play().catch(()=>setError("Tap again to play this word."));}};
   const bookmark=()=>{if(!first)return;const r={s:first.chapter,v:first.number,page,name};setBookmarks(old=>{const next=old.some(b=>b.page===page)?old.filter(b=>b.page!==page):[r,...old];localStorage.setItem("quran-v2:bookmarks",JSON.stringify(next));return next;});toast("Bookmark updated");};
-  const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);void requestVoice("smart",pageRanges(viewed));}}};
+  const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);void requestVoice("smart",sessionRanges(viewed));}}};
   return <Portal><MushafThemeProvider theme={theme} mode={phase} className={`q2-reader q2-theme-${theme} q2-phase-${phase} ${chrome?"q2-chrome-visible":""}`}><div ref={root}>
     <header className="q2-topbar" inert={!chrome}><div className="q2-header-left"><Button variant="ghost" size="icon" aria-label="Back to Quran" onClick={()=>{voice.cancel();back();}}><ChevronLeft/></Button></div><Button variant="ghost" className="q2-location" onClick={()=>setSheet("navigation")}>{voice.phase==="active"&&voice.mode==="follow"?"Following the imam":<>{name}<small>Page {page} · Juz {first?.juz??1} · Hizb {hizb}</small></>}</Button><div className="q2-header-right"><Button variant="ghost" size="icon" aria-label="Search Quran" onClick={()=>setSheet("search")}><Search size={22}/></Button><Button variant="ghost" size="icon" aria-label="Reading appearance" onClick={()=>setSheet("settings")}>Aa</Button></div></header>
     {lesson&&<><div className="q2-lesson-pill">{lesson.pill}</div><div className="q2-lesson-tools">{lesson.tools}</div><SilenceMonitor stream={lesson.stream} onSilence={last=>lesson.onSilence?.(last)}/></>}

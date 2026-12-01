@@ -55,6 +55,14 @@ export function pageRanges(page: RecitePage) {
     return {sura,first:Math.min(...ayat),last:Math.max(...ayat)};
   });
 }
+/** The ayat a recitation listens for when the mic is started on this page: the page, plus the opening
+ *  ayat of its first surah when that surah began at the foot of the page before (Ash-Sharh 1-2 sit at
+ *  the bottom of page 596, so a reciter on 597 who starts "alam nashrah" is heard from ayah 1). */
+export function sessionRanges(page: RecitePage) {
+  const r = pageRanges(page);
+  const f = r[0];
+  return f && f.first > 1 && f.first <= 10 ? [{ sura: f.sura, first: 1, last: f.first - 1 }, ...r] : r;
+}
 export function nextLayout(layout: ReaderLayout): ReaderLayout { return LAYOUTS[(LAYOUTS.indexOf(layout)+1)%3]; }
 export function completedReading(verse: number, total: number) { return total>0 && verse>=total; }
 export function adjacentPage(current: number, destination: number) {return destination===current+1 && destination<=604;}
