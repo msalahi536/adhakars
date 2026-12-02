@@ -6,6 +6,7 @@
  *   const final = await session.stop()
  */
 import { SR } from "./fbank";
+import { maddHeld, maddHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
 import { cachedAsset } from "./assets";
@@ -44,6 +45,9 @@ export async function startListening(opts: {
   last: number;
   modelUrl?: string;
   onUpdate: (r: CheckResult) => void;
+  /** Live madd meter: called while a long (4 / 6 count) madd is being held, with how full it is,
+   *  once more with done: true when the next letter comes, then null. */
+  onHold?: (h: MaddHold | null) => void;
   onProgress?: (p: number) => void;
   onError?: (error: unknown) => void;
   stream?: MediaStream;
@@ -109,19 +113,35 @@ export async function startListening(opts: {
     return out;
   };
 
+  let audioT = 0; // seconds of audio given to the model so far (the clock the sound times use)
+  let holding: MaddHold | null = null;
+  // a 4-count madd on an ayah's last word is madd 'arid (2, 4 or 6 at a stop): no meter for it
+  const ayahEnds = new Set(reference.words.filter((w, i, all) => all[i + 1]?.key.split(":").slice(0, 2).join(":") !== w.key.split(":").slice(0, 2).join(":")).map((w) => w.key));
+  const hold = () => {
+    if (!opts.onHold) return;
+    const chars = Array.from(heard).map((c, i) => ({ c, t: times[i] }));
+    const unit = syllableUnit(chars);
+    const cur = last.words.find((w) => w.status === "in_progress");
+    let h = maddHold(chars, audioT, unit);
+    if (h && h.need === 4 && cur && ayahEnds.has(cur.key)) h = null;
+    if (h) { holding = h; opts.onHold(h); }
+    else if (holding) { const was = holding; holding = null; const f = maddHeld(chars, unit); opts.onHold(f && f.need === was.need ? f : { ...was, done: true }); opts.onHold(null); }
+  };
   node.onaudioprocess = (ev) => {
     const samples = toMono16k(ev.inputBuffer.getChannelData(0));
     // keep order: each chunk waits for the previous one
     if (failure || stopped) return;
     queue = queue.then(async () => {
       const em = await rec.accept(samples);
-      if (!em.length) return;
+      audioT += samples.length / SR;
+      if (!em.length) { hold(); return; }
       for (const e of em) {
         heard += e.token;
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
       }
-      last = { ...tracker.update(heard, conf), heard, conf: [...conf], times: [...times] };
+      last = { ...tracker.update(heard, conf, times), heard, conf: [...conf], times: [...times] };
       opts.onUpdate(last);
+      hold();
     }).catch((error) => {
       failure = error;
       node.disconnect(); src.disconnect(); stream.getTracks().forEach((t) => t.stop());
@@ -146,7 +166,7 @@ export async function startListening(opts: {
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
       }
       await ctx.close();
-      last = { ...tracker.finish(heard, conf), heard, conf: [...conf], times: [...times] };
+      last = { ...tracker.finish(heard, conf, times), heard, conf: [...conf], times: [...times] };
       opts.onUpdate(last);
       return last;
       })().finally(() => { if (ctx.state !== "closed") void ctx.close().catch(() => undefined); });
