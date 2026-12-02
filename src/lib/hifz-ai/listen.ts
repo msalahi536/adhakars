@@ -6,7 +6,7 @@
  *   const final = await session.stop()
  */
 import { SR } from "./fbank";
-import { maddHeld, maddHold, syllableUnit, type MaddHold } from "./madd";
+import { frameEnergy, maddHeld, maddHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
 import { cachedAsset } from "./assets";
@@ -114,6 +114,7 @@ export async function startListening(opts: {
   };
 
   let audioT = 0; // seconds of audio given to the model so far (the clock the sound times use)
+  const energy: number[] = []; // loudness of every 10 ms (strict level: the qalqalah bounce)
   let holding: MaddHold | null = null;
   // a 4-count madd on an ayah's last word is madd 'arid (2, 4 or 6 at a stop): no meter for it
   const ayahEnds = new Set(reference.words.filter((w, i, all) => all[i + 1]?.key.split(":").slice(0, 2).join(":") !== w.key.split(":").slice(0, 2).join(":")).map((w) => w.key));
@@ -134,12 +135,13 @@ export async function startListening(opts: {
     queue = queue.then(async () => {
       const em = await rec.accept(samples);
       audioT += samples.length / SR;
+      if (opts.strictHarakat) for (const v of frameEnergy(samples)) energy.push(v);
       if (!em.length) { hold(); return; }
       for (const e of em) {
         heard += e.token;
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
       }
-      last = { ...tracker.update(heard, conf, times), heard, conf: [...conf], times: [...times] };
+      last = { ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] };
       opts.onUpdate(last);
       hold();
     }).catch((error) => {
@@ -166,7 +168,7 @@ export async function startListening(opts: {
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
       }
       await ctx.close();
-      last = { ...tracker.finish(heard, conf, times), heard, conf: [...conf], times: [...times] };
+      last = { ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] };
       opts.onUpdate(last);
       return last;
       })().finally(() => { if (ctx.state !== "closed") void ctx.close().catch(() => undefined); });

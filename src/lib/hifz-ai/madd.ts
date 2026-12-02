@@ -11,7 +11,7 @@
 //   4-count madd (muttasil, e.g. جَآءَ, أُولَٰٓئِكَ): studio 1st percentile 2.8 (3 of 472 below 1.6),
 //     right 3.2-4.6, said short 0.8-1.2
 // Not judged: a madd before a word's last letter at a stop (madd 'arid: 2, 4 or 6 counts are all
-// allowed there), a 6-count madd on a hamza (the model marks a few of those that are not lazim),
+// allowed there), madd munfasil (2 is allowed by at-Tayyibah), a 6-count madd on a hamza (the model marks a few of those that are not lazim),
 // and too-LONG madds (a pause inside the ayah looks the same as a held vowel).
 
 export const MADD = {
@@ -96,7 +96,10 @@ export function maddShort(chars: TimedChar[], from: number, to: number, unit: nu
     const r = s.span / unit;
     if (s.long >= 6 && !s.hamza && r < MADD.short6) return true;
     const arid = ayahEnd && toks[s.next].to > lastLetter;
-    if (s.long >= 4 && s.long < 6 && !s.stop && !arid && r < MADD.short4) return true;
+    // madd munfasil (the madd ends the word, the hamza starts the next: بِمَآ أُنزِلَ): Hafs reads it
+    // 4-5 by ash-Shatibiyyah but 2 (qasr) by at-Tayyibah, so a short one is not a mistake
+    const munfasil = toks[s.next].from >= to;
+    if (s.long >= 4 && s.long < 6 && !s.stop && !arid && !munfasil && r < MADD.short4) return true;
   }
   return false;
 }
@@ -144,4 +147,34 @@ export function maddHeld(chars: TimedChar[], unit: number | undefined): MaddHold
   const need: 4 | 6 = s.long >= 6 ? 6 : 4;
   const fill = s.span / unit / SPAN_OF[need];
   return { need, counts: Math.round(fill * need * 10) / 10, fill, done: true };
+}
+
+// ---------- qalqalah at a stop (strict level) ----------
+// A qalqalah letter (ق ط ب ج د) with sukun at a stop must bounce: after the closure the sound comes
+// back for a moment (a burst) before it ends. Said flat, it just fades out. The model writes the
+// bounce (ڇ) at a stop whatever was said, so this listens to the loudness instead: the biggest rise
+// after a dip in the half second after the letter.
+//   Moe's clips: flat 0.1-6.2 dB (أَحَد, ٱلْفَلَق, تَبّ), bounced 26-62 dB; studio reciter at stops:
+//   median 11.4 dB, 1st percentile 2.8 dB.
+export const QALQALAH = { flat: 2.5, look: 0.45, fps: 100 };
+
+/** Loudness (dB) of each 10 ms of 16 kHz audio. */
+export function frameEnergy(samples: Float32Array): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 160 <= samples.length; i += 160) {
+    let s = 0;
+    for (let j = i; j < i + 160; j++) s += samples[j] * samples[j];
+    out.push(10 * Math.log10(s / 160 + 1e-10));
+  }
+  return out;
+}
+
+/** The burst (dB) after a qalqalah letter heard at time t, or undefined when the audio isn't there yet. */
+export function qalqalahBurst(energy: number[], t: number): number | undefined {
+  const a = Math.max(0, Math.floor(t * QALQALAH.fps) - 10);
+  const b = Math.floor((t + QALQALAH.look) * QALQALAH.fps);
+  if (b > energy.length || b - a < 8) return undefined;
+  let lo = energy[a], best = 0;
+  for (let i = a + 1; i < b; i++) { lo = Math.min(lo, energy[i]); best = Math.max(best, energy[i] - lo); }
+  return best;
 }
