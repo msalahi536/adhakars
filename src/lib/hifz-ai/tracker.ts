@@ -17,6 +17,7 @@
  *   4. reports leftover sounds between words that fit no nearby text as added words ("extra").
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
+import { maddShort, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
 /** Tunables (measured on real spliced recitations, see live.test.ts). */
@@ -197,7 +198,8 @@ export class RecitationTracker {
   private amin: boolean;
   private aminZone: [number, number]; // ref chars of Al-Fatiha's last ayah
 
-  private raw: { c: string; p: number }[] = []; // everything heard, as heard (harakat + length kept)
+  private raw: { c: string; p: number; t?: number }[] = []; // everything heard, as heard (harakat + length kept), and when
+  private pace: number | undefined; // the reciter's plain-syllable time (madd.ts), worked out once per step
   /** beginner: a word turns red only when the model clearly heard a different word (see BEGINNER) */
   constructor(private reference: Reference, private finishMode: "all" | "reached" = "all", private opts: { strictHarakat?: boolean; beginner?: boolean } = {}) {
     this.ref = Array.from(reference.norm);
@@ -332,17 +334,20 @@ export class RecitationTracker {
   private front = -1; // word index the reciter is on (rewinds when going back)
 
   /** Live: everything heard so far (raw emissions), its confidence per character. */
-  update(heard: string, conf?: number[]): CheckResult {
-    return this.step(heard, conf, false);
+  update(heard: string, conf?: number[], times?: number[]): CheckResult {
+    return this.step(heard, conf, false, times);
   }
 
   /** The reciter stopped: judge whatever was said, nothing more. */
-  finish(heard: string, conf?: number[]): CheckResult {
-    return this.step(heard, conf, true);
+  finish(heard: string, conf?: number[], times?: number[]): CheckResult {
+    return this.step(heard, conf, true, times);
   }
 
-  private step(heard: string, conf: number[] | undefined, final: boolean): CheckResult {
-    if (this.opts.strictHarakat) this.raw = Array.from(heard).map((c, i) => ({ c, p: conf?.[i] ?? 1 }));
+  private step(heard: string, conf: number[] | undefined, final: boolean, times?: number[]): CheckResult {
+    if (this.opts.strictHarakat) {
+      this.raw = Array.from(heard).map((c, i) => ({ c, p: conf?.[i] ?? 1, t: times?.[i] }));
+      this.pace = undefined;
+    }
     const n0 = normalize(heard);
     let rec: string[] = [], idx: number[] = [], rconf: number[] = [];
     const load = () => {
@@ -685,6 +690,9 @@ export class RecitationTracker {
         // ("unsure" words: the model already heard the letters a little off, so only a held letter
         //  or a ي/و glide may be set aside, never an added hamza: فَٱرْجِعِ heard "فَءَرجَعُ" is not judged)
         if (issue) { res.status = "wrong"; res.issue = issue; }
+        // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
+        // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
+        else if (status === "correct" && !w.text.includes("۠") && maddShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined, !midAyah)) { res.status = "wrong"; res.issue = "madd"; }
       }
       wordsJudged.push({ k: o.word, o, res });
       // a real skip inside a redo: a short run of skipped words, right after words said in this go

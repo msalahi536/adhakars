@@ -14,6 +14,8 @@ export function useReaderVoice({update,elsewhere,position,answer}:{update:(r:Che
   const [phase,setPhase]=useState("idle"),[mode,setMode]=useState<"smart"|"follow"|"search">("smart");
   const [progress,setProgress]=useState(0),[error,setError]=useState("");
   const [stream,setStream]=useState<MediaStream|null>(null),[recording,setRecording]=useState<Blob|null>(null);
+  // live madd meter: the long madd being held right now (need 4 / 6 counts, counts so far, fill 0..1), done: true once it ended
+  const [maddHold,setMaddHold]=useState<import("@/lib/hifz-ai").MaddHold|null>(null);
   const session=useRef<ListenSession|FollowSession|null>(null),generation=useRef(0),busy=useRef(false),segment=useRef(0);
   const capture=useRef<ReturnType<typeof captureRecording>>(null);
   // One recording spans every page of a mic session, but each page restarts the AI clock at 0.
@@ -23,7 +25,7 @@ export function useReaderVoice({update,elsewhere,position,answer}:{update:(r:Che
   const callbacks=useRef({update,elsewhere,position,answer});callbacks.current={update,elsewhere,position,answer};
   const release=()=>{const s=session.current;session.current=null;if(s){s.stream.getTracks().forEach(t=>t.stop());void s.stop().catch(()=>undefined);}capture.current?.discard();capture.current=null;};
   useEffect(()=>()=>{generation.current++;release();},[]);
-  function cancel(){generation.current++;release();busy.current=false;setStream(null);setPhase("idle");setRecording(null);}
+  function cancel(){generation.current++;release();busy.current=false;setStream(null);setPhase("idle");setRecording(null);setMaddHold(null);}
   async function begin(){
     if(busy.current)return;busy.current=true;const id=++generation.current,part=++segment.current;
     clock.current={start:performance.now(),offset:0,prev:null};
@@ -32,7 +34,7 @@ export function useReaderVoice({update,elsewhere,position,answer}:{update:(r:Che
       const engine=await import("@/lib/hifz-ai");await engine.prepareChecker(p=>{if(id===generation.current)setProgress(p);});
       if(id!==generation.current)return;
       const failure=(e:unknown)=>{if(id!==generation.current)return;release();setStream(null);setPhase("error");setError(e instanceof Error&&e.name==="NotAllowedError"?"Allow microphone access in your browser or phone settings, then retry.":"Couldn’t start listening. Please try again.");};
-      const current=intent.current.mode==="smart"?await engine.startSmartRecite({passages:intent.current.ranges,level:level(),keepStream:true,onUpdate:r=>{if(id===generation.current&&part===segment.current)callbacks.current.update(merged(r));},onElsewhere:p=>{if(id===generation.current&&part===segment.current)callbacks.current.elsewhere(p);},onError:failure}):intent.current.mode==="follow"?await engine.startFollowing({onPosition:p=>{if(id===generation.current)callbacks.current.position(p);},onError:failure}):await engine.startVoiceSearch({maxSeconds:15,onError:failure,onAnswer:a=>{if(id===generation.current){session.current=null;setStream(null);setPhase("idle");callbacks.current.answer(a);}}});
+      const current=intent.current.mode==="smart"?await engine.startSmartRecite({passages:intent.current.ranges,level:level(),keepStream:true,onHold:h=>{if(id===generation.current)setMaddHold(h);},onUpdate:r=>{if(id===generation.current&&part===segment.current)callbacks.current.update(merged(r));},onElsewhere:p=>{if(id===generation.current&&part===segment.current)callbacks.current.elsewhere(p);},onError:failure}):intent.current.mode==="follow"?await engine.startFollowing({onPosition:p=>{if(id===generation.current)callbacks.current.position(p);},onError:failure}):await engine.startVoiceSearch({maxSeconds:15,onError:failure,onAnswer:a=>{if(id===generation.current){session.current=null;setStream(null);setPhase("idle");callbacks.current.answer(a);}}});
       if(id!==generation.current){current.stream.getTracks().forEach(t=>t.stop());await current.stop();return;}
       session.current=current;setStream(current.stream);setPhase("active");feedback("micStart");
       if(intent.current.mode==="smart"){capture.current=captureRecording(current.stream);clock.current={start:performance.now(),offset:0,prev:null};}
@@ -65,7 +67,7 @@ export function useReaderVoice({update,elsewhere,position,answer}:{update:(r:Che
       clock.current.prev=fresh?null:last?merged(last):clock.current.prev;
       const engine=await import("@/lib/hifz-ai");
       clock.current.offset=(performance.now()-clock.current.start)/1000;
-      const next=await engine.startSmartRecite({passages:ranges,level:level(),stream:held,keepStream:true,onUpdate:r=>{if(id===generation.current&&part===segment.current)callbacks.current.update(merged(r));},onElsewhere:p=>{if(id===generation.current&&part===segment.current)callbacks.current.elsewhere(p);}});
+      const next=await engine.startSmartRecite({passages:ranges,level:level(),stream:held,keepStream:true,onHold:h=>{if(id===generation.current)setMaddHold(h);},onUpdate:r=>{if(id===generation.current&&part===segment.current)callbacks.current.update(merged(r));},onElsewhere:p=>{if(id===generation.current&&part===segment.current)callbacks.current.elsewhere(p);}});
       if(id!==generation.current){next.stream.getTracks().forEach(t=>t.stop());await next.stop();return;}
       // the new page's AI clock started as its mic opened, just now
       session.current=next;held.getTracks().forEach(t=>t.enabled=true);intent.current.ranges=ranges;
@@ -83,5 +85,5 @@ export function useReaderVoice({update,elsewhere,position,answer}:{update:(r:Che
     return true;
   }
   function discardRecording(){capture.current?.discard();capture.current=null;setRecording(null);}
-  return {phase,mode,progress,error,stream,recording,request,begin,stop,cancel,continueAt,resetMistakes,discardRecording};
+  return {phase,mode,progress,error,stream,recording,maddHold,request,begin,stop,cancel,continueAt,resetMistakes,discardRecording};
 }

@@ -15,4 +15,5 @@ export { openMic, type Mic } from "./mic";
 export { tajweedHints, type TajweedHint, type TajweedKind } from "./tajweed";
 export { wordTimeline, clipFor, wordAt, mergeResults, REPORT_DELAY, WORD_TAIL, MAX_WORD, type WordSpan } from "./replay";
 export { startSmartRecite, detectElsewhere, type Elsewhere, type Passage, type RecitationLevel } from "./smart";
+export { MADD, type MaddHold } from "./madd";
 export { RecitationTracker, TRACKER } from "./tracker";

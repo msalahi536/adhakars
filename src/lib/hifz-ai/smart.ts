@@ -7,6 +7,7 @@
  */
 import type { CheckResult } from "./checker";
 import { startListening, type ListenSession } from "./listen";
+import type { MaddHold } from "./madd";
 import { fit, judgeSearch, loadQuranIndex, skel, type QuranIndex } from "./quran-index";
 
 export type Passage = { sura: number; first: number; last: number };
@@ -150,6 +151,8 @@ export async function startSmartRecite(opts: {
   /** How strict the check is: "beginner" (only clear word mistakes turn red, no yellow), "standard"
    *  (the default) or "strict" (also harakat, vowel length and heavy/light letters). */
   level?: RecitationLevel;
+  /** Live madd meter (see startListening). */
+  onHold?: (h: MaddHold | null) => void;
 }): Promise<ListenSession> {
   const ix = await loadQuranIndex();
   let reported = "";
@@ -166,6 +169,7 @@ export async function startSmartRecite(opts: {
     finish: "reached", // free reading: stopping mid-page is not skipping the rest
     strictHarakat: opts.strictHarakat || opts.level === "strict",
     beginner: opts.level === "beginner",
+    onHold: opts.onHold,
     onProgress: opts.onProgress,
     onError: opts.onError,
     onUpdate: (r) => {
