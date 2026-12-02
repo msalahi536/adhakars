@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, syllableUnit, textMadds } from "./madd";
+import { maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
 
 // "wa la ḍ-ḍāāāāāā-l-lī-n" as the model gives it: each sound with the time it came out (s).
 // Plain syllables every 0.2 s set the reciter's pace; the ضض + 6-count madd is followed by لل
@@ -70,5 +70,13 @@ describe("qalqalah at a stop", () => {
     const bsm = [["ب", 0], ["ِ", 0.1], ["س", 0.2], ["م", 0.3], ["ِ", 0.4], ["ل", 0.5], ["َاا", 0.6], ["ه", 0.7], ["ِ", 0.8], ["ر", 0.9], ["َ", 1], ["ح", 1.1], ["ِۦۦۦۦ", 1.2]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
     expect(maddHold(bsm, 1.6, 0.2, { from: 0, ph, exact: true })).toBeNull();
     expect(maddHold(bsm.filter((x) => x.t <= 0.6), 1.0, 0.2, { from: 0, ph, exact: true })).toBeNull(); // the lam of Allah
+  });
+  test("starting An-Nasr mid-page after the basmala, the model dropping a vowel: jaa'a gets its meter", () => {
+    const words = [{ key: "109:6:6", ph: "دِۦن" }, { key: "110:1:1", ph: "ءِذَاا" }, { key: "110:1:2", ph: "جَااااءَ" }, { key: "110:1:3", ph: "نَصرُ" }];
+    const heard = [["ر", 0], ["َ", 0.1], ["ح", 0.2], ["ِۦۦۦۦ", 0.3], ["م", 0.8], ["ء", 1.0], ["ذ", 1.1], ["َاا", 1.2], ["ج", 1.4], ["َاااا", 1.5]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
+    const h = startHold(heard, 2.0, 0.2, words, [0, 1])!;
+    expect(h.key).toBe("110:1:2");
+    expect(h.need).toBe(4);
+    expect(startHold(heard.slice(0, 10), 1.3, 0.2, words, [0, 1])).toBeNull(); // idha: a 2-count madd
   });
 });
