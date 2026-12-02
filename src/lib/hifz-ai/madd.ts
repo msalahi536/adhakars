@@ -11,7 +11,7 @@
 //   4-count madd (muttasil, e.g. جَآءَ, أُولَٰٓئِكَ): studio 1st percentile 2.8 (3 of 472 below 1.6),
 //     right 3.2-4.6, said short 0.8-1.2
 // Not judged: a madd before a word's last letter at a stop (madd 'arid: 2, 4 or 6 counts are all
-// allowed there), a 6-count madd on a hamza (the model marks a few of those that are not lazim),
+// allowed there), madd munfasil (2 is allowed by at-Tayyibah), a 6-count madd on a hamza (the model marks a few of those that are not lazim),
 // and too-LONG madds (a pause inside the ayah looks the same as a held vowel).
 
 export const MADD = {
@@ -96,7 +96,10 @@ export function maddShort(chars: TimedChar[], from: number, to: number, unit: nu
     const r = s.span / unit;
     if (s.long >= 6 && !s.hamza && r < MADD.short6) return true;
     const arid = ayahEnd && toks[s.next].to > lastLetter;
-    if (s.long >= 4 && s.long < 6 && !s.stop && !arid && r < MADD.short4) return true;
+    // madd munfasil (the madd ends the word, the hamza starts the next: بِمَآ أُنزِلَ): Hafs reads it
+    // 4-5 by ash-Shatibiyyah but 2 (qasr) by at-Tayyibah, so a short one is not a mistake
+    const munfasil = toks[s.next].from >= to;
+    if (s.long >= 4 && s.long < 6 && !s.stop && !arid && !munfasil && r < MADD.short4) return true;
   }
   return false;
 }
