@@ -1,9 +1,8 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, BookOpen, Check, ChevronRight, Grid2X2, Search, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { TasbihIcon } from "@/components/BottomNav";
 import logo from "@/assets/logo-mark.png.asset.json";
 import verseArt from "@/assets/home-verse-mountains.png.asset.json";
 import { addDays, fetchDay, formatCountdown, getPrayerSettings, nextSlot, slotsForDay, type Slot } from "@/lib/prayer-times";
@@ -20,6 +19,39 @@ function Mosque() {
 
 function DuaHands() {
   return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="M5 14V7a1.2 1.2 0 0 1 2.4 0v6V4.5a1.2 1.2 0 0 1 2.4 0V12 3.5a1.2 1.2 0 0 1 2.4 0V14l-1.8-2a1.4 1.4 0 0 0-2 2l3 4V24H6v-6l-2-3a1.3 1.3 0 0 1 1-2ZM23 14V7a1.2 1.2 0 0 0-2.4 0v6V4.5a1.2 1.2 0 0 0-2.4 0V12 3.5a1.2 1.2 0 0 0-2.4 0V14l1.8-2a1.4 1.4 0 0 1 2 2l-3 4V24H22v-6l2-3a1.3 1.3 0 0 0-1-2Z"/></svg>;
+}
+
+function AdhkarBeads() {
+  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M6 20C4 13 8 5 15 5c6 0 9 5 7 10-1 4-5 6-8 8M6 20l-3 5m3-5 2 3"/><circle cx="7" cy="14" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="6" r="1.3"/><circle cx="19" cy="8" r="1.3"/><circle cx="21" cy="13" r="1.3"/><circle cx="18" cy="18" r="1.3"/><circle cx="14" cy="21" r="1.3"/></svg>;
+}
+
+function TasbihCircle() {
+  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">{Array.from({ length: 18 }, (_, index) => <circle key={index} cx={14 + 9 * Math.cos(index * Math.PI / 9)} cy={14 + 9 * Math.sin(index * Math.PI / 9)} r=".75" />)}</svg>;
+}
+
+function VerseArabic({ text }: { text: string }) {
+  const element = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const node = element.current;
+    if (!node) return;
+    const fit = () => {
+      node.style.whiteSpace = "nowrap";
+      let size = 26;
+      node.style.fontSize = `${size}px`;
+      while (node.scrollWidth > node.clientWidth && size > 19) {
+        size -= 1;
+        node.style.fontSize = `${size}px`;
+      }
+      if (node.scrollWidth > node.clientWidth) node.style.whiteSpace = "normal";
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    let active = true;
+    void document.fonts.ready.then(() => { if (active) fit(); });
+    fit();
+    return () => { active = false; observer.disconnect(); };
+  }, [text]);
+  return <p ref={element} className="home-verse-arabic" lang="ar" dir="rtl">{text}</p>;
 }
 
 export function HomeDashboard() {
@@ -122,15 +154,15 @@ export function HomeDashboard() {
         </Button>
         <div className="home-shortcuts">
           <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/quran"><BookOpen /><span>Quran</span></Link></Button>
-          <Button variant="ghost" className="home-glass home-shortcut" onClick={() => setAdhkarOpen(true)}><TasbihIcon /><span>Adhkar</span></Button>
+          <Button variant="ghost" className="home-glass home-shortcut" onClick={() => setAdhkarOpen(true)}><AdhkarBeads /><span>Adhkar</span></Button>
           <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/duas"><DuaHands /><span>Duas</span></Link></Button>
-          <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/tasbih"><TasbihIcon /><span>Tasbih</span></Link></Button>
+          <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/tasbih"><TasbihCircle /><span>Tasbih</span></Link></Button>
           <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/more"><Grid2X2 /><span>More</span></Link></Button>
         </div>
         <section className={`home-glass home-verse ${verse && verse.arabic.length > 140 ? "home-verse-long" : ""}`} style={{ "--home-verse-art": `url(${verseArt.url})` } as CSSProperties} aria-label="Verse of the day">
           <h2><BookOpen /><span>Verse of the Day</span></h2>
           {verse ? <>
-            <p className="home-verse-arabic" lang="ar" dir="rtl">{stripTags(verse.arabic)}</p>
+            <VerseArabic text={stripTags(verse.arabic)} />
             <p className="home-verse-translation">“{stripTags(verse.translation)}”</p>
             <p className="home-verse-reference">{verse.reference}</p>
           </> : <div className="home-verse-loading">{verseError ? <Button variant="ghost" onClick={() => setVerseAttempt(value => value + 1)}>Retry daily verse</Button> : <span>Loading today’s verse…</span>}</div>}
