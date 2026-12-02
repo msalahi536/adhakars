@@ -148,3 +148,33 @@ export function maddHeld(chars: TimedChar[], unit: number | undefined): MaddHold
   const fill = s.span / unit / SPAN_OF[need];
   return { need, counts: Math.round(fill * need * 10) / 10, fill, done: true };
 }
+
+// ---------- qalqalah at a stop (strict level) ----------
+// A qalqalah letter (ق ط ب ج د) with sukun at a stop must bounce: after the closure the sound comes
+// back for a moment (a burst) before it ends. Said flat, it just fades out. The model writes the
+// bounce (ڇ) at a stop whatever was said, so this listens to the loudness instead: the biggest rise
+// after a dip in the half second after the letter.
+//   Moe's clips: flat 0.1-6.2 dB (أَحَد, ٱلْفَلَق, تَبّ), bounced 26-62 dB; studio reciter at stops:
+//   median 11.4 dB, 1st percentile 2.8 dB.
+export const QALQALAH = { flat: 2.5, look: 0.45, fps: 100 };
+
+/** Loudness (dB) of each 10 ms of 16 kHz audio. */
+export function frameEnergy(samples: Float32Array): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 160 <= samples.length; i += 160) {
+    let s = 0;
+    for (let j = i; j < i + 160; j++) s += samples[j] * samples[j];
+    out.push(10 * Math.log10(s / 160 + 1e-10));
+  }
+  return out;
+}
+
+/** The burst (dB) after a qalqalah letter heard at time t, or undefined when the audio isn't there yet. */
+export function qalqalahBurst(energy: number[], t: number): number | undefined {
+  const a = Math.max(0, Math.floor(t * QALQALAH.fps) - 10);
+  const b = Math.floor((t + QALQALAH.look) * QALQALAH.fps);
+  if (b > energy.length || b - a < 8) return undefined;
+  let lo = energy[a], best = 0;
+  for (let i = a + 1; i < b; i++) { lo = Math.min(lo, energy[i]); best = Math.max(best, energy[i] - lo); }
+  return best;
+}

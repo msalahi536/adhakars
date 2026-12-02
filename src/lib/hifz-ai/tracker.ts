@@ -17,7 +17,7 @@
  *   4. reports leftover sounds between words that fit no nearby text as added words ("extra").
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
-import { maddShort, syllableUnit } from "./madd";
+import { maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
 /** Tunables (measured on real spliced recitations, see live.test.ts). */
@@ -200,6 +200,7 @@ export class RecitationTracker {
 
   private raw: { c: string; p: number; t?: number }[] = []; // everything heard, as heard (harakat + length kept), and when
   private pace: number | undefined; // the reciter's plain-syllable time (madd.ts), worked out once per step
+  private energy: number[] | undefined; // loudness per 10 ms (qalqalah at a stop)
   /** beginner: a word turns red only when the model clearly heard a different word (see BEGINNER) */
   constructor(private reference: Reference, private finishMode: "all" | "reached" = "all", private opts: { strictHarakat?: boolean; beginner?: boolean } = {}) {
     this.ref = Array.from(reference.norm);
@@ -330,16 +331,32 @@ export class RecitationTracker {
     if (this.ayahFirst[this.wordOf[i]]) return TRACKER.jump + Math.min(1, back * 0.02);
     return TRACKER.jump + Math.min(TRACKER.farBack, back * 0.06);
   }
+  /** A word-final qalqalah letter (raw index `last`) at a stop said flat: no burst after it. A stop =
+   *  nothing heard for 0.5 s after the word (char index `after` = the first sound after it). */
+  private flatStop(last: number, after: number): boolean {
+    let k = last; // the letter itself, not the bounce mark or a vowel the model wrote after it
+    while (k > 0 && (this.raw[k].c === "ڇ" || isVowel(this.raw[k].c))) k--;
+    const t = this.raw[k]?.t;
+    if (t === undefined || !this.energy) return false;
+    while (after < this.raw.length && (this.raw[after].c === "ڇ" || isVowel(this.raw[after].c))) after++;
+    const next = this.raw[after]?.t;
+    const end = this.energy.length / QALQALAH.fps;
+    if (next !== undefined ? next - t < 0.5 : end - t < 0.5) return false; // joined to the next word, or not heard yet
+    const b = qalqalahBurst(this.energy, t);
+    return b !== undefined && b < QALQALAH.flat;
+  }
   private surahFirst(k: number) { return this.reference.words[k].key.endsWith(":1:1"); }
   private front = -1; // word index the reciter is on (rewinds when going back)
 
   /** Live: everything heard so far (raw emissions), its confidence per character. */
-  update(heard: string, conf?: number[], times?: number[]): CheckResult {
+  update(heard: string, conf?: number[], times?: number[], energy?: number[]): CheckResult {
+    this.energy = energy;
     return this.step(heard, conf, false, times);
   }
 
   /** The reciter stopped: judge whatever was said, nothing more. */
-  finish(heard: string, conf?: number[], times?: number[]): CheckResult {
+  finish(heard: string, conf?: number[], times?: number[], energy?: number[]): CheckResult {
+    this.energy = energy;
     return this.step(heard, conf, true, times);
   }
 
@@ -692,6 +709,7 @@ export class RecitationTracker {
         if (issue) { res.status = "wrong"; res.issue = issue; }
         // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
+        else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
         else if (status === "correct" && !w.text.includes("۠") && maddShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined, !midAyah)) { res.status = "wrong"; res.issue = "madd"; }
       }
       wordsJudged.push({ k: o.word, o, res });

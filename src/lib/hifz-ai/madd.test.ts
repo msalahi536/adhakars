@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { maddHold, maddShort, syllableUnit } from "./madd";
+import { maddHold, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 
 // "wa la ḍ-ḍāāāāāā-l-lī-n" as the model gives it: each sound with the time it came out (s).
 // Plain syllables every 0.2 s set the reciter's pace; the ضض + 6-count madd is followed by لل
@@ -26,4 +26,14 @@ describe("madd stopwatch", () => {
     expect(h.fill).toBeLessThan(0.7);
     expect(maddHold(ayah(2.2), 5, syllableUnit(ayah(2.2)))).toBeNull(); // the next letter came
   });
+});
+
+describe("qalqalah at a stop", () => {
+  // loudness every 10 ms: the letter at 1.0 s, then fading out (flat) or dipping and coming back (bounce)
+  const base = Array(100).fill(-15);
+  const flat = [...base, ...Array.from({ length: 60 }, (_, i) => -15 - i)];
+  const bounced = [...base, ...Array.from({ length: 60 }, (_, i) => (i < 8 ? -15 - 4 * i : i < 14 ? -47 + 5 * (i - 8) : -17 - 2 * (i - 14)))];
+  test("flat: no burst", () => expect(qalqalahBurst(flat, 1.0)!).toBeLessThan(QALQALAH.flat));
+  test("bounce: a burst after the dip", () => expect(qalqalahBurst(bounced, 1.0)!).toBeGreaterThan(20));
+  test("not heard yet: no judgement", () => expect(qalqalahBurst(base, 1.0)).toBeUndefined());
 });
