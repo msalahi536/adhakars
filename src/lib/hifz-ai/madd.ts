@@ -163,7 +163,7 @@ const SHORT_AT: Record<4 | 6, number> = { 4: MADD.short4, 6: MADD.short6 };
  * heard character and its text): then the text decides which madd is long and how long, so the meter
  * shows even when the model wrote a held madd with only 1-2 long marks.
  */
-export function maddHold(chars: TimedChar[], now: number, unit: number | undefined, word?: { from: number; ph: string }): MaddHold | null {
+export function maddHold(chars: TimedChar[], now: number, unit: number | undefined, word?: { from: number; ph: string; exact?: boolean }): MaddHold | null {
   if (!unit) return null;
   const toks = tokens(chars);
   const min = word ? 1 : 4;
@@ -177,9 +177,16 @@ export function maddHold(chars: TimedChar[], now: number, unit: number | undefin
     // which syllable of the word this is: count the syllables before it
     let idx = 0;
     for (let i = 1; i < k; i++) if (toks[i].from >= word.from && isVowelTok(toks[i].s) && !isVowelTok(toks[i - 1].s)) idx++;
+    if (word.exact) {
+      // not placed yet: the letters heard so far must be this word's opening letters
+      const letters = (cs: string[]) => cs.filter((c) => !isVowelCh(c)).filter((c, i, a) => c !== a[i - 1]);
+      const got = letters(chars.slice(word.from, toks[k].from).map((x) => x.c));
+      const want = letters(Array.from(word.ph)).slice(0, got.length);
+      if (!got.length || got.join("") !== want.join("")) return null;
+    }
     const wants = textMadds(word.ph);
     const want = wants[idx];
-    if (want === undefined) { if (long < 4) return null; } else if (want < 4) return null; else long = want;
+    if (want === undefined) { if (long < 4 || word.exact) return null; } else if (want < 4) return null; else long = want;
     // madd munfasil / silah (the word ends on the madd, a hamza starts the next): Hafs may read it 2
     if (want !== undefined && want < 6 && idx === wants.length - 1 && LONG.has(Array.from(word.ph).pop()!)) return null;
   }
