@@ -74,7 +74,7 @@ export function AfterSalahSheet({ open, prayer, onPrayer, onClose }: Props) {
               </div>
               <h2
                 className="after-salah-title"
-                style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: 26, lineHeight: 1.15 }}
+                style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 26, lineHeight: 1.15 }}
               >
                 After {label}
               </h2>

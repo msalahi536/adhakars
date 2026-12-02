@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { Bell, BookOpen, Check, ChevronRight, Grid2X2, Search, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import logo from "@/assets/logo-mark.png.asset.json";
 import verseArt from "@/assets/home-verse-mountains.png.asset.json";
 import { addDays, fetchDay, formatCountdown, getPrayerSettings, nextSlot, slotsForDay, type Slot } from "@/lib/prayer-times";
 import { isSectionComplete, todayKey } from "@/lib/storage";
@@ -134,7 +133,6 @@ export function HomeDashboard() {
     <main className="scroll-area home-scroll">
       <div className="home-inner">
         <header className="home-top">
-          <img className="home-logo" src={logo.url} alt="Sahih Al-Adhkar" />
           <div className="home-top-actions">
             <Button asChild variant="ghost" size="icon" className="home-glass home-circle" aria-label="Search Quran" title="Search Quran"><Link to="/app/quran"><Search /></Link></Button>
             <Button asChild variant="ghost" size="icon" className="home-glass home-circle" aria-label="Prayer alerts" title="Prayer alerts"><Link to="/app/salah"><Bell /></Link></Button>
