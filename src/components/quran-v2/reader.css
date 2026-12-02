@@ -93,6 +93,11 @@
 .q2-live-preview .q2-cartouche {height:27px;}
 .q2-setting-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;}
 .q2-setting-hint {display:block;color:var(--muted-foreground);font-size:11px;line-height:1.4;margin-top:2px;}
+.q2-level-options {display:grid;gap:6px;margin:8px 0 4px;}
+.q2-level-options button {display:flex;align-items:center;justify-content:space-between;gap:10px;height:auto;min-height:52px;padding:9px 12px;white-space:normal;text-align:left;}
+.q2-level-options span {display:flex;flex-direction:column;gap:2px;font-size:12px;}
+.q2-level-options small {font-weight:400;line-height:1.35;color:var(--muted-foreground);}
+.q2-level-options .is-selected {border-color:var(--accent);background:var(--q2-glow,var(--muted));}
 .q2-disclaimer-hafs {display:block;}
 .q2-slider-label {display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;gap:15px;padding:15px 0;}
 .q2-slider-label > :last-child {width:100%;}

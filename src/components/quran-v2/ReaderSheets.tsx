@@ -15,7 +15,9 @@ import {SampleReport} from "@/components/hifz/SampleReport";
 import {addedWordKeys} from "@/components/recite/ai-feedback";
 import type {Passage} from "@/components/recite/ai-performance";
 
-export type ReaderPreferences={layout:ReaderLayout;paging:ReaderPaging;size:number;tajweed:boolean;highlight:boolean;follow:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;translator:number;english:boolean;strictHarakat:boolean;level?:"beginner"|"standard"|"strict"};
+export type CheckingLevel="beginner"|"standard"|"strict";
+export type ReaderPreferences={layout:ReaderLayout;paging:ReaderPaging;size:number;tajweed:boolean;highlight:boolean;follow:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;translator:number;english:boolean;strictHarakat:boolean;level?:CheckingLevel};
+const CHECKING_LEVELS:[CheckingLevel,string,string][]=[["beginner","Beginner","Only clear mistakes are marked"],["standard","Standard","Recommended"],["strict","Strict","Also checks harakat, vowel length and heavy/light letters, beta"]];
 export type ReadingLocation={s:number;v:number;page:number;name:string};
 export function ReaderSheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
   return <Dialog open onOpenChange={v=>{if(!v)close();}}><DialogContent className="q2-sheet" aria-describedby={undefined}><DialogTitle>{title}</DialogTitle>{children}</DialogContent></Dialog>;
@@ -39,15 +41,16 @@ export function ReaderNavigation({chapters,recent,bookmarks,go,close}:{chapters:
   </ReaderSheet>;
 }
 export function ReaderSettings({prefs,change,page,chapters,close}:{prefs:ReaderPreferences;change:(p:Partial<ReaderPreferences>)=>void;page:number;chapters:Chapter[];close:()=>void}){
-  const toggle=(key:"tajweed"|"highlight"|"follow"|"arabic"|"translit"|"translation"|"strictHarakat",label:string)=><label className="q2-setting-row">{label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={value=>change({[key]:value})}/></label>;
+  const toggle=(key:"tajweed"|"highlight"|"follow"|"arabic"|"translit"|"translation",label:string)=><label className="q2-setting-row">{label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={value=>change({[key]:value})}/></label>;
   const size=(key:"size"|"translitSize"|"translationSize",label:string,min:number,max:number)=><label className="q2-slider-label">{label}<span>{prefs[key]}</span><Slider aria-label={label} min={min} max={max} step={1} value={[prefs[key]]} onValueChange={([value])=>change({[key]:value})}/></label>;
+  const level:CheckingLevel=prefs.level??(prefs.strictHarakat?"strict":"standard");
   return <ReaderSheet title="Reading appearance" close={close}>
     <div role="radiogroup" aria-label="Reader layout" className="q2-layout-options">{LAYOUTS.map((l,i)=><Button role="radio" aria-checked={prefs.layout===l} variant="outline" key={l} className={prefs.layout===l?"is-selected":""} onClick={()=>change({layout:l})}><span className={`q2-layout-icon q2-layout-icon-${i}`}><i/><i/><i/></span><span>{l}</span>{prefs.layout===l&&<Check size={16}/>}</Button>)}</div>
     <fieldset><legend>Reading mode</legend><div role="radiogroup" aria-label="Reading mode" className="q2-segments">{([{value:"scroll",label:"Vertical scroll"},{value:"swipe",label:"Page by page (swipe)"}] as const).map(mode=><Button key={mode.value} role="radio" aria-checked={prefs.paging===mode.value} variant={prefs.paging===mode.value?"default":"outline"} onClick={()=>change({paging:mode.value})}>{mode.label}</Button>)}</div></fieldset>
     <div className="q2-live-preview"><ReaderPage number={page} chapters={chapters} {...prefs} marks={{}} hidden={false} revealed={new Set()} highlight={null} preview/></div>
     {prefs.layout==="Translation"&&<>{toggle("arabic","Arabic text")}{toggle("translit","Transliteration")}{size("translitSize","Transliteration size",12,28)}{toggle("translation","Translation")}<fieldset><legend>Translator</legend><div className="q2-segments">{[{id:20,name:"Sahih International"},{id:131,name:"Dr. Mustafa Khattab"}].map(t=><Button key={t.id} variant={prefs.translator===t.id?"default":"outline"} onClick={()=>change({translator:t.id})}>{t.name}</Button>)}</div></fieldset>{size("translationSize","Translation size",12,28)}</>}
     {size("size","Arabic text size",18,40)}{toggle("tajweed","Tajweed colors")}{toggle("highlight","Word-by-word highlight")}{toggle("follow","Follow recitation")}
-    <label className="q2-setting-row"><span>Strict harakat (beta)<small className="q2-setting-hint">Also checks harakat, vowel length, heavy/light letters, imalah and tas-hil against Hafs 'an 'Asim. Beta: it can be wrong.</small></span><Switch aria-label="Strict harakat (beta)" checked={prefs.strictHarakat} onCheckedChange={value=>change({strictHarakat:value})}/></label>
+    <fieldset><legend>Checking level</legend><div role="radiogroup" aria-label="Checking level" className="q2-level-options">{CHECKING_LEVELS.map(([value,label,hint])=><Button role="radio" aria-checked={level===value} variant="outline" key={value} className={level===value?"is-selected":""} onClick={()=>change({level:value,strictHarakat:value==="strict"})}><span>{label}<small>{hint}</small></span>{level===value&&<Check size={15}/>}</Button>)}</div></fieldset>
    </ReaderSheet>;
 }
 export function ReaderReciters({selected,select,close}:{selected:number;select:(id:number)=>void;close:()=>void}){
