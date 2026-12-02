@@ -31,8 +31,10 @@ import { Route as AppHajjRouteImport } from './routes/app.hajj'
 import { Route as AppHifzRouteImport } from './routes/app.hifz'
 import { Route as AppLicensesRouteImport } from './routes/app.licenses'
 import { Route as AppMoreRouteImport } from './routes/app.more'
+import { Route as AppMorningRouteImport } from './routes/app.morning'
 import { Route as AppPeriodRouteImport } from './routes/app.period'
 import { Route as AppPrivacyRouteImport } from './routes/app.privacy'
+import { Route as AppProgressRouteImport } from './routes/app.progress'
 import { Route as AppQiblaRouteImport } from './routes/app.qibla'
 import { Route as AppQuranRouteImport } from './routes/app.quran'
 import { Route as AppReportSigninRouteImport } from './routes/app.report-signin'
@@ -163,6 +165,11 @@ const AppMoreRoute = AppMoreRouteImport.update({
   path: '/more',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMorningRoute = AppMorningRouteImport.update({
+  id: '/morning',
+  path: '/morning',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeriodRoute = AppPeriodRouteImport.update({
   id: '/period',
   path: '/period',
@@ -171,6 +178,11 @@ const AppPeriodRoute = AppPeriodRouteImport.update({
 const AppPrivacyRoute = AppPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgressRoute = AppProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
   getParentRoute: () => AppRoute,
 } as any)
 const AppQiblaRoute = AppQiblaRouteImport.update({
@@ -291,8 +303,10 @@ export interface FileRoutesByFullPath {
   '/app/hifz': typeof AppHifzRouteWithChildren
   '/app/licenses': typeof AppLicensesRoute
   '/app/more': typeof AppMoreRoute
+  '/app/morning': typeof AppMorningRoute
   '/app/period': typeof AppPeriodRoute
   '/app/privacy': typeof AppPrivacyRoute
+  '/app/progress': typeof AppProgressRoute
   '/app/qibla': typeof AppQiblaRoute
   '/app/quran': typeof AppQuranRoute
   '/app/report-signin': typeof AppReportSigninRoute
@@ -335,8 +349,10 @@ export interface FileRoutesByTo {
   '/app/hifz': typeof AppHifzRouteWithChildren
   '/app/licenses': typeof AppLicensesRoute
   '/app/more': typeof AppMoreRoute
+  '/app/morning': typeof AppMorningRoute
   '/app/period': typeof AppPeriodRoute
   '/app/privacy': typeof AppPrivacyRoute
+  '/app/progress': typeof AppProgressRoute
   '/app/qibla': typeof AppQiblaRoute
   '/app/quran': typeof AppQuranRoute
   '/app/report-signin': typeof AppReportSigninRoute
@@ -381,8 +397,10 @@ export interface FileRoutesById {
   '/app/hifz': typeof AppHifzRouteWithChildren
   '/app/licenses': typeof AppLicensesRoute
   '/app/more': typeof AppMoreRoute
+  '/app/morning': typeof AppMorningRoute
   '/app/period': typeof AppPeriodRoute
   '/app/privacy': typeof AppPrivacyRoute
+  '/app/progress': typeof AppProgressRoute
   '/app/qibla': typeof AppQiblaRoute
   '/app/quran': typeof AppQuranRoute
   '/app/report-signin': typeof AppReportSigninRoute
@@ -428,8 +446,10 @@ export interface FileRouteTypes {
     | '/app/hifz'
     | '/app/licenses'
     | '/app/more'
+    | '/app/morning'
     | '/app/period'
     | '/app/privacy'
+    | '/app/progress'
     | '/app/qibla'
     | '/app/quran'
     | '/app/report-signin'
@@ -472,8 +492,10 @@ export interface FileRouteTypes {
     | '/app/hifz'
     | '/app/licenses'
     | '/app/more'
+    | '/app/morning'
     | '/app/period'
     | '/app/privacy'
+    | '/app/progress'
     | '/app/qibla'
     | '/app/quran'
     | '/app/report-signin'
@@ -517,8 +539,10 @@ export interface FileRouteTypes {
     | '/app/hifz'
     | '/app/licenses'
     | '/app/more'
+    | '/app/morning'
     | '/app/period'
     | '/app/privacy'
+    | '/app/progress'
     | '/app/qibla'
     | '/app/quran'
     | '/app/report-signin'
@@ -710,6 +734,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/morning': {
+      id: '/app/morning'
+      path: '/morning'
+      fullPath: '/app/morning'
+      preLoaderRoute: typeof AppMorningRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/period': {
       id: '/app/period'
       path: '/period'
@@ -722,6 +753,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/app/privacy'
       preLoaderRoute: typeof AppPrivacyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/progress': {
+      id: '/app/progress'
+      path: '/progress'
+      fullPath: '/app/progress'
+      preLoaderRoute: typeof AppProgressRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/qibla': {
@@ -905,8 +943,10 @@ interface AppRouteChildren {
   AppHifzRoute: typeof AppHifzRouteWithChildren
   AppLicensesRoute: typeof AppLicensesRoute
   AppMoreRoute: typeof AppMoreRoute
+  AppMorningRoute: typeof AppMorningRoute
   AppPeriodRoute: typeof AppPeriodRoute
   AppPrivacyRoute: typeof AppPrivacyRoute
+  AppProgressRoute: typeof AppProgressRoute
   AppQiblaRoute: typeof AppQiblaRoute
   AppQuranRoute: typeof AppQuranRoute
   AppReportSigninRoute: typeof AppReportSigninRoute
@@ -934,8 +974,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppHifzRoute: AppHifzRouteWithChildren,
   AppLicensesRoute: AppLicensesRoute,
   AppMoreRoute: AppMoreRoute,
+  AppMorningRoute: AppMorningRoute,
   AppPeriodRoute: AppPeriodRoute,
   AppPrivacyRoute: AppPrivacyRoute,
+  AppProgressRoute: AppProgressRoute,
   AppQiblaRoute: AppQiblaRoute,
   AppQuranRoute: AppQuranRoute,
   AppReportSigninRoute: AppReportSigninRoute,

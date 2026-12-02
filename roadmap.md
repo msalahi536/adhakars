@@ -191,3 +191,5 @@
 - [ ] Permanently delete retired Hifz cloud backups — blocked by the backward-incompatible database migration safety setting; backups are inactive and marked deprecated
 
 - [x] Rebuild Arabic Companion on src/lib/arabic v2 engine: placement, home (Today/Read/Understand/progress/settings), step player (all step kinds), recording studio /app/arabic/record, reader known-word meanings, Programs subtitle
+
+- [x] Replace app home with supplied sunrise/glass reference dashboard and Home/Quran/Salah/Progress/Profile navigation; Morning moved without resetting counters, daily verse and saved prayer settings reused, real-progress/self-mark goals verified after reload. Both adhkar entries and all tabs checked, phone/desktop screenshots reviewed, 13 focused tests pass. Real iPhone safe-area and native installation remain device checks.

@@ -357,7 +357,7 @@ export const scheduleReminder = async (r: Reminder, firstAt?: Date): Promise<Act
         body: `Time for ${r.label || "your adhkar"}.`,
         schedule: { at, allowWhileIdle: true },
         channelId: ANDROID_CHANNEL,
-        extra: { route: r.id === 1 ? "/app/" : r.id === 2 ? "/app/evening" : "/app/more" },
+        extra: { route: r.id === 1 ? "/app/morning" : r.id === 2 ? "/app/evening" : "/app/more" },
       };
     });
 

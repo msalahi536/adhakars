@@ -1,9 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import "./BottomNav.css";
-import { useEffect, useState, type CSSProperties } from "react";
-import {
-  getLastMoreDestination, MORE_DESTINATION_EVENT, MORE_DESTINATIONS, type MoreDestination,
-} from "@/lib/more-navigation";
+import { type CSSProperties } from "react";
 
 
 type NavIconProps = { size?: number; strokeWidth?: number; style?: CSSProperties };
@@ -32,67 +29,45 @@ export function TasbihIcon({ size = 22, strokeWidth = 1.5, style }: NavIconProps
   );
 }
 
-function MorningIcon() {
-  return <svg aria-hidden viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>;
-}
-function EveningIcon() {
-  return <svg aria-hidden viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>;
+function HomeIcon() {
+  return <svg aria-hidden viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7v10.5H15v-7H9v7H3.5z" /></svg>;
 }
 function QuranIcon() {
   return <svg aria-hidden viewBox="0 0 24 24"><path d="M12 6.5C9.5 4.8 6 4.5 3 5.3v13c3-.8 6.5-.5 9 1.2 2.5-1.7 6-2 9-1.2v-13c-3-.8-6.5-.5-9 1.2z"/><path d="M12 6.5v13"/><path d="M1.5 7v12.8c3.5-.7 7-.3 10.5 1.4 3.5-1.7 7-2.1 10.5-1.4V7"/></svg>;
 }
-function MoreIcon() {
-  return <svg aria-hidden viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="18.5" cy="12" r="1.1"/></svg>;
+function ProgressIcon() {
+  return <svg aria-hidden viewBox="0 0 24 24"><path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z" /></svg>;
+}
+function ProfileIcon() {
+  return <svg aria-hidden viewBox="0 0 24 24"><circle cx="12" cy="6" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z" /></svg>;
 }
 
 const tabs = [
-  { to: "/app" as const, label: "Morning", Icon: MorningIcon },
-  { to: "/app/evening" as const, label: "Evening", Icon: EveningIcon },
-  { to: "/app/salah" as const, label: "Salah", Icon: SalahIcon },
+  { to: "/app" as const, label: "Home", Icon: HomeIcon },
   { to: "/app/quran" as const, label: "Quran", Icon: QuranIcon },
-  { to: "/app/more" as const, label: "More", Icon: MoreIcon },
+  { to: "/app/salah" as const, label: "Salah", Icon: SalahIcon },
+  { to: "/app/progress" as const, label: "Progress", Icon: ProgressIcon },
+  { to: "/app/settings" as const, label: "Profile", Icon: ProfileIcon },
 ];
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [moreDestination, setMoreDestination] = useState<MoreDestination>("/app/more");
-  const moreNestedActive = MORE_DESTINATIONS.some((p) => pathname === p || pathname.startsWith(p + "/"));
-
-  useEffect(() => {
-    const sync = () => setMoreDestination(getLastMoreDestination());
-    sync();
-    window.addEventListener(MORE_DESTINATION_EVENT, sync);
-    return () => window.removeEventListener(MORE_DESTINATION_EVENT, sync);
-  }, []);
-
-
   return (
     <div className="bn-wrap">
       <nav className="bn" aria-label="Main navigation">
         {tabs.map((t) => {
-          const active = pathname === t.to || pathname === t.to + "/" || (t.to === "/app/more" && moreNestedActive);
-          const destination = t.to === "/app/more"
-            ? (moreNestedActive && pathname !== "/app/more" ? "/app/more" : moreDestination)
-            : t.to;
+          const active = pathname === t.to || pathname === t.to + "/";
           return (
             <Link
               key={t.to}
-              to={destination}
+              to={t.to}
               activeOptions={{ exact: true, includeSearch: false }}
               className={`bn-tab ${active ? "is-active" : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              {({ isActive }) => {
-                const active = isActive || (t.to === "/app/more" && moreNestedActive);
-                return (
-                  <>
-                    {active && <span aria-hidden className="bn-pill" />}
-                    <t.Icon />
-                    <span className="bn-label">{t.label}</span>
-                    {active && <span aria-hidden className="bn-underline" />}
-                  </>
-                );
-              }}
+              {active && <span aria-hidden className="bn-pill" />}
+              <t.Icon />
+              <span className="bn-label">{t.label}</span>
             </Link>
           );
         })}

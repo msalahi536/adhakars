@@ -92,7 +92,7 @@ export const resolveMode = (): Mode => {
 };
 
 export const sectionForRoute = (pathname: string): SectionKey => {
-  if (pathname === "/app" || pathname === "/app/") return "morning";
+  if (pathname === "/app" || pathname === "/app/" || pathname.startsWith("/app/morning")) return "morning";
   if (pathname.startsWith("/app/evening")) return "evening";
   if (pathname.startsWith("/app/salah")) return "salah";
   if (pathname.startsWith("/app/tasbih")) return "tasbih";

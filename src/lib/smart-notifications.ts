@@ -106,7 +106,7 @@ export const rescheduleSmartAdhkar = async (): Promise<void> => {
     const maghrib = at("maghrib");
     const add = (id: number, title: string, body: string, when?: Date) => {
       if (when && when.getTime() > now.getTime() + 30_000)
-        out.push(note(id, title, body, when, smartAdhkarKind(id) === "evening" ? "/app/evening" : "/app/"));
+        out.push(note(id, title, body, when, smartAdhkarKind(id) === "evening" ? "/app/evening" : "/app/morning"));
     };
     if (morningOn) {
       if (fajr) add(SMART_BASE.morning + i, "Morning Adhkar", "Start your day with the morning adhkar.", new Date(fajr.getTime() + 5 * MIN));
