@@ -56,6 +56,9 @@ export function letterConf(heard: { c: string; p: number }[]): number {
   return m;
 }
 
+/** Beginner level: how sure the model must be of every letter of a word before it turns red. */
+export const BEGINNER = { letterConf: 0.9 };
+
 export function letterSwap(expected: string, heard: { c: string; p: number }[], minConf = TRACKER.swapConf): boolean {
   const nasal = (c: string) => (c === "ں" ? "ن" : c);
   const exp = skeleton(expected).map(nasal);
@@ -195,7 +198,8 @@ export class RecitationTracker {
   private aminZone: [number, number]; // ref chars of Al-Fatiha's last ayah
 
   private raw: { c: string; p: number }[] = []; // everything heard, as heard (harakat + length kept)
-  constructor(private reference: Reference, private finishMode: "all" | "reached" = "all", private opts: { strictHarakat?: boolean } = {}) {
+  /** beginner: a word turns red only when the model clearly heard a different word (see BEGINNER) */
+  constructor(private reference: Reference, private finishMode: "all" | "reached" = "all", private opts: { strictHarakat?: boolean; beginner?: boolean } = {}) {
     this.ref = Array.from(reference.norm);
     this.wordStart = reference.words.map((w) => w.s);
     this.wordOf = new Int32Array(this.ref.length + 1).fill(reference.words.length - 1);
@@ -653,7 +657,10 @@ export class RecitationTracker {
       // one clear letter swapped (ٱلصِّرَاطَ said with ز): the word judge leaves a single change in a
       // longer word as "unsure" (the model mishears now and then), but when the model is sure of the
       // swapped-in letter and the two letters don't sound alike, it is a mistake
-      if (status === "unsure" && letterSwap(expected, js.map((j) => ({ c: tail[j], p: rconf[base + j] })))) status = "wrong";
+      if (!this.opts.beginner && status === "unsure" && letterSwap(expected, js.map((j) => ({ c: tail[j], p: rconf[base + j] })))) status = "wrong";
+      // beginner level: a "wrong" word the model was not sure of every letter of is given the benefit
+      // of the doubt (an accent, a soft voice) - only clear swaps turn red
+      if (this.opts.beginner && status === "wrong" && letterConf(js.map((j) => ({ c: tail[j], p: rconf[base + j] }))) < BEGINNER.letterConf) status = "unsure";
       const extras: ExtraSpeech[] = [];
       for (const piece of jw.strays) {
         const kind = this.nearby(piece, o.word) ? "repeat" : "extra";
