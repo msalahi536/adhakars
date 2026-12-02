@@ -27,6 +27,7 @@ import {SilenceMonitor} from "./SilenceMonitor";
 import {debugEnabled} from "@/lib/hifz-debug";
 import {extendWindow,openingWindow,preservedScrollOffset,type PageWindow} from "./scroll-window";
 import {paintLiveWords} from "./live-marks";
+import {MaddMeter} from "./MaddMeter";
 import {addedWordKeys,mistakeCount} from "@/components/recite/ai-feedback";
 import "./reader.css";
 async function verseLocation(key:string):Promise<{page:number;hizb:number}>{
@@ -262,6 +263,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       </div>
       {!singlePage&&pageWindow.last<604&&<Button variant="ghost" className="q2-load-next" onClick={()=>setPageWindow(old=>extendWindow(old,"after"))}>Next page <ChevronLeft size={15}/></Button>}
     </div>
+    {!lesson&&<MaddMeter hold={voice.phase==="active"?voice.maddHold:null} root={root}/>}
     <div className="q2-bottom" inert={!chrome}>
       {elsewhere&&<section className="q2-elsewhere"><div>You’re reciting {chapters.find(c=>c.id===elsewhere.sura)?.name_simple} · ayah {elsewhere.aya}</div><Button size="sm" onClick={()=>void go(elsewhere.sura,elsewhere.aya,elsewhere.page,true)}>Go there</Button><Button variant="ghost" size="icon" aria-label="Dismiss recitation location" onClick={()=>{locationGeneration.current++;if(jumpTimer.current)clearTimeout(jumpTimer.current);setElsewhere(null);}}><X size={16}/></Button></section>}
       {error&&<p className="q2-notice" role="alert">{error}</p>}
