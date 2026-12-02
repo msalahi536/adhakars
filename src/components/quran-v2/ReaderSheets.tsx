@@ -15,7 +15,7 @@ import {SampleReport} from "@/components/hifz/SampleReport";
 import {addedWordKeys} from "@/components/recite/ai-feedback";
 import type {Passage} from "@/components/recite/ai-performance";
 
-export type ReaderPreferences={layout:ReaderLayout;paging:ReaderPaging;size:number;tajweed:boolean;highlight:boolean;follow:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;translator:number;english:boolean;strictHarakat:boolean};
+export type ReaderPreferences={layout:ReaderLayout;paging:ReaderPaging;size:number;tajweed:boolean;highlight:boolean;follow:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;translator:number;english:boolean;strictHarakat:boolean;level?:"beginner"|"standard"|"strict"};
 export type ReadingLocation={s:number;v:number;page:number;name:string};
 export function ReaderSheet({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
   return <Dialog open onOpenChange={v=>{if(!v)close();}}><DialogContent className="q2-sheet" aria-describedby={undefined}><DialogTitle>{title}</DialogTitle>{children}</DialogContent></Dialog>;

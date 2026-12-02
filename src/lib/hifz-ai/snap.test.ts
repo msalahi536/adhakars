@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { buildReference, check } from "./checker";
 import { QuranIndex } from "./quran-index";
-import { detectElsewhere } from "./smart";
+import { detectElsewhere, forBeginner } from "./smart";
 
 const dir = join(import.meta.dir, "../../../public/hifz-ai");
 const key = (s: number) => JSON.parse(readFileSync(join(dir, `ayat/${String(s).padStart(3, "0")}.json`), "utf8"));
@@ -62,4 +62,11 @@ test("mistakes are held back until the page is confirmed (a reciter somewhere el
   expect(w.words[3].issue).toBeUndefined();
   expect(w.extras).toEqual([]);
   expect(r.words[0].status).toBe("wrong"); // the original is untouched (elsewhere detection reads it)
+});
+
+describe("beginner level", () => {
+  test("yellow words show as correct, red stays red", () => {
+    const r = { words: [{ key: "1:1:1", text: "a", status: "unsure" }, { key: "1:1:2", text: "b", status: "wrong" }, { key: "1:1:3", text: "c", status: "skipped" }], extras: [] } as any;
+    expect(forBeginner(r).words.map((w: any) => w.status)).toEqual(["correct", "wrong", "skipped"]);
+  });
 });

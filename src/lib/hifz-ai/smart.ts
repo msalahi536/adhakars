@@ -113,6 +113,13 @@ export function detectElsewhere(ix: QuranIndex, result: CheckResult & { heard?: 
 /** Correct words on this page before its mistakes are shown. */
 export const PLACED_AFTER = 3;
 
+export type RecitationLevel = "beginner" | "standard" | "strict";
+
+/** Beginner level: "unsure" (yellow) words are shown as correct - only real mistakes are marked. */
+export function forBeginner(r: CheckResult): CheckResult {
+  return { ...r, words: r.words.map((w) => (w.status === "unsure" ? { ...w, status: "correct" as const } : w)) };
+}
+
 /**
  * Until the recitation has matched the page (PLACED_AFTER correct words), its mistakes are held
  * back: a reciter who is somewhere else (a qari on the masjid speaker reciting 18:79 while the
@@ -138,8 +145,11 @@ export async function startSmartRecite(opts: {
   onError?: (e: unknown) => void;
   stream?: MediaStream;
   keepStream?: boolean;
-  /** Strict harakat (opt-in, beta): see startListening. */
+  /** Strict harakat (opt-in, beta): see startListening. Same as level "strict". */
   strictHarakat?: boolean;
+  /** How strict the check is: "beginner" (only clear word mistakes turn red, no yellow), "standard"
+   *  (the default) or "strict" (also harakat, vowel length and heavy/light letters). */
+  level?: RecitationLevel;
 }): Promise<ListenSession> {
   const ix = await loadQuranIndex();
   let reported = "";
@@ -154,12 +164,14 @@ export async function startSmartRecite(opts: {
     stream: opts.stream,
     keepStream: opts.keepStream,
     finish: "reached", // free reading: stopping mid-page is not skipping the rest
-    strictHarakat: opts.strictHarakat,
+    strictHarakat: opts.strictHarakat || opts.level === "strict",
+    beginner: opts.level === "beginner",
     onProgress: opts.onProgress,
     onError: opts.onError,
     onUpdate: (r) => {
       placed ||= r.words.filter((w) => w.status === "correct").length >= PLACED_AFTER;
-      opts.onUpdate(placed ? r : withheldUntilPlaced(r));
+      const shown = placed ? r : withheldUntilPlaced(r);
+      opts.onUpdate(opts.level === "beginner" ? forBeginner(shown) : shown);
       const found = detectElsewhere(ix, r as CheckResult & { heard?: string }, opts.passages);
       const agrees = !!found && !!seen && found.sura === seen.sura && Math.abs(found.aya - seen.aya) <= 1;
       seen = found;
