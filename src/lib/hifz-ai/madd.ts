@@ -149,6 +149,8 @@ export interface MaddHold {
   short?: boolean;
   /** the word being held (its key), for placing the meter */
   key?: string;
+  /** which syllable of `word.ph` is held (maddHold with a word) */
+  syllable?: number;
 }
 
 /** How many plain syllables a madd of N counts spans, letter included (studio reciters' medians:
@@ -172,20 +174,33 @@ export function maddHold(chars: TimedChar[], now: number, unit: number | undefin
   if (k <= 0 || !isVowelTok(toks[k].s) || isVowelTok(toks[k - 1].s)) return null;
   if (toks.slice(k + 1).some((t) => !isVowelTok(t.s))) return null; // the next letter already came
   let long = longIn(toks[k].s);
+  let syllable: number | undefined;
   if (word) {
     if (toks[k].from < word.from) return null;
     // which syllable of the word this is: count the syllables before it
     let idx = 0;
     for (let i = 1; i < k; i++) if (toks[i].from >= word.from && isVowelTok(toks[i].s) && !isVowelTok(toks[i - 1].s)) idx++;
     if (word.exact) {
-      // not placed yet: the letters heard so far must be this word's opening letters
+      // not placed yet: the letters heard so far must be the text's opening letters, and the held
+      // syllable is found by its letter (the model may drop a short vowel: إِذَا heard as ءذَا)
       const letters = (cs: string[]) => cs.filter((c) => !isVowelCh(c)).filter((c, i, a) => c !== a[i - 1]);
       const got = letters(chars.slice(word.from, toks[k].from).map((x) => x.c));
       const want = letters(Array.from(word.ph)).slice(0, got.length);
-      if (!got.length || got.join("") !== want.join("")) return null;
+      if (got.length < 2 || got.join("") !== want.join("")) return null;
+      const cs = Array.from(word.ph);
+      let n = 0, sy = 0, found = -1, prev = "";
+      for (let i = 0; i < cs.length && found < 0; i++) {
+        if (isVowelCh(cs[i])) continue;
+        if (cs[i] !== prev) n++;
+        prev = cs[i];
+        if (i + 1 < cs.length && isVowelCh(cs[i + 1])) { if (n === got.length) found = sy; sy++; }
+      }
+      if (found < 0) return null;
+      idx = found;
     }
     const wants = textMadds(word.ph);
     const want = wants[idx];
+    syllable = idx;
     if (want === undefined) { if (long < 4 || word.exact) return null; } else if (want < 4) return null; else long = want;
     // madd munfasil / silah (the word ends on the madd, a hamza starts the next): Hafs may read it 2
     if (want !== undefined && want < 6 && idx === wants.length - 1 && LONG.has(Array.from(word.ph).pop()!)) return null;
@@ -193,7 +208,42 @@ export function maddHold(chars: TimedChar[], now: number, unit: number | undefin
   const need: 4 | 6 = long >= 6 ? 6 : 4;
   const start = toks[k - 1].t;
   const fill = Math.max(0, now - start) / unit / SPAN_OF[need];
-  return { need, counts: Math.round(fill * need * 10) / 10, fill, done: false, start };
+  return { need, counts: Math.round(fill * need * 10) / 10, fill, done: false, start, syllable };
+}
+
+/**
+ * Before the recitation is placed on the page (the reciter may start at any ayah: An-Nasr in the
+ * middle of a page, after the basmala or not), find a madd being held by matching the letters heard
+ * so far against the text from each ayah start. words: the page's words in order (key, ph);
+ * ayahStarts: indexes of the words that start an ayah. Only exact letter matches count.
+ */
+export function startHold(chars: TimedChar[], now: number, unit: number | undefined, words: { key: string; ph: string }[], ayahStarts: number[]): MaddHold | null {
+  if (!unit || chars.length > 160) return null;
+  const toks = tokens(chars);
+  if (!toks.length || !isVowelTok(toks[toks.length - 1].s)) return null;
+  // where a recitation can begin in what was heard: the start, or any letter (after the basmala,
+  // whose last vowel the model may drop: ...رَّحِيمِ إِذَا heard as ...رَحِۦم ءذَا)
+  const offsets = [0];
+  for (let i = 1; i < toks.length; i++) if (!isVowelTok(toks[i].s)) offsets.push(toks[i].from);
+  for (const from of offsets) {
+    for (const a of ayahStarts) {
+      const span = words.slice(a, a + 12);
+      const h = maddHold(chars, now, unit, { from, ph: span.map((w) => w.ph).join(""), exact: true });
+      if (!h || h.syllable === undefined) continue;
+      // the word holding that syllable
+      let n = h.syllable;
+      for (const w of span) {
+        const m = textMadds(w.ph);
+        if (n < m.length) {
+          // madd munfasil / silah (the word ends on the madd): Hafs may read it 2, no meter
+          if (h.need === 4 && n === m.length - 1 && LONG.has(Array.from(w.ph).pop()!)) return null;
+          return { ...h, key: w.key };
+        }
+        n -= m.length;
+      }
+    }
+  }
+  return null;
 }
 
 /** The final length of a madd that just ended: the one held from `start` (or the latest long one),

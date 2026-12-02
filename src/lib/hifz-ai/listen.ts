@@ -6,7 +6,7 @@
  *   const final = await session.stop()
  */
 import { SR } from "./fbank";
-import { frameEnergy, maddHeld, maddHold, syllableUnit, type MaddHold } from "./madd";
+import { frameEnergy, maddHeld, maddHold, startHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
 import { cachedAsset } from "./assets";
@@ -119,6 +119,7 @@ export async function startListening(opts: {
   let ended: number | undefined; // when the last hold ended (its final length stays shown a while)
   let endedShort = false; // ...and it was too short: then it stays until the reciter holds a madd again
   const ayahEnds = new Set(reference.words.filter((w, i, all) => all[i + 1]?.key.split(":").slice(0, 2).join(":") !== w.key.split(":").slice(0, 2).join(":")).map((w) => w.key));
+  const ayahStarts = reference.words.map((w, i, all) => (i === 0 || all[i - 1].key.split(":").slice(0, 2).join(":") !== w.key.split(":").slice(0, 2).join(":") ? i : -1)).filter((i) => i >= 0);
   const hold = () => {
     if (!opts.onHold) return;
     const chars = Array.from(heard).map((c, i) => ({ c, t: times[i] }));
@@ -126,16 +127,16 @@ export async function startListening(opts: {
     // the word being said; between words (the model heard only the madd so far), the word after the last one heard
     const cur = last.words.find((w) => w.status === "in_progress");
     let key = cur?.key, from = cur?.at;
-    let exact = false;
     if (!cur) {
       let i = last.words.length - 1;
       while (i >= 0 && (last.words[i].status === "pending" || last.words[i].end === undefined)) i--;
       if (i >= 0 && last.words[i + 1]) { key = last.words[i + 1].key; from = last.words[i].end! + 1; }
-      // nothing placed yet (the very start, الٓمٓ): try the page's first word, only if the text agrees
-      else if (i < 0 && reference.words.length) { key = reference.words[0].key; from = 0; exact = true; }
     }
     const ph = key !== undefined && from !== undefined ? reference.words.find((w) => w.key === key)?.ph : undefined;
-    let h = maddHold(chars, audioT, unit, ph !== undefined ? { from: from!, ph, exact } : undefined);
+    // nothing placed yet (the very start: الٓمٓ, or جَآءَ when starting An-Nasr mid-page): find the
+    // word from the letters heard against each ayah's opening
+    let h = key !== undefined ? maddHold(chars, audioT, unit, ph !== undefined ? { from: from!, ph } : undefined) : startHold(chars, audioT, unit, reference.words, ayahStarts);
+    if (h?.key) key = h.key;
     if (h && h.need === 4 && key && ayahEnds.has(key)) h = null;
     if (h) { h = { ...h, key }; holding = h; ended = undefined; endedShort = false; opts.onHold(h); }
     else if (holding) {
