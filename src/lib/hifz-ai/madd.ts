@@ -29,7 +29,36 @@ export const MADD = {
 
 const SHORT = new Set(["َ", "ُ", "ِ"]);
 const LONG = new Set(["ا", "ۥ", "ۦ"]);
-const isVowelTok = (t: string) => Array.from(t).every((c) => SHORT.has(c) || LONG.has(c));
+const isVowelCh = (c: string) => SHORT.has(c) || LONG.has(c);
+const isVowelTok = (t: string) => Array.from(t).every(isVowelCh);
+const longIn = (t: string) => Array.from(t).filter((c) => LONG.has(c)).length;
+
+/**
+ * The madd counts the TEXT asks for, syllable by syllable (a letter, then its vowel):
+ * ضضَااااااللِۦۦۦۦن -> [6, 4]. The model sometimes writes a long madd that was said short with only
+ * 1-2 long marks (ضَاا), so which madd is long comes from the text, how long it was held from the times.
+ */
+export function textMadds(ph: string): number[] {
+  const cs = Array.from(ph);
+  const out: number[] = [];
+  for (let i = 1; i < cs.length; i++) {
+    if (!isVowelCh(cs[i]) || isVowelCh(cs[i - 1])) continue;
+    let n = 0;
+    for (let j = i; j < cs.length && isVowelCh(cs[j]); j++) if (LONG.has(cs[j])) n++;
+    out.push(n);
+  }
+  return out;
+}
+
+/** The syllables of a word (heard from character `from` on), each with the long counts the text asks
+ *  for when the heard syllables line up with the text's (same count, or one short at the very end). */
+function withText<S extends { k: number; long: number }>(syl: S[], toks: Tok[], from: number, to: number, ph?: string): S[] {
+  const mine = syl.filter((s) => toks[s.k].from >= from && toks[s.k].from < to);
+  if (!ph) return mine;
+  const want = textMadds(ph);
+  if (mine.length !== want.length && mine.length !== want.length - 1) return mine;
+  return mine.map((s, i) => (want[i] >= 4 ? { ...s, long: want[i] } : s));
+}
 
 export interface TimedChar { c: string; t?: number }
 interface Tok { s: string; t: number; from: number; to: number }
@@ -84,15 +113,13 @@ export function syllableUnit(chars: TimedChar[]): number | undefined {
  * ayahEnd: the word ends its ayah - a 4-count madd before its last letter is madd 'arid at a stop
  * and a plain 2-count madd when joined to the next ayah, never a 4-count one (ٱلْمُسْتَقِيمَ).
  */
-export function maddShort(chars: TimedChar[], from: number, to: number, unit: number | undefined, ayahEnd = false): boolean {
+export function maddShort(chars: TimedChar[], from: number, to: number, unit: number | undefined, ayahEnd = false, ph?: string): boolean {
   if (!unit) return false;
   const toks = tokens(chars);
   to = Math.min(to, chars.length);
   let lastLetter = to - 1;
   while (lastLetter > from && (SHORT.has(chars[lastLetter].c) || LONG.has(chars[lastLetter].c))) lastLetter--;
-  for (const s of syllables(toks)) {
-    const tok = toks[s.k];
-    if (tok.from < from || tok.from >= to) continue;
+  for (const s of withText(syllables(toks), toks, from, to, ph)) {
     const r = s.span / unit;
     // a madd right before an ayah's last letter is madd 'arid at a stop (2, 4 or 6 all fine) and a
     // plain 2-count madd when joined to the next ayah - whatever length the model wrote (نَسْتَعِينُ)
@@ -116,39 +143,73 @@ export interface MaddHold {
   fill: number;
   /** true once the next letter came: the final length of that madd */
   done: boolean;
+  /** when the letter carrying the madd was heard (s) */
+  start?: number;
+  /** done and held so short it is a mistake (the same line as maddShort) */
+  short?: boolean;
+  /** the word being held (its key), for placing the meter */
+  key?: string;
 }
 
 /** How many plain syllables a madd of N counts spans, letter included (studio reciters' medians:
  *  4 counts ~7.6, 6 counts ~11). */
-const SPAN_OF: Record<4 | 6, number> = { 4: 7.5, 6: 11 };
+const SPAN_OF: Record<4 | 6, number> = { 4: 5, 6: 11 };
+/** Held less than this (plain syllables) is what maddShort flags: the meter says "too short" only then. */
+const SHORT_AT: Record<4 | 6, number> = { 4: MADD.short4, 6: MADD.short6 };
 
 /**
  * The madd being held at time `now` (s, same clock as the sound times), or null. A madd is "held"
- * from the letter that carries it until the next letter is heard.
+ * from the letter that carries it until the next letter is heard. word: the word being said (its first
+ * heard character and its text): then the text decides which madd is long and how long, so the meter
+ * shows even when the model wrote a held madd with only 1-2 long marks.
  */
-export function maddHold(chars: TimedChar[], now: number, unit: number | undefined): MaddHold | null {
+export function maddHold(chars: TimedChar[], now: number, unit: number | undefined, word?: { from: number; ph: string }): MaddHold | null {
   if (!unit) return null;
   const toks = tokens(chars);
+  const min = word ? 1 : 4;
   let k = toks.length - 1;
-  while (k > 0 && isVowelTok(toks[k].s) && Array.from(toks[k].s).filter((c) => LONG.has(c)).length < 4) k--;
+  while (k > 0 && isVowelTok(toks[k].s) && longIn(toks[k].s) < min) k--;
   if (k <= 0 || !isVowelTok(toks[k].s) || isVowelTok(toks[k - 1].s)) return null;
   if (toks.slice(k + 1).some((t) => !isVowelTok(t.s))) return null; // the next letter already came
-  const long = Array.from(toks[k].s).filter((c) => LONG.has(c)).length;
+  let long = longIn(toks[k].s);
+  if (word) {
+    if (toks[k].from < word.from) return null;
+    // which syllable of the word this is: count the syllables before it
+    let idx = 0;
+    for (let i = 1; i < k; i++) if (toks[i].from >= word.from && isVowelTok(toks[i].s) && !isVowelTok(toks[i - 1].s)) idx++;
+    const wants = textMadds(word.ph);
+    const want = wants[idx];
+    if (want === undefined) { if (long < 4) return null; } else if (want < 4) return null; else long = want;
+    // madd munfasil / silah (the word ends on the madd, a hamza starts the next): Hafs may read it 2
+    if (want !== undefined && want < 6 && idx === wants.length - 1 && LONG.has(Array.from(word.ph).pop()!)) return null;
+  }
   const need: 4 | 6 = long >= 6 ? 6 : 4;
-  const fill = Math.max(0, now - toks[k - 1].t) / unit / SPAN_OF[need];
-  return { need, counts: Math.round(fill * need * 10) / 10, fill, done: false };
+  const start = toks[k - 1].t;
+  const fill = Math.max(0, now - start) / unit / SPAN_OF[need];
+  return { need, counts: Math.round(fill * need * 10) / 10, fill, done: false, start };
 }
 
-/** The final length of the madd that just ended (the latest one, now followed by a letter), or null. */
-export function maddHeld(chars: TimedChar[], unit: number | undefined): MaddHold | null {
+/** The final length of a madd that just ended: the one held from `start` (or the latest long one),
+ *  now followed by a letter; null if no letter came after it yet. */
+export function maddHeld(chars: TimedChar[], unit: number | undefined, start?: number, need?: 4 | 6): MaddHold | null {
   if (!unit) return null;
   const toks = tokens(chars);
+  if (start !== undefined && need) {
+    const k = toks.findIndex((t) => t.t === start);
+    if (k < 0) return null;
+    let j = k + 1;
+    while (j < toks.length && isVowelTok(toks[j].s)) j++;
+    if (j >= toks.length) return null;
+    const r = (toks[j].t - start) / unit;
+    const fill = r / SPAN_OF[need];
+    return { need, counts: Math.round(fill * need * 10) / 10, fill, done: true, start, short: r < SHORT_AT[need] };
+  }
   const syl = syllables(toks).filter((s) => s.long >= 4);
   const s = syl[syl.length - 1];
   if (!s) return null;
-  const need: 4 | 6 = s.long >= 6 ? 6 : 4;
-  const fill = s.span / unit / SPAN_OF[need];
-  return { need, counts: Math.round(fill * need * 10) / 10, fill, done: true };
+  const n: 4 | 6 = s.long >= 6 ? 6 : 4;
+  const fill = s.span / unit / SPAN_OF[n];
+  return { need: n, counts: Math.round(fill * n * 10) / 10, fill, done: true, short: s.span / unit < SHORT_AT[n] };
 }
 
 // ---------- qalqalah at a stop (strict level) ----------

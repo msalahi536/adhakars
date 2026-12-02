@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { maddHold, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
+import { maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, syllableUnit, textMadds } from "./madd";
 
 // "wa la ḍ-ḍāāāāāā-l-lī-n" as the model gives it: each sound with the time it came out (s).
 // Plain syllables every 0.2 s set the reciter's pace; the ضض + 6-count madd is followed by لل
 // after `held` seconds.
-function ayah(held: number) {
+function ayah(held: number, madd = "َاااااا") {
   const toks: [string, number][] = [];
   let t = 0;
   for (const s of ["ب", "َ", "ك", "َ", "ت", "َ", "ب", "ِ", "ق", "َ", "م", "ُ", "ر", "َ", "و", "َ", "ل", "َ"]) { toks.push([s, t]); t += 0.1; }
-  toks.push(["ضض", t]); toks.push(["َاااااا", t + 0.1]); t += held;
+  toks.push(["ضض", t]); toks.push([madd, t + 0.1]); t += held;
   toks.push(["لل", t]); toks.push(["ِ", t + 0.1]); toks.push(["ن", t + 0.4]);
   return toks.flatMap(([s, tm]) => Array.from(s).map((c) => ({ c, t: tm })));
 }
@@ -25,6 +25,32 @@ describe("madd stopwatch", () => {
     expect(h.fill).toBeGreaterThan(0.4);
     expect(h.fill).toBeLessThan(0.7);
     expect(maddHold(ayah(2.2), 5, syllableUnit(ayah(2.2)))).toBeNull(); // the next letter came
+  });
+  test("the text says which madd is long and how long", () => {
+    expect(textMadds("ضضَااااااللِۦۦۦۦن")).toEqual([6, 4]);
+    expect(textMadds("ءَلِفلَااااااںںںممممِۦۦۦۦۦۦم")).toEqual([0, 0, 6, 6]);
+  });
+  // the model wrote ٱلضَّآلِّينَ said short as ضَاا (2 long marks): the text still knows it is 6
+  const said = (held: number) => ayah(held, "َاا");
+  const from = 18; // ضض starts the word
+  const word = { from, ph: "ضضَااااااللِۦۦۦۦن" };
+  test("a short-written long madd: judged and metered from the text", () => {
+    expect(maddShort(said(0.5), from, 1000, syllableUnit(said(0.5)), false, word.ph)).toBe(true);
+    expect(maddShort(said(2.2), from, 1000, syllableUnit(said(2.2)), false, word.ph)).toBe(false);
+    const upTo = said(0.5).filter((x) => x.t <= 2.0);
+    const h = maddHold(upTo, 2.1, syllableUnit(upTo), word)!;
+    expect(h.need).toBe(6);
+    const end = maddHeld(said(0.5), syllableUnit(said(0.5)), h.start, h.need)!;
+    expect(end.done).toBe(true);
+    expect(end.short).toBe(true);
+    expect(maddHeld(said(2.2), syllableUnit(said(2.2)), h.start, 6)!.short).toBe(false);
+  });
+  test("no meter on madd munfasil (2 is allowed): بِمَآ before أُنزِلَ", () => {
+    const toks: [string, number][] = [["ب", 0], ["ِ", 0.1], ["م", 0.2], ["َاااا", 0.3]];
+    const chars = toks.flatMap(([s, t]) => Array.from(s).map((c) => ({ c, t })));
+    expect(maddHold(chars, 0.6, 0.2, { from: 0, ph: "بِمَاااا" })).toBeNull();
+    const jaa = [{ c: "ج", t: 0 }, ...Array.from("َاااا").map((c) => ({ c, t: 0.1 }))];
+    expect(maddHold(jaa, 0.6, 0.2, { from: 0, ph: "جَااااءَ" })).not.toBeNull();
   });
 });
 

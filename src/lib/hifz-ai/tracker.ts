@@ -710,7 +710,7 @@ export class RecitationTracker {
         // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
-        else if (status === "correct" && !w.text.includes("۠") && maddShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined, !midAyah)) { res.status = "wrong"; res.issue = "madd"; }
+        else if (status === "correct" && !w.text.includes("۠") && maddShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined, !midAyah, w.ph)) { res.status = "wrong"; res.issue = "madd"; }
       }
       wordsJudged.push({ k: o.word, o, res });
       // a real skip inside a redo: a short run of skipped words, right after words said in this go
@@ -869,7 +869,10 @@ export class RecitationTracker {
           const need = Math.min(2, exp.length);
           let k = 0;
           while (k < need && k < got.length && same(exp[k], got[k])) k++;
-          if (js.length && k >= need) { shown.set(o.word, { key: w.key, text: w.text, status: "in_progress", expected, heard: heardTxt, ...range }); liveAt = o.word; }
+          // ...or once its first letter is heard and its madd is being held (جَآءَ: only one letter
+          // comes before the hold), so the word is current while the reciter holds it
+          const holding = k >= 1 && /[اۥۦ]$/.test(heardTxt);
+          if (js.length && (k >= need || holding)) { shown.set(o.word, { key: w.key, text: w.text, status: "in_progress", expected, heard: heardTxt, ...range }); liveAt = o.word; }
           continue;
         }
         const wconf = js.length ? js.reduce((t, j) => t + rconf[base + j], 0) / js.length : 1;

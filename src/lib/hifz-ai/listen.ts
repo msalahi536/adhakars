@@ -123,11 +123,23 @@ export async function startListening(opts: {
     if (!opts.onHold) return;
     const chars = Array.from(heard).map((c, i) => ({ c, t: times[i] }));
     const unit = syllableUnit(chars);
+    // the word being said; between words (the model heard only the madd so far), the word after the last one heard
     const cur = last.words.find((w) => w.status === "in_progress");
-    let h = maddHold(chars, audioT, unit);
-    if (h && h.need === 4 && cur && ayahEnds.has(cur.key)) h = null;
-    if (h) { holding = h; ended = undefined; opts.onHold(h); }
-    else if (holding) { const was = holding; holding = null; ended = audioT; const f = maddHeld(chars, unit); opts.onHold(f && f.need === was.need ? f : { ...was, done: true }); }
+    let key = cur?.key, from = cur?.at;
+    if (!cur) {
+      let i = last.words.length - 1;
+      while (i >= 0 && (last.words[i].status === "pending" || last.words[i].end === undefined)) i--;
+      if (i >= 0 && last.words[i + 1]) { key = last.words[i + 1].key; from = last.words[i].end! + 1; }
+    }
+    const ph = key !== undefined && from !== undefined ? reference.words.find((w) => w.key === key)?.ph : undefined;
+    let h = maddHold(chars, audioT, unit, ph !== undefined ? { from: from!, ph } : undefined);
+    if (h && h.need === 4 && key && ayahEnds.has(key)) h = null;
+    if (h) { h = { ...h, key }; holding = h; ended = undefined; opts.onHold(h); }
+    else if (holding) {
+      const was = holding; holding = null; ended = audioT;
+      const f = maddHeld(chars, unit, was.start, was.need);
+      opts.onHold(f ? { ...f, key: was.key } : { ...was, done: true });
+    }
     // the final length (done) stays up 1.5 s - long enough to read "too short" - then the meter goes
     else if (ended !== undefined && audioT - ended > 1.5) { ended = undefined; opts.onHold(null); }
   };

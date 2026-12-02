@@ -21,7 +21,8 @@ export function MaddMeter({hold,root}:{hold:MaddMeterHold|null;root:RefObject<HT
     const position=()=>{
       const node=meter.current,container=root.current;
       if(node&&container){
-        const current=container.querySelector<HTMLElement>(".q2-word.q2-current, .q2-basmala-word.q2-current");
+        // the engine names the held word (it may not be "current" yet: only its madd was heard)
+        const current=(hold.key?container.querySelector<HTMLElement>(`[data-q2-page]:not(.q2-preview) [data-q2-word="${hold.key}"]`):null)??container.querySelector<HTMLElement>(".q2-word.q2-current, .q2-basmala-word.q2-current");
         // Keep the held word as the anchor when the engine ends the hold.
         if(current&&(!hold.done||!anchor.current))anchor.current=current;
         const word=anchor.current;

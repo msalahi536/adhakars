@@ -159,7 +159,13 @@ export async function startSmartRecite(opts: {
   let seen: Elsewhere | null = null; // must be found on two updates in a row (same surah, within an ayah)
   let placed = false; // the recitation has matched this page (see withheldUntilPlaced)
   const [first] = opts.passages;
-  return startListening({
+  // what the reader shows: nothing red before the recitation matched this page, beginner's view
+  const view = (r: CheckResult): CheckResult => {
+    placed ||= r.words.filter((w) => w.status === "correct").length >= PLACED_AFTER;
+    const shown = placed ? r : withheldUntilPlaced(r);
+    return opts.level === "beginner" ? forBeginner(shown) : shown;
+  };
+  const session = await startListening({
     sura: first.sura,
     first: first.first,
     last: first.last,
@@ -173,9 +179,7 @@ export async function startSmartRecite(opts: {
     onProgress: opts.onProgress,
     onError: opts.onError,
     onUpdate: (r) => {
-      placed ||= r.words.filter((w) => w.status === "correct").length >= PLACED_AFTER;
-      const shown = placed ? r : withheldUntilPlaced(r);
-      opts.onUpdate(opts.level === "beginner" ? forBeginner(shown) : shown);
+      opts.onUpdate(view(r));
       const found = detectElsewhere(ix, r as CheckResult & { heard?: string }, opts.passages);
       const agrees = !!found && !!seen && found.sura === seen.sura && Math.abs(found.aya - seen.aya) <= 1;
       seen = found;
@@ -187,4 +191,6 @@ export async function startSmartRecite(opts: {
       }
     },
   });
+  // the final result too (reciting another page and stopping must not paint this page red)
+  return { stream: session.stream, stop: async () => view(await session.stop()) };
 }
