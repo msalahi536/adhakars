@@ -23,21 +23,27 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   useEffect(()=>{if(layout!=="Translation"){setMeaningFor(null);return;}let live=true;void import("@/components/arabic/reader-meanings").then(m=>{const r=m.knownWordMeanings();if(live)setMeaningFor(()=>r?.meaningFor??null);});return()=>{live=false;};},[layout]);
   const root=useRef<HTMLElement|null>(null);
   const body=useRef<HTMLDivElement|null>(null);
-  useEffect(()=>{let alive=true;setFont(null);setFailed(false);void loadPageFont(number).then(f=>{if(alive){setFont(f);setFailed(!f);}});return()=>{alive=false;};},[number,retry]);
+  useEffect(()=>{let alive=true;setFont(null);void loadPageFont(number).then(f=>{if(alive){setFont(f);setFailed(!f);}});return()=>{alive=false;};},[number,retry]);
+  useEffect(()=>{
+    if(!failed||font)return;
+    const resume=()=>{if(document.visibilityState==="visible")setRetry(n=>n+1);};
+    document.addEventListener("visibilitychange",resume);window.addEventListener("pageshow",resume);
+    return()=>{document.removeEventListener("visibilitychange",resume);window.removeEventListener("pageshow",resume);};
+  },[failed,font]);
   useEffect(()=>{
     const node=root.current;if(!node||!query.data||!onVisible||preview)return;
     const data=query.data;
     const observer=new IntersectionObserver(entries=>{for(const entry of entries)onVisible(data,entry.intersectionRatio);},{root:node.closest(".q2-scroll"),threshold:Array.from({length:101},(_,i)=>i/100)});observer.observe(node);return()=>observer.disconnect();
   },[query.data,onVisible,preview]);
   useLayoutEffect(()=>{
-    const el=body.current;if(!el||!font||layout==="Translation")return;
+    const el=body.current;if(!el||(!font&&!failed)||layout==="Translation")return;
     const fit=()=>{
       const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];let lo=1,hi=(number<=2?56:38)*(size/26);
       const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
       for(let i=0;i<15;i++){const mid=(lo+hi)/2;apply(mid);if(lines.every(l=>l.scrollWidth<=l.clientWidth+1))lo=mid;else hi=mid;}apply(lo);
     };
     fit();const observer=new ResizeObserver(fit);observer.observe(el);return()=>observer.disconnect();
-  },[font,query.data,layout,size]);
+  },[font,failed,query.data,layout,size]);
   const page=query.data;
   const currentWord=currentRecitationWord(page?.verses.flatMap(v=>v.words)??[],marks,reciting);
   const surahStrip=(chapter:number)=><div className="q2-opening-cartouche" dir="rtl"><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 23C18 18 17 2 39 2H321C343 2 342 18 358 23 342 28 343 44 321 44H39C17 44 18 28 2 23Z"/><path className="q2-cartouche-inner" d="M52 23C68 23 64 4 86 4H274C296 4 292 23 308 23 292 23 296 42 274 42H86C64 42 68 23 52 23Z"/>{[39,321].map(x=><g key={x} transform={`translate(${x} 23)`}><path d="M0-14C-9-14-9-5 0 0 9-5 9-14 0-14ZM0 14C9 14 9 5 0 0-9 5-9 14 0 14ZM-14 0C-14 9-5 9 0 0-5-9-14-9-14 0ZM14 0C14-9 5-9 0 0 5 9 14 9 14 0M-12-12 12 12M12-12-12 12"/><circle r="2.5"/></g>)}</svg><span>سُورَةُ {chapters.find(c=>c.id===chapter)?.name_arabic??""}</span></div>;
@@ -46,11 +52,11 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     const state=marks[w.key];const feedback=liveWordState(state,false,revealed.has(w.key));const shown=peek||!hidden||(lessonKeys&&!lessonKeys.has(w.key))||feedback.visible;
     const group=tajweed&&w.tajweed?parseTajweed(w.tajweed).find(s=>s.group)?.group:undefined;
     return <Button variant="ghost" key={w.key} className={`q2-word ${shown?"":"q2-concealed"} ${lessonKeys?.has(w.key)&&feedback.highlightable?"q2-lesson-word":""} ${feedback.mistake?"q2-wrong":""} ${feedback.recited?"q2-recited":""} ${currentWord===w.key?"q2-current":""} ${feedback.highlightable&&highlight===w.key?"q2-highlight":""} ${group?`rc-qcf-tj-${group}`:""}`} data-q2-word={w.key} data-q2-hidden={hidden&&!peek&&(!lessonKeys||lessonKeys.has(w.key))} data-q2-revealed={revealed.has(w.key)} aria-label={`Word ${w.key}`} onPointerDown={e=>{if(hidden){const el=e.currentTarget;el.setAttribute("data-peek","pending");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="pending")el.setAttribute("data-peek","on");},400);}}} onPointerUp={e=>{e.stopPropagation();e.currentTarget.removeAttribute("data-peek");}} onPointerCancel={e=>e.currentTarget.removeAttribute("data-peek")} onClick={e=>{e.stopPropagation();onWord?.(w);}}>
-      <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:w.glyph}</span>
+      <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:font?w.glyph:w.text}</span>
       {layout==="Translation"&&meaningFor&&<span className="q2-word-meaning">{meaningFor(w.text)??""}</span>}
     </Button>;
   };
-  const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""}`} style={{fontFamily:layout!=="Translation"?font??undefined:undefined}}>
+  const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""}`} style={{fontFamily:layout!=="Translation"?font??"var(--font-arabic)":undefined}}>
     {layout==="Translation"?page.verses.map(v=><section key={v.key} className="q2-verse" data-q2-verse={v.key}>
       {v.number===1&&<>{surahStrip(v.chapter)}{v.chapter!==1&&v.chapter!==9&&<div className="q2-basmala" data-q2-basmala={v.chapter} dir="rtl">{BASMALA_WORDS.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}</>}
       <small>{chapters.find(c=>c.id===v.chapter)?.name_simple} · ayah {v.number}</small>
@@ -68,7 +74,10 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     })}
   </div>;
   return <article ref={root} className={`q2-page ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""}`} data-q2-page={number}>
-    {query.isError?<div className="q2-loading"><p>Couldn’t load this page.</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry page</Button></div>:!page||(!font&&layout!=="Translation")?<div className="q2-loading" role="status">{failed?<>The page font couldn’t load.<Button variant="outline" onClick={()=>setRetry(n=>n+1)}>Retry font</Button></>:"Loading mushaf…"}</div>:layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
+    {query.isError?<div className="q2-loading"><p>Couldn’t load this page.</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry page</Button></div>:!page||(!font&&!failed&&layout!=="Translation")?<div className="q2-loading" role="status">Loading mushaf…</div>:<>
+      {failed&&!font&&layout!=="Translation"&&<div className="mx-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-center text-[11px] text-muted-foreground" role="status"><span>Mushaf font unavailable; showing Quran.com text.</span><Button variant="outline" size="sm" onClick={()=>setRetry(n=>n+1)}>Retry font</Button></div>}
+      {layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
+    </>}
     <footer className="q2-page-divider">{number}</footer>
   </article>;
 });

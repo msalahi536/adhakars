@@ -36,6 +36,14 @@ export async function fetchRecitePage(page: number): Promise<RecitePage> {
 export const recitePageOptions = (page: number) => queryOptions({ queryKey: ["fresh-recitation-page", page], queryFn: () => fetchRecitePage(page), staleTime: Infinity });
 export const reciteChaptersOptions = queryOptions({ queryKey: ["fresh-recitation-chapters"], queryFn: getChapters, staleTime: Infinity });
 const pageFonts = new Map<number, Promise<string | null>>();
+export const PAGE_FONT_TIMEOUT_MS = 8000;
+/** A suspended browser can leave FontFace.load() pending forever after tab/app switches. */
+export async function settleWithin<T>(pending: Promise<T>, milliseconds: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => { timer = setTimeout(() => resolve(fallback), milliseconds); });
+  try { return await Promise.race([pending, timeout]); }
+  finally { if (timer) clearTimeout(timer); }
+}
 export function loadPageFont(page: number): Promise<string | null> {
   const cached = pageFonts.get(page);
   if (cached) return cached;
@@ -48,7 +56,8 @@ async function fetchPageFont(page: number): Promise<string | null> {
   try {
     const name = `RecitePage${page}`;
     const font = new FontFace(name, `url(https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${page}.woff2)`);
-    const loaded = await font.load();
+    const loaded = await settleWithin(font.load(), PAGE_FONT_TIMEOUT_MS, null);
+    if (!loaded) return null;
     document.fonts.add(loaded);
     return name;
   } catch { return null; }
