@@ -1,26 +1,12 @@
-.bn-wrap{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:50;pointer-events:none}
-/* Clip only page content at the bar's top, leaving the existing artwork seamless.
-   The shell already reserves the device's bottom safe area. */
-.app-shell:has(> .bn-wrap) > .app-content-frame{clip-path:inset(0 0 80px 0)}
-.bn{pointer-events:auto;position:relative;width:calc(100% - 32px);max-width:420px;height:64px;box-sizing:border-box;padding:0 6px;border-radius:34px;display:flex;align-items:stretch;border:1px solid color-mix(in oklab,var(--surface) 70%,transparent);
-  background:var(--bn-background);
-  box-shadow:var(--bn-shadow);backdrop-filter:blur(20px) saturate(115%);
-  font-family:"DM Sans",system-ui,sans-serif}
-.bn-tab{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:0;color:var(--bn-muted);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-.bn-tab:active{transform:scale(.96)}
-.bn-tab:focus-visible{outline:2px solid var(--bn-active);outline-offset:-4px;border-radius:18px}
-.bn-tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
-.bn-label{font-size:12px;font-weight:400;letter-spacing:0;line-height:1;position:relative;z-index:1}
-.bn-tab.is-active{color:var(--bn-active)}
-.bn-tab.is-active .bn-label{color:var(--bn-label);font-weight:500}
-.bn-pill{position:absolute;left:50%;transform:translateX(-50%);top:6px;bottom:6px;width:100%;border-radius:28px;
-  background:var(--bn-pill-background);
-  box-shadow:var(--bn-pill-shadow);
-  animation:bnIn .25s ease-out}
-.bn-tab.is-active:first-child svg{fill:currentColor}
-.bn-underline{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:20px;height:2px;border-radius:2px;background:var(--bn-underline);z-index:1}
-@keyframes bnIn{from{opacity:0;transform:translateX(-50%) scale(.92)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-@media (prefers-reduced-motion:reduce){.bn-pill{animation:none}.bn-tab{transition:none}}
+.bn-wrap { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); display: flex; justify-content: center; z-index: 50; pointer-events: none; }
+.app-shell:has(> .bn-wrap) > .app-content-frame { clip-path: inset(0 0 72px 0); }
+.bn { pointer-events: auto; position: relative; width: min(calc(100% - 34px), 396px); height: 58px; box-sizing: border-box; border-radius: 29px; padding: 0 7px; display: flex; align-items: center; background: var(--nav-reference-background); backdrop-filter: blur(24px) saturate(140%); border: 1px solid var(--nav-reference-border); box-shadow: var(--nav-reference-shadow); }
+.bn-tab { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.bn-tab:focus-visible { outline: 2px solid var(--nav-reference-olive); outline-offset: -4px; border-radius: 22px; }
+.bn-icon { position: relative; display: flex; }
+.bn-label { position: relative; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-size: 11px; line-height: 13px; font-weight: 400; letter-spacing: 0; color: var(--nav-reference-label); }
+.bn-tab.is-active .bn-label { color: var(--nav-reference-active-label); }
+.bn-pill { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; max-width: 70px; height: 44px; border-radius: 22px; background: var(--nav-reference-pill); box-shadow: var(--nav-reference-pill-shadow); }
 /* Let content extend to the screen bottom behind the floating bar; give
    scrollers end padding so the last content can still scroll clear of it. */
 .app-shell:has(> .bn-wrap) .scroll-area{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

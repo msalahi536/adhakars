@@ -145,30 +145,29 @@ export function HomeDashboard() {
       <div className="home-inner">
         <header className="home-top">
           <div className="home-top-actions">
-            <Button asChild variant="ghost" size="icon" className="frost frost-soft home-circle" aria-label="Search Quran" title="Search Quran"><Link to="/app/quran"><Search /></Link></Button>
-            <Button asChild variant="ghost" size="icon" className="frost frost-soft home-circle" aria-label="Prayer alerts" title="Prayer alerts"><Link to="/app/salah"><Bell /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="glass-tile home-circle" aria-label="Search Quran" title="Search Quran"><Link to="/app/quran"><Search /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="glass-tile home-circle" aria-label="Prayer alerts" title="Prayer alerts"><Link to="/app/salah"><Bell /></Link></Button>
           </div>
         </header>
         <div className="home-greeting">
           <h1>Assalamu Alaikum</h1>
           <p>A companion for your daily deen.</p>
         </div>
-        <Button asChild variant="ghost" className="frost frost-strong home-prayer">
+        <Button asChild variant="ghost" className="glass-milk home-prayer">
           <Link to="/app/salah">
-            <span className="frost frost-soft home-prayer-icon"><Mosque /></span>
+            <span className="glass-tile home-prayer-icon"><Mosque /></span>
             <span className="home-prayer-name"><span>Next Prayer</span><strong>{next?.label ?? "Fajr"}</strong></span>
-            <span className="home-prayer-time">{next && now ? <><span>in </span>{formatCountdown(next.at.getTime() - now.getTime())}</> : <small>{located ? "View prayer times" : "Set your location"}</small>}</span>
-            <ChevronRight className="home-chevron" />
+            <span className="home-prayer-time">{next && now ? <><span>in</span><span className="home-countdown">{formatCountdown(next.at.getTime() - now.getTime())}</span></> : <small>{located ? "View prayer times" : "Set your location"}</small>}<ChevronRight className="home-chevron" /></span>
           </Link>
         </Button>
         <div className="home-shortcuts">
-          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/quran"><BookOpen /><span>Quran</span></Link></Button>
-          <Button variant="ghost" className="frost home-shortcut" onClick={() => setAdhkarOpen(true)}><AdhkarBeads /><span>Adhkar</span></Button>
-          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/duas"><DuaHands /><span>Duas</span></Link></Button>
-          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/tasbih"><TasbihCircle /><span>Tasbih</span></Link></Button>
-          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/more"><MoreSquares /><span>More</span></Link></Button>
+          <Button asChild variant="ghost" className="glass-tile home-shortcut"><Link to="/app/quran"><BookOpen /><span>Quran</span></Link></Button>
+          <Button variant="ghost" className="glass-tile home-shortcut" onClick={() => setAdhkarOpen(true)}><AdhkarBeads /><span>Adhkar</span></Button>
+          <Button asChild variant="ghost" className="glass-tile home-shortcut"><Link to="/app/duas"><DuaHands /><span>Duas</span></Link></Button>
+          <Button asChild variant="ghost" className="glass-tile home-shortcut"><Link to="/app/tasbih"><TasbihCircle /><span>Tasbih</span></Link></Button>
+          <Button asChild variant="ghost" className="glass-tile home-shortcut"><Link to="/app/more"><MoreSquares /><span>More</span></Link></Button>
         </div>
-        <section className="frost home-verse" style={{ "--home-verse-art": `url(${verseArt.url})` } as CSSProperties} aria-label="Verse of the day">
+        <section className="glass-milk home-verse" style={{ "--home-verse-art": `url(${verseArt.url})` } as CSSProperties} aria-label="Verse of the day">
           <h2><BookOpen /><span>Verse of the Day</span></h2>
           {verse ? <>
             <VerseArabic text={stripTags(verse.arabic)} />
@@ -178,7 +177,7 @@ export function HomeDashboard() {
         </section>
         <section className="home-goals" aria-labelledby="home-goals-title">
           <div className="home-goals-heading"><h2 id="home-goals-title">Today’s Goals</h2><span>{completed} of 4</span></div>
-          <div className="frost frost-soft home-goal-list">
+          <div className="glass-goals home-goal-list">
             <GoalRow label="Morning Adhkar" to="/app/morning" done={morning} />
             <GoalRow label="Quran Reading" to="/app/quran" done={manual.quran} onToggle={() => toggle("quran")} />
             <GoalRow label="Evening Adhkar" to="/app/evening" done={evening} />

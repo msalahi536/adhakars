@@ -25,14 +25,21 @@
   --home-olive: #475A2F;
   --home-sage: #6E7F5A;
   --home-glass-rim: #FFFFFF;
-  --home-frost: linear-gradient(160deg, color-mix(in srgb, var(--home-glass-rim) 42%, transparent) 0%, color-mix(in srgb, var(--home-glass-rim) 18%, transparent) 55%, color-mix(in srgb, var(--home-glass-rim) 10%, transparent) 100%);
-  --home-frost-strong: linear-gradient(160deg, color-mix(in srgb, var(--home-glass-rim) 55%, transparent) 0%, color-mix(in srgb, var(--home-glass-rim) 30%, transparent) 55%, color-mix(in srgb, var(--home-glass-rim) 20%, transparent) 100%);
-  --home-frost-soft: linear-gradient(160deg, color-mix(in srgb, var(--home-glass-rim) 24%, transparent) 0%, color-mix(in srgb, var(--home-glass-rim) 12%, transparent) 55%, color-mix(in srgb, var(--home-glass-rim) 6%, transparent) 100%);
-  --home-frost-rim: linear-gradient(160deg, color-mix(in srgb, var(--home-glass-rim) 90%, transparent) 0%, color-mix(in srgb, var(--home-glass-rim) 25%, transparent) 35%, color-mix(in srgb, var(--home-glass-rim) 6%, transparent) 70%, color-mix(in srgb, var(--home-glass-rim) 35%, transparent) 100%);
-  --home-frost-inset: inset 0 1px 1px color-mix(in srgb, var(--home-glass-rim) 70%, transparent);
-  --home-frost-shadow: 0 6px 20px color-mix(in srgb, var(--home-shadow-ink) 6%, transparent), var(--home-frost-inset);
-  --home-selection: radial-gradient(ellipse at 50% 40%, #DCE6D6 0%, #CFDAC8 100%);
-  --home-selection-shadow: 0 2px 10px color-mix(in srgb, var(--home-sage) 18%, transparent);
+  --home-glass-tint: #E8E8E2;
+  --home-goal-outline: #BDB9A0;
+  --home-goal-count: #77746D;
+  --home-goal-chevron: #8E8B84;
+  --home-goal-done: #6E7A58;
+  --home-prayer-in: #6B6A62;
+  --nav-reference-ink: #3F3D39;
+  --nav-reference-olive: #465830;
+  --nav-reference-label: #3A3936;
+  --nav-reference-active-label: #5A6650;
+  --nav-reference-background: linear-gradient(180deg, rgba(255,253,249,0.94) 0%, rgba(247,245,241,0.88) 40%, rgba(243,241,237,0.86) 100%);
+  --nav-reference-border: rgba(255,255,255,0.9);
+  --nav-reference-shadow: 0 10px 28px rgba(55,60,45,0.09), 0 2px 6px rgba(55,60,45,0.04), inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,0.75);
+  --nav-reference-pill: radial-gradient(120% 110% at 50% 0%, #EDF4E8 0%, #DEE6D6 50%, #D6DBCC 100%);
+  --nav-reference-pill-shadow: 0 0 14px rgba(150,170,130,0.22), inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -1px 0 rgba(255,255,255,0.35);
   --home-serif: "Crimson Pro", Georgia, serif;
 }
 html:not([data-preset="original"]) .is-home, html[data-visual-phase="evening"] .is-home {
@@ -54,44 +61,59 @@ html:not([data-preset="original"]) .is-home, html[data-visual-phase="evening"] .
   --home-olive: var(--accent);
   --home-sage: var(--accent);
   --home-glass-rim: var(--surface);
-  --home-selection: var(--bn-pill-background);
+  --home-glass-tint: var(--surface);
+  --home-goal-outline: var(--muted-foreground);
+  --home-goal-count: var(--muted-foreground);
+  --home-goal-chevron: var(--muted-foreground);
+  --home-goal-done: var(--accent);
+  --home-prayer-in: var(--muted-foreground);
+}
+html:not([data-preset="original"]), html[data-visual-phase="evening"] {
+  --nav-reference-background: var(--bn-background);
+  --nav-reference-border: color-mix(in srgb, var(--surface) 70%, transparent);
+  --nav-reference-shadow: var(--bn-shadow);
+  --nav-reference-pill: var(--bn-pill-background);
+  --nav-reference-pill-shadow: var(--bn-pill-shadow);
+  --nav-reference-ink: var(--bn-muted);
+  --nav-reference-olive: var(--bn-active);
+  --nav-reference-label: var(--bn-muted);
+  --nav-reference-active-label: var(--bn-label);
 }
 html[data-visual-phase] .app-shell.is-home { background: linear-gradient(180deg, var(--home-fog-top) 0px, var(--home-fog-middle) 72%, var(--home-fog-bottom) 92%, var(--home-paper) 100%); }
 .app-shell.is-home::after { background: transparent; }
 .is-home .app-background { inset: 0 0 auto; height: 440px; background-position: center top; background-size: max(100%, 220px) auto; background-repeat: no-repeat; mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%); }
 .is-home .app-content-frame { z-index: 1; }
-.app-shell.is-home:has(> .bn-wrap) .home-scroll { padding-bottom: 96px; overflow: hidden; display: flex; flex-direction: column; color: var(--home-ink); }
-.home-inner { width: 100%; max-width: 440px; height: 100%; min-height: 0; margin: 0 auto; padding: 53.5px 22px 0; display: flex; flex-direction: column; }
+.app-shell.is-home:has(> .bn-wrap) .home-scroll { padding-bottom: 94px; overflow: hidden; display: flex; flex-direction: column; color: var(--home-ink); }
+.home-inner { width: 100%; max-width: 440px; height: 100%; min-height: 0; margin: 0 auto; padding: 53.5px 22px 0; display: flex; flex-direction: column; --home-extra-gap: max(0px, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 759px) / 4)); }
 .home-inner > * { flex-shrink: 0; }
 .home-inner, .font-display, .after-salah-title { font-variant-numeric: lining-nums tabular-nums; }
 .home-top { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; height: 33px; }
 .home-top-actions { grid-column: 2; display: flex; gap: 10px; }
-.is-home .frost { position: relative; background: var(--home-frost); backdrop-filter: blur(18px) saturate(160%) brightness(1.04); box-shadow: var(--home-frost-shadow); border: none; color: var(--home-ink); }
-.is-home .frost::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--home-frost-rim); mask: linear-gradient(var(--home-rim-mask) 0 0) content-box, linear-gradient(var(--home-rim-mask) 0 0); mask-composite: exclude; }
-.is-home .frost-strong { background: var(--home-frost-strong); }
-.is-home .frost-soft { background: var(--home-frost-soft); box-shadow: var(--home-frost-inset); }
-.is-home .home-circle { width: 33px; height: 33px; padding: 0; border-radius: 50%; color: color-mix(in srgb, var(--home-white-icon) 95%, transparent); box-shadow: none; }
-.home-circle::before { display: none; }
+.is-home .glass-milk { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--home-glass-rim) 30%, transparent) 0%, color-mix(in srgb, var(--home-glass-rim) 52%, transparent) 100%), color-mix(in srgb, var(--home-glass-tint) 38%, transparent); backdrop-filter: blur(40px) saturate(120%); border: 1px solid color-mix(in srgb, var(--home-glass-rim) 68%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--home-glass-rim) 90%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--home-glass-rim) 70%, transparent), inset 0 -22px 32px -20px color-mix(in srgb, var(--home-glass-rim) 55%, transparent), 0 10px 28px color-mix(in srgb, var(--home-shadow-ink) 10%, transparent); }
+.is-home .glass-tile { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--home-glass-rim) 28%, transparent) 0%, color-mix(in srgb, var(--home-glass-rim) 58%, transparent) 100%), color-mix(in srgb, var(--home-glass-tint) 30%, transparent); backdrop-filter: blur(30px) saturate(120%); border: 1px solid color-mix(in srgb, var(--home-glass-rim) 60%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--home-glass-rim) 85%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--home-glass-rim) 60%, transparent), 0 6px 18px color-mix(in srgb, var(--home-shadow-ink) 6%, transparent); }
+.is-home .glass-goals { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--home-glass-rim) 18%, transparent), color-mix(in srgb, var(--home-glass-rim) 34%, transparent)); backdrop-filter: blur(20px); border: 1px solid color-mix(in srgb, var(--home-glass-rim) 78%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--home-glass-rim) 90%, transparent), 0 4px 14px color-mix(in srgb, var(--home-shadow-ink) 3.5%, transparent); }
+.is-home .home-circle { width: 33px; height: 33px; padding: 0; border-radius: 50%; color: var(--home-white-icon); opacity: .7; }
 .home-circle svg { width: 16px; height: 16px; stroke-width: 1.5; }
 .home-greeting { margin: 14px 6px 0; }
 .home-greeting h1 { font-family: var(--home-serif); font-size: 18px; font-weight: 400; line-height: 22px; letter-spacing: 0; color: var(--home-heading); }
 .home-greeting p { margin-top: 4px; font-size: 11px; font-weight: 400; line-height: 16px; letter-spacing: 0; color: var(--home-greeting-subtitle); }
-.home-prayer { position: relative; display: grid; grid-template-columns: 48px minmax(0,1fr) 42%; gap: 14px; width: 100%; height: 71px; margin-top: 32.5px; padding: 11.5px 16px 11.5px 11px; border-radius: 20px; font-family: var(--home-serif); text-align: left; }
-.is-home .home-prayer-icon { height: 48px; width: 48px; display: grid; place-items: center; border-radius: 14px; color: var(--home-mosque); }
-.home-prayer-icon svg { width: 24px; height: 24px; }
+.home-prayer { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 14px; width: 100%; height: 72px; margin-top: calc(32.5px + var(--home-extra-gap)); padding: 11px 16px 11px 11px; border-radius: 19px; font-family: var(--home-serif); text-align: left; }
+.is-home .home-prayer-icon { height: 48px; width: 48px; display: grid; place-items: center; border-radius: 13px; color: var(--home-mosque); }
+.home-prayer-icon svg { width: 25px; height: 25px; }
 .home-prayer-name { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.home-prayer-name > span { font-size: 12px; color: var(--home-prayer-caption); }
-.home-prayer-name strong { font-size: 22px; font-weight: 500; line-height: 1.1; }
-.home-prayer-time { display: flex; align-items: center; gap: 4px; padding-left: 10px; padding-right: 12px; height: 34px; font-size: 17px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.home-prayer-time::before { content: ""; position: absolute; left: 58%; top: 18.5px; width: 1px; height: 34px; background: color-mix(in srgb, var(--home-ink) 12%, transparent); }
-.home-prayer-time > span { color: var(--home-subtitle); font-family: var(--font-sans); font-size: 12px; }
+.home-prayer-name > span { font-size: 13px; font-weight: 400; color: var(--home-heading); }
+.home-prayer-name strong { font-size: 25px; font-weight: 400; line-height: 1.1; color: var(--home-ink); }
+.home-prayer-time { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; font-size: 20px; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.home-prayer-time::before { content: ""; position: absolute; left: 57%; top: 50%; transform: translateY(-50%); width: 1px; height: 38px; background: color-mix(in srgb, var(--home-shadow-ink) 25%, transparent); }
+.home-prayer-time > span { color: var(--home-prayer-in); font-family: var(--home-serif); font-size: 14px; }
+.home-prayer-time > .home-countdown { font-size: 20px; font-weight: 400; color: var(--home-ink); }
 .home-prayer-time small { display: block; white-space: nowrap; font-family: var(--home-serif); font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--home-heading); }
-.home-prayer .home-chevron { position: absolute; right: 16px; top: 28.5px; width: 14px; height: 14px; color: var(--home-heading); stroke-width: 1.5; }
-.home-shortcuts { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px; margin-top: 17px; }
+.home-prayer .home-chevron { align-self: center; margin-left: 8px; width: 15px; height: 15px; color: var(--nav-reference-ink); stroke-width: 1.6; }
+.home-shortcuts { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px; margin-top: calc(17px + var(--home-extra-gap)); }
 .home-shortcut { height: 66px; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 8px 0; border-radius: 17px; font-family: var(--home-serif); font-size: 11.5px; font-weight: 400; }
 .is-home .home-shortcut { color: var(--home-label); }
 .home-shortcut svg { width: 21px; height: 21px; color: var(--home-icon); stroke-width: 1.25; }
-.home-verse { overflow: hidden; height: 129px; min-height: 129px; margin-top: 17px; padding: 16px 18px 12px; border-radius: 22px; text-align: center; }
+.home-verse { overflow: hidden; height: 129px; min-height: 129px; margin-top: calc(17px + var(--home-extra-gap)); padding: 16px 18px 12px; border-radius: 22px; text-align: center; }
 .home-verse::after { content: ""; position: absolute; inset: auto 0 0; height: 42%; transform: translateY(8px); background-image: var(--home-verse-art, var(--home-landscape)); background-color: var(--home-paper); background-blend-mode: multiply; background-size: 100% auto; background-position: center bottom; background-repeat: no-repeat; mask-image: linear-gradient(to top, var(--home-rim-mask) 30%, transparent 100%); opacity: .85; pointer-events: none; }
 .home-verse h2 { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; font-family: var(--home-serif); font-size: 12px; line-height: 16px; text-align: left; font-weight: 400; color: var(--home-header); }
 .home-verse h2 svg { width: 16px; height: 16px; color: var(--home-header); stroke-width: 1.25; }
@@ -99,25 +121,18 @@ html[data-visual-phase] .app-shell.is-home { background: linear-gradient(180deg,
 .home-verse-translation { position: relative; z-index: 1; margin-top: 3px; font-family: var(--home-serif); font-size: 12.5px; font-style: italic; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--home-translation); }
 .home-verse-reference { position: relative; z-index: 1; margin-top: 3px; font-family: var(--font-sans); font-size: 9.5px; line-height: 12px; letter-spacing: 0; color: var(--home-muted); }
 .home-verse-loading { min-height: 65px; display: grid; place-items: center; color: var(--home-muted); font-size: 12px; }
-.home-goals { margin-top: 31px; }
+.home-goals { margin-top: calc(31px + var(--home-extra-gap)); }
 .home-goals-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: baseline; padding: 0 6px; margin-bottom: 9px; }
-.home-goals-heading h2 { font-family: var(--home-serif); font-size: 16px; line-height: 20px; font-weight: 600; }
-.home-goals-heading > span { color: var(--home-muted); font-size: 11px; }
-.home-goal-list { border-radius: 18px; padding: 1.5px 18px; height: 127px; }
-.home-goal-row { position: relative; display: grid; grid-template-columns: 16px minmax(0,1fr); align-items: center; gap: 12px; height: 31px; }
-.home-goal-row + .home-goal-row::before { content: ""; position: absolute; top: 0; left: 28px; right: 16px; height: 1px; background: color-mix(in srgb, var(--home-ink) 4.5%, transparent); }
-.home-goal-check { display: grid; place-items: center; width: 16px; height: 16px; min-width: 16px; border-radius: 50%; padding: 0; border: 1.25px solid color-mix(in srgb, var(--home-sage) 45%, transparent); background: transparent; color: var(--home-white-icon); }
-.home-goal-check.is-done { background: var(--home-sage); border-color: var(--home-sage); }
+.home-goals-heading h2 { font-family: var(--home-serif); font-size: 17px; line-height: 20px; font-weight: 600; }
+.home-goals-heading > span { color: var(--home-goal-count); font-size: 12px; }
+.home-goal-list { border-radius: 18px; padding: 1px 16px; height: 128px; }
+.home-goal-row { position: relative; display: grid; grid-template-columns: 17px minmax(0,1fr); align-items: center; gap: 13px; height: 31px; }
+.home-goal-row + .home-goal-row::before { content: ""; position: absolute; top: 0; left: 30px; right: 16px; height: 1px; background: color-mix(in srgb, var(--home-ink) 3.5%, transparent); }
+.home-goal-check { display: grid; place-items: center; width: 17px; height: 17px; min-width: 17px; border-radius: 50%; padding: 0; border: 1.3px solid var(--home-goal-outline); background: transparent; color: var(--home-white-icon); }
+.home-goal-check.is-done { background: var(--home-goal-done); border-color: var(--home-goal-done); }
 .home-goal-check svg { width: 10px; height: 10px; stroke-width: 2; }
 .home-goal-row > a { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; height: 31px; font-size: 12.5px; font-weight: 400; color: var(--home-label); }
-.home-goal-row > a svg { width: 12px; height: 12px; stroke-width: 1.5; color: var(--home-muted); }
-.is-home .bn-wrap { bottom: calc(22px + env(safe-area-inset-bottom)); }
-.app-shell.is-home:has(> .bn-wrap) > .app-content-frame { clip-path: inset(0 0 80px 0); }
-.is-home .bn { width: calc(100% - 34px); max-width: 406px; height: 58px; border-radius: 29px; box-shadow: 0 10px 30px color-mix(in srgb, var(--home-shadow-ink) 7%, transparent), var(--home-frost-inset); --bn-active: var(--home-olive); --bn-label: var(--home-olive); --bn-muted: var(--home-icon); }
-.is-home .bn-tab { gap: 3px; }
-.is-home .bn-tab svg { width: 20px; height: 20px; stroke-width: 1.25; }
-.is-home .bn-label { font-family: var(--font-sans); font-size: 10.5px; }
-.is-home .bn-pill { top: 8px; bottom: 8px; width: 70px; max-width: 100%; border-radius: 21px; background: var(--home-selection); box-shadow: var(--home-selection-shadow); }
+.home-goal-row > a svg { width: 12px; height: 12px; stroke-width: 1.5; color: var(--home-goal-chevron); }
 .home-reference-overlay { position: fixed; inset: 0 auto auto 50%; transform: translateX(-50%); width: 100%; max-width: 440px; height: auto; opacity: .5; pointer-events: none; z-index: 9999; }
 .home-adhkar-dialog { max-width: 360px; }
 .home-adhkar-choice { justify-content: flex-start; height: 52px; border-radius: 16px; }
@@ -141,7 +156,10 @@ html[data-visual-phase] .app-shell.is-home { background: linear-gradient(180deg,
   .home-greeting { margin-top: 10px; }
   .home-shortcuts, .home-verse { margin-top: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .frost { transition: none; } }
+@media (max-height: 650px) {
+  .home-greeting { margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .glass-milk, .glass-tile, .glass-goals { transition: none; } }
 
 /* Hadith reference sheet: theme-derived porcelain and softly shaded insets. */
 .hadith-details-drawer {
