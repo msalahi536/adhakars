@@ -38,3 +38,6 @@ dist-ssr
 # Assets directory (managed outside git)
 assets/
 !src/assets/
+
+# Mirrored Lovable assets (large; hosted separately)
+public/__l5e/
