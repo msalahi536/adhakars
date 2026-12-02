@@ -42,6 +42,18 @@ function ProfileIcon() {
   return <svg aria-hidden viewBox="0 0 24 24"><circle cx="12" cy="6" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z" /></svg>;
 }
 
+function HomeSalahIcon() {
+  return <svg aria-hidden viewBox="0 0 24 24"><path d="M12 3v3M10.5 4.5h3M4.5 18c0-6 3-9 7.5-12 4.5 3 7.5 6 7.5 12zM3 21h18" /></svg>;
+}
+
+function HomeQuranIcon() {
+  return <svg aria-hidden viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v14" /></svg>;
+}
+
+function HomeProfileIcon() {
+  return <svg aria-hidden viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg>;
+}
+
 const tabs = [
   { to: "/app" as const, label: "Home", Icon: HomeIcon },
   { to: "/app/quran" as const, label: "Quran", Icon: QuranIcon },
@@ -52,9 +64,10 @@ const tabs = [
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHome = pathname === "/app" || pathname === "/app/";
   return (
     <div className="bn-wrap">
-      <nav className="bn" aria-label="Main navigation">
+      <nav className={`bn${isHome ? " frost" : ""}`} aria-label="Main navigation">
         {tabs.map((t) => {
           const active = pathname === t.to || pathname === t.to + "/";
           return (
@@ -66,7 +79,7 @@ export function BottomNav() {
               aria-current={active ? "page" : undefined}
             >
               {active && <span aria-hidden className="bn-pill" />}
-              <t.Icon />
+              {isHome && t.label === "Salah" ? <HomeSalahIcon /> : isHome && t.label === "Quran" ? <HomeQuranIcon /> : isHome && t.label === "Profile" ? <HomeProfileIcon /> : <t.Icon />}
               <span className="bn-label">{t.label}</span>
             </Link>
           );

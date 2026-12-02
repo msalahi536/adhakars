@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, BookOpen, Check, ChevronRight, Grid2X2, Search, Sun, Moon } from "lucide-react";
+import { Bell, BookOpen, Check, ChevronRight, Search, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import verseArt from "@/assets/home-verse-mountains.png.asset.json";
+import alignmentReference from "@/assets/home-alignment-reference.png.asset.json";
 import { addDays, fetchDay, formatCountdown, getPrayerSettings, nextSlot, slotsForDay, type Slot } from "@/lib/prayer-times";
 import { isSectionComplete, todayKey } from "@/lib/storage";
 import { getVerseByKey, stripTags } from "@/lib/quran";
@@ -13,7 +14,7 @@ type DailyVerse = { arabic: string; translation: string; reference: string | nul
 const GOALS_KEY = "adhkar:home-goals";
 
 function Mosque() {
-  return <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v5m-2-2h4M20 8C11 13 9 18 9 25h22c0-7-2-12-11-17ZM8 27h24v11H8zM4 40h32" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/><path d="M20 38v-8" stroke="var(--home-glass-rim)" strokeWidth="2"/></svg>;
+  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M13.3 2h1.4v4h-1.4zM14 6C8 10 5.5 13 5.5 20h17C22.5 13 20 10 14 6ZM4 21h20v2H4zM2 25h24v1.5H2z"/></svg>;
 }
 
 function DuaHands() {
@@ -21,11 +22,21 @@ function DuaHands() {
 }
 
 function AdhkarBeads() {
-  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M6 20C4 13 8 5 15 5c6 0 9 5 7 10-1 4-5 6-8 8M6 20l-3 5m3-5 2 3"/><circle cx="7" cy="14" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="6" r="1.3"/><circle cx="19" cy="8" r="1.3"/><circle cx="21" cy="13" r="1.3"/><circle cx="18" cy="18" r="1.3"/><circle cx="14" cy="21" r="1.3"/></svg>;
+  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round">{Array.from({ length: 10 }, (_, index) => { const angle = (155 + index * 27) * Math.PI / 180; return <circle key={index} cx={14 + 8 * Math.cos(angle)} cy={13 + 8 * Math.sin(angle)} r="1.15" />; })}<path d="m7 19-3 5m3-5 1 4M3 25l2 1"/></svg>;
 }
 
 function TasbihCircle() {
-  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">{Array.from({ length: 18 }, (_, index) => <circle key={index} cx={14 + 9 * Math.cos(index * Math.PI / 9)} cy={14 + 9 * Math.sin(index * Math.PI / 9)} r=".75" />)}</svg>;
+  return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor">{Array.from({ length: 14 }, (_, index) => <circle key={index} cx={14 + 9 * Math.cos(index * Math.PI / 7)} cy={14 + 9 * Math.sin(index * Math.PI / 7)} r=".75" />)}</svg>;
+}
+
+function MoreSquares() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>;
+}
+
+function ReferenceOverlay() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => { if (import.meta.env.DEV) setVisible(new URLSearchParams(window.location.search).get("ref") === "1"); }, []);
+  return import.meta.env.DEV && visible ? <img src={alignmentReference.url} className="home-reference-overlay" alt="" aria-hidden="true" /> : null;
 }
 
 function VerseArabic({ text }: { text: string }) {
@@ -35,9 +46,9 @@ function VerseArabic({ text }: { text: string }) {
     if (!node) return;
     const fit = () => {
       node.style.whiteSpace = "nowrap";
-      let size = 26;
+      let size = 22;
       node.style.fontSize = `${size}px`;
-      while (node.scrollWidth > node.clientWidth && size > 19) {
+      while (node.scrollWidth > node.clientWidth && size > 17) {
         size -= 1;
         node.style.fontSize = `${size}px`;
       }
@@ -134,30 +145,30 @@ export function HomeDashboard() {
       <div className="home-inner">
         <header className="home-top">
           <div className="home-top-actions">
-            <Button asChild variant="ghost" size="icon" className="home-glass home-circle" aria-label="Search Quran" title="Search Quran"><Link to="/app/quran"><Search /></Link></Button>
-            <Button asChild variant="ghost" size="icon" className="home-glass home-circle" aria-label="Prayer alerts" title="Prayer alerts"><Link to="/app/salah"><Bell /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="frost frost-soft home-circle" aria-label="Search Quran" title="Search Quran"><Link to="/app/quran"><Search /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="frost frost-soft home-circle" aria-label="Prayer alerts" title="Prayer alerts"><Link to="/app/salah"><Bell /></Link></Button>
           </div>
         </header>
         <div className="home-greeting">
           <h1>Assalamu Alaikum</h1>
           <p>A companion for your daily deen.</p>
         </div>
-        <Button asChild variant="ghost" className="home-glass home-prayer">
+        <Button asChild variant="ghost" className="frost frost-strong home-prayer">
           <Link to="/app/salah">
-            <span className="home-prayer-icon"><Mosque /></span>
+            <span className="frost frost-soft home-prayer-icon"><Mosque /></span>
             <span className="home-prayer-name"><span>Next Prayer</span><strong>{next?.label ?? "Fajr"}</strong></span>
             <span className="home-prayer-time">{next && now ? <><span>in </span>{formatCountdown(next.at.getTime() - now.getTime())}</> : <small>{located ? "View prayer times" : "Set your location"}</small>}</span>
             <ChevronRight className="home-chevron" />
           </Link>
         </Button>
         <div className="home-shortcuts">
-          <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/quran"><BookOpen /><span>Quran</span></Link></Button>
-          <Button variant="ghost" className="home-glass home-shortcut" onClick={() => setAdhkarOpen(true)}><AdhkarBeads /><span>Adhkar</span></Button>
-          <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/duas"><DuaHands /><span>Duas</span></Link></Button>
-          <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/tasbih"><TasbihCircle /><span>Tasbih</span></Link></Button>
-          <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/more"><Grid2X2 /><span>More</span></Link></Button>
+          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/quran"><BookOpen /><span>Quran</span></Link></Button>
+          <Button variant="ghost" className="frost home-shortcut" onClick={() => setAdhkarOpen(true)}><AdhkarBeads /><span>Adhkar</span></Button>
+          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/duas"><DuaHands /><span>Duas</span></Link></Button>
+          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/tasbih"><TasbihCircle /><span>Tasbih</span></Link></Button>
+          <Button asChild variant="ghost" className="frost home-shortcut"><Link to="/app/more"><MoreSquares /><span>More</span></Link></Button>
         </div>
-        <section className={`home-glass home-verse ${verse && verse.arabic.length > 140 ? "home-verse-long" : ""}`} style={{ "--home-verse-art": `url(${verseArt.url})` } as CSSProperties} aria-label="Verse of the day">
+        <section className="frost home-verse" style={{ "--home-verse-art": `url(${verseArt.url})` } as CSSProperties} aria-label="Verse of the day">
           <h2><BookOpen /><span>Verse of the Day</span></h2>
           {verse ? <>
             <VerseArabic text={stripTags(verse.arabic)} />
@@ -167,7 +178,7 @@ export function HomeDashboard() {
         </section>
         <section className="home-goals" aria-labelledby="home-goals-title">
           <div className="home-goals-heading"><h2 id="home-goals-title">Today’s Goals</h2><span>{completed} of 4</span></div>
-          <div className="home-glass home-goal-list">
+          <div className="frost frost-soft home-goal-list">
             <GoalRow label="Morning Adhkar" to="/app/morning" done={morning} />
             <GoalRow label="Quran Reading" to="/app/quran" done={manual.quran} onToggle={() => toggle("quran")} />
             <GoalRow label="Evening Adhkar" to="/app/evening" done={evening} />
@@ -176,6 +187,7 @@ export function HomeDashboard() {
         </section>
       </div>
     </main>
+    <ReferenceOverlay />
     <Dialog open={adhkarOpen} onOpenChange={setAdhkarOpen}>
       <DialogContent className="home-adhkar-dialog">
         <DialogHeader><DialogTitle>Daily Adhkar</DialogTitle><DialogDescription>Your morning and evening remembrance.</DialogDescription></DialogHeader>

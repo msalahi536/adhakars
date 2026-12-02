@@ -1,5 +1,6 @@
 - The app dashboard renders under `/app`; Morning Adhkar keeps its existing counters under `/app/morning`, so changing the entry screen never resets devotional progress.
 - Home prayer times reuse saved prayer settings without requesting location; daily verses reuse the existing widget endpoint with Quran.com fallback, avoiding fabricated Quran content.
 - Quran and prayer goal checks are explicit device-only daily self-marks; adhkar checks derive from existing section completion, so the dashboard does not pretend to verify prayers or reading.
-- Home glass and navigation overrides are scoped to `.is-home`; Arabic verse fitting measures the rendered text from 26px down to 19px before wrapping, keeping layout changes independent of source data and app state.
-- Home uses a non-scrolling flex layout with height-sensitive spacing and compact goal rows; keep verse content unshrunk and reserve 102px below content so all goals clear the floating navigation.
+- Home frost and navigation overrides are scoped to `.is-home`; Arabic verse fitting measures rendered text from 22px down to 17px before wrapping, independently of source data and app state.
+- Home uses a non-scrolling flex layout with height-sensitive spacing and compact goal rows; reserve 96px below content so all goals clear the floating navigation.
+- The reference image overlay renders only in development with `?ref=1`, so alignment artwork never appears in the published app.

@@ -68,7 +68,7 @@ const THEME: React.CSSProperties = {
   ["--border" as string]: "rgba(143,176,163,0.16)",
   ["--input" as string]: "rgba(143,176,163,0.22)",
   ["--ring" as string]: "#2fbf95",
-  fontFamily: "Jost, system-ui, sans-serif",
+  fontFamily: "var(--font-sans)",
 };
 
 // Client-side mirror of the API's pick logic for previews
