@@ -116,8 +116,8 @@ export async function startListening(opts: {
   let audioT = 0; // seconds of audio given to the model so far (the clock the sound times use)
   const energy: number[] = []; // loudness of every 10 ms (strict level: the qalqalah bounce)
   let holding: MaddHold | null = null;
-  let ended: number | undefined; // when the last hold ended (its final length stays shown a moment)
-  // a 4-count madd on an ayah's last word is madd 'arid (2, 4 or 6 at a stop): no meter for it
+  let ended: number | undefined; // when the last hold ended (its final length stays shown a while)
+  let endedShort = false; // ...and it was too short: then it stays until the reciter holds a madd again
   const ayahEnds = new Set(reference.words.filter((w, i, all) => all[i + 1]?.key.split(":").slice(0, 2).join(":") !== w.key.split(":").slice(0, 2).join(":")).map((w) => w.key));
   const hold = () => {
     if (!opts.onHold) return;
@@ -126,22 +126,28 @@ export async function startListening(opts: {
     // the word being said; between words (the model heard only the madd so far), the word after the last one heard
     const cur = last.words.find((w) => w.status === "in_progress");
     let key = cur?.key, from = cur?.at;
+    let exact = false;
     if (!cur) {
       let i = last.words.length - 1;
       while (i >= 0 && (last.words[i].status === "pending" || last.words[i].end === undefined)) i--;
       if (i >= 0 && last.words[i + 1]) { key = last.words[i + 1].key; from = last.words[i].end! + 1; }
+      // nothing placed yet (the very start, الٓمٓ): try the page's first word, only if the text agrees
+      else if (i < 0 && reference.words.length) { key = reference.words[0].key; from = 0; exact = true; }
     }
     const ph = key !== undefined && from !== undefined ? reference.words.find((w) => w.key === key)?.ph : undefined;
-    let h = maddHold(chars, audioT, unit, ph !== undefined ? { from: from!, ph } : undefined);
+    let h = maddHold(chars, audioT, unit, ph !== undefined ? { from: from!, ph, exact } : undefined);
     if (h && h.need === 4 && key && ayahEnds.has(key)) h = null;
-    if (h) { h = { ...h, key }; holding = h; ended = undefined; opts.onHold(h); }
+    if (h) { h = { ...h, key }; holding = h; ended = undefined; endedShort = false; opts.onHold(h); }
     else if (holding) {
       const was = holding; holding = null; ended = audioT;
       const f = maddHeld(chars, unit, was.start, was.need);
-      opts.onHold(f ? { ...f, key: was.key } : { ...was, done: true });
+      const fin = f ? { ...f, key: was.key } : { ...was, done: true };
+      endedShort = !!fin.short;
+      opts.onHold(fin);
     }
-    // the final length (done) stays up 1.5 s - long enough to read "too short" - then the meter goes
-    else if (ended !== undefined && audioT - ended > 1.5) { ended = undefined; opts.onHold(null); }
+    // the final length stays up: a good one 1.5 s, a too-short one until the reciter holds a madd
+    // again (going back to fix it: the meter comes back on the same word) or 12 s pass
+    else if (ended !== undefined && audioT - ended > (endedShort ? 12 : 1.5)) { ended = undefined; endedShort = false; opts.onHold(null); }
   };
   node.onaudioprocess = (ev) => {
     const samples = toMono16k(ev.inputBuffer.getChannelData(0));

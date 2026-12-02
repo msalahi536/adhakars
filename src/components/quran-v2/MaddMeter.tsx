@@ -1,22 +1,14 @@
-import {useEffect,useRef,useState,type RefObject} from "react";
+import {useEffect,useRef,type RefObject} from "react";
 import {Check} from "lucide-react";
 import {maddMeterState,type MaddMeterHold} from "./madd-meter-state";
 
 export function MaddMeter({hold,root}:{hold:MaddMeterHold|null;root:RefObject<HTMLDivElement|null>}){
   const meter=useRef<HTMLDivElement|null>(null);
   const anchor=useRef<HTMLElement|null>(null);
-  const [expired,setExpired]=useState(false);
+  // how long the meter (and a "too short") stays is the engine's call: it sends null to hide it
   const state=maddMeterState(hold);
-  const short=state?.short??false;
-  useEffect(()=>{
-    setExpired(false);
-    if(!short)return;
-    const timer=setTimeout(()=>setExpired(true),1100);
-    return()=>clearTimeout(timer);
-  },[short]);
   useEffect(()=>{
     if(!hold){anchor.current=null;return;}
-    if(expired)return;
     let frame=0;
     const position=()=>{
       const node=meter.current,container=root.current;
@@ -38,8 +30,8 @@ export function MaddMeter({hold,root}:{hold:MaddMeterHold|null;root:RefObject<HT
       frame=requestAnimationFrame(position);
     };
     position();return()=>cancelAnimationFrame(frame);
-  },[hold,root,expired]);
-  if(!state||expired)return null;
+  },[hold,root]);
+  if(!state)return null;
   return <div ref={meter} className={`q2-madd-meter ${state.success?"is-done":""} ${state.short?"is-short":""}`} dir="ltr">
     <div className="q2-madd-label">{state.success&&<Check size={12} aria-label="Hold complete"/>}{state.short?`Too short, hold it to ${state.need}`:`Hold · ${state.counts.toFixed(0)}/${state.need} counts`}</div>
     <div className="q2-madd-track" role="progressbar" aria-label="Madd hold" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.fill*100)}><div style={{transform:`scaleX(${state.fill})`}}/></div>

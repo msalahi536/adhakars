@@ -62,4 +62,13 @@ describe("qalqalah at a stop", () => {
   test("flat: no burst", () => expect(qalqalahBurst(flat, 1.0)!).toBeLessThan(QALQALAH.flat));
   test("bounce: a burst after the dip", () => expect(qalqalahBurst(bounced, 1.0)!).toBeGreaterThan(20));
   test("not heard yet: no judgement", () => expect(qalqalahBurst(base, 1.0)).toBeUndefined());
+  test("at the very start (nothing placed), الٓمٓ gets its meter only when the text agrees", () => {
+    const ph = "ءَلِفلَااااااںںںممممِۦۦۦۦۦۦم";
+    const alm = [["ء", 0], ["َ", 0.1], ["ل", 0.2], ["ِ", 0.3], ["ف", 0.4], ["ل", 0.5], ["َاااااا", 0.6]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
+    expect(maddHold(alm, 1.2, 0.2, { from: 0, ph, exact: true })?.need).toBe(6);
+    // started with the basmala instead: its ٱلرَّحِيمِ is not this word's madd
+    const bsm = [["ب", 0], ["ِ", 0.1], ["س", 0.2], ["م", 0.3], ["ِ", 0.4], ["ل", 0.5], ["َاا", 0.6], ["ه", 0.7], ["ِ", 0.8], ["ر", 0.9], ["َ", 1], ["ح", 1.1], ["ِۦۦۦۦ", 1.2]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
+    expect(maddHold(bsm, 1.6, 0.2, { from: 0, ph, exact: true })).toBeNull();
+    expect(maddHold(bsm.filter((x) => x.t <= 0.6), 1.0, 0.2, { from: 0, ph, exact: true })).toBeNull(); // the lam of Allah
+  });
 });
