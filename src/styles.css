@@ -48,13 +48,14 @@ html:not([data-preset="original"]) .is-home, html[data-visual-phase="evening"] .
 .home-shortcuts { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 14px; }
 .home-shortcut { height: 69px; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 8px 0; border-radius: 19px; font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 400; }
 .home-shortcut svg { width: 25px; height: 25px; color: var(--home-olive); stroke-width: 1.35; }
-.home-verse { position: relative; overflow: hidden; min-height: 134px; margin-top: 14px; padding: 12px 21px; border-radius: 23px; text-align: center; }
-.home-verse::after { content: ""; position: absolute; inset: auto 0 0; height: 48px; background-image: var(--home-landscape); background-size: 100% auto; background-position: center 17%; opacity: .55; mask-image: linear-gradient(transparent, var(--home-ink)); pointer-events: none; }
+.home-verse { position: relative; overflow: hidden; min-height: 148px; margin-top: 14px; padding: 12px 21px 20px; border-radius: 23px; text-align: center; }
+.home-verse::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, color-mix(in oklab, var(--home-paper) 82%, transparent) 0%, color-mix(in oklab, var(--home-paper) 46%, transparent) 52%, transparent 88%); pointer-events: none; }
+.home-verse::after { content: ""; position: absolute; inset: auto 0 0; height: 78px; background-image: var(--home-verse-art, var(--home-landscape)); background-color: var(--home-paper); background-blend-mode: multiply; background-size: 100% auto; background-position: center bottom; background-repeat: no-repeat; mask-image: linear-gradient(transparent, #000 68%); opacity: .95; pointer-events: none; }
 .home-verse h2 { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; font-family: Georgia, "Times New Roman", serif; font-size: 15px; text-align: left; font-weight: 400; }
 .home-verse h2 svg { width: 21px; height: 21px; color: var(--home-olive); stroke-width: 1.4; }
 .home-verse-arabic { position: relative; z-index: 1; margin-top: 5px; font-family: var(--font-arabic); font-size: 22px; line-height: 1.4; }
 .home-verse-translation { position: relative; z-index: 1; margin-top: 3px; font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-style: italic; line-height: 1.4; }
-.home-verse-reference { position: relative; z-index: 1; margin-top: 4px; font-family: Georgia, "Times New Roman", serif; font-size: 11px; color: var(--home-muted); }
+.home-verse-reference { position: relative; z-index: 1; margin-top: 4px; font-family: Georgia, "Times New Roman", serif; font-size: 11px; color: color-mix(in oklab, var(--home-ink) 62%, var(--home-muted)); }
 .home-verse-long .home-verse-arabic { font-size: 23px; }
 .home-verse-long .home-verse-translation { font-size: 13px; }
 .home-verse-loading { min-height: 80px; display: grid; place-items: center; color: var(--home-muted); font-size: 13px; }

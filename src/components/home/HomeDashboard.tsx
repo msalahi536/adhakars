@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, BookOpen, Check, ChevronRight, Grid2X2, Search, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { TasbihIcon } from "@/components/BottomNav";
 import logo from "@/assets/logo-mark.png.asset.json";
+import verseArt from "@/assets/home-verse-mountains.png.asset.json";
 import { addDays, fetchDay, formatCountdown, getPrayerSettings, nextSlot, slotsForDay, type Slot } from "@/lib/prayer-times";
 import { isSectionComplete, todayKey } from "@/lib/storage";
 import { getVerseByKey, stripTags } from "@/lib/quran";
@@ -126,7 +127,7 @@ export function HomeDashboard() {
           <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/tasbih"><TasbihIcon /><span>Tasbih</span></Link></Button>
           <Button asChild variant="ghost" className="home-glass home-shortcut"><Link to="/app/more"><Grid2X2 /><span>More</span></Link></Button>
         </div>
-        <section className={`home-glass home-verse ${verse && verse.arabic.length > 140 ? "home-verse-long" : ""}`} aria-label="Verse of the day">
+        <section className={`home-glass home-verse ${verse && verse.arabic.length > 140 ? "home-verse-long" : ""}`} style={{ "--home-verse-art": `url(${verseArt.url})` } as CSSProperties} aria-label="Verse of the day">
           <h2><BookOpen /><span>Verse of the Day</span></h2>
           {verse ? <>
             <p className="home-verse-arabic" lang="ar" dir="rtl">{stripTags(verse.arabic)}</p>
