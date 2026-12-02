@@ -94,8 +94,10 @@ export function maddShort(chars: TimedChar[], from: number, to: number, unit: nu
     const tok = toks[s.k];
     if (tok.from < from || tok.from >= to) continue;
     const r = s.span / unit;
-    if (s.long >= 6 && !s.hamza && r < MADD.short6) return true;
+    // a madd right before an ayah's last letter is madd 'arid at a stop (2, 4 or 6 all fine) and a
+    // plain 2-count madd when joined to the next ayah - whatever length the model wrote (نَسْتَعِينُ)
     const arid = ayahEnd && toks[s.next].to > lastLetter;
+    if (s.long >= 6 && !s.hamza && !arid && r < MADD.short6) return true;
     // madd munfasil (the madd ends the word, the hamza starts the next: بِمَآ أُنزِلَ): Hafs reads it
     // 4-5 by ash-Shatibiyyah but 2 (qasr) by at-Tayyibah, so a short one is not a mistake
     const munfasil = toks[s.next].from >= to;
