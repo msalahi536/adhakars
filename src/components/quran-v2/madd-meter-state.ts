@@ -1,4 +1,4 @@
-export type MaddMeterHold = {need:4|6;counts:number;fill:number;done:boolean};
+export type MaddMeterHold = {need:4|6;counts:number;fill:number;done:boolean;short?:boolean;key?:string};
 
 /** Presentation only: the engine owns duration and whether the hold ended. */
 export function maddMeterState(hold:MaddMeterHold|null){
@@ -8,6 +8,6 @@ export function maddMeterState(hold:MaddMeterHold|null){
     counts:Math.min(hold.counts,hold.need),
     need:hold.need,
     success:hold.fill>=1,
-    short:hold.done&&hold.fill<0.8,
+    short:hold.done&&(hold.short??hold.fill<0.8),
   };
 }
