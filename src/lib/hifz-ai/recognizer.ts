@@ -59,6 +59,8 @@ export class QuranRecognizer {
   private heardSinceReset = false;
 
   /** Pause length (s) after which the model's memory is reset. */
+  /** Each batch of real feature rows (NMEL floats per 10 ms), as the model gets them. */
+  onFeatures?: (rows: Float32Array) => void;
   resetAfterPause = 0.35; // short ayah-end pauses: the model can drop the next word without a fresh start
 
   static async create(opts: {
@@ -177,6 +179,7 @@ export class QuranRecognizer {
     }
 
     const rows = this.fb.push(this.autoGain(samples));
+    this.onFeatures?.(rows);
     this.addRows(rows, true);
 
     const out = await this.run();
@@ -206,7 +209,9 @@ export class QuranRecognizer {
       const t = real ? (this.rowsMade + r) * 0.01 + 0.005 : this.lastRealTime;
       this.rowTimes.push(t);
     }
-    this.rowsMade += n;
+    // only real audio moves the clock: counting the pushed silence put every sound after a pause
+    // 1.05 s late (the strict loudness checks then listened to the wrong moment)
+    if (real) this.rowsMade += n;
     if (real && n) this.lastRealTime = (this.rowsMade - 1) * 0.01 + 0.005;
   }
 

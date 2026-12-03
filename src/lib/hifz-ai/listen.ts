@@ -6,6 +6,7 @@
  *   const final = await session.stop()
  */
 import { SR } from "./fbank";
+import { LamListener } from "./lam";
 import { frameEnergy, maddHeld, maddHold, startHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
@@ -97,6 +98,12 @@ export async function startListening(opts: {
   // follows the reciter word by word: re-reading, redoing and starting anywhere move it back, words
   // are only judged once the reciter has clearly moved past them, nothing said means no mistakes
   const tracker = new RecitationTracker(reference, opts.finish ?? "all", { strictHarakat: opts.strictHarakat, beginner: opts.beginner });
+  // strict: the lam of Allah, heavy or light, judged from the sound (the model writes it the same)
+  if (opts.strictHarakat) {
+    const lam = new LamListener();
+    rec.onFeatures = (rows) => lam.push(rows);
+    tracker.lam = (t) => lam.heavy(t);
+  } else rec.onFeatures = undefined;
 
   const toMono16k = (input: Float32Array): Float32Array => {
     if (ratio === 1) return input.slice();

@@ -331,3 +331,18 @@ describe("strict: stopping on a vowel", () => {
     expect(r.words.find((w) => w.key === "110:1:5")?.issue).toBeUndefined();
   });
 });
+
+describe("strict: the lam of Allah", () => {
+  const ikhlas = () => buildReference(key(112), 112, 1, 1);
+  const said = Array.from("قُلهُوَللَااهُءَحَدڇ").map((c, i) => ({ c, t: 0.5 + i * 0.08 }));
+  const run1 = (heavy: number) => {
+    const t = new RecitationTracker(ikhlas(), "reached", { strictHarakat: true });
+    t.lam = () => heavy;
+    return t.finish(said.map((x) => x.c).join(""), said.map(() => 0.9), said.map((x) => x.t), Array(400).fill(-30)).words.find((w) => w.key === "112:1:3");
+  };
+  test("after هُوَ (a fatha) it is heavy: said light it is a mistake", () => {
+    expect(run1(0.99)?.issue).toBeUndefined();
+    expect(run1(0.01)?.issue).toBe("lam");
+    expect(run1(0.2)?.issue).toBeUndefined(); // not sure enough
+  });
+});
