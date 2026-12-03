@@ -381,8 +381,10 @@ export class RecitationTracker {
   private lamWrong(from: number, to: number, ph: string, before?: { key: string; ph: string }): boolean {
     // which way the TEXT says (the vowel before it: in this word, or the end of the word before in
     // the same ayah, or the ءَ an ayah starts with), not the vowel the model heard (it may slip)
+    // only the name Allah (ٱللَّه، لِلَّه، ٱللَّهُمَّ): لّا also starts كَلَّا، ٱلَّذِينَ (not this rule)
     const cs = Array.from(ph);
-    const at = ph.indexOf("للَا");
+    const m = /للَاا?ه/.exec(ph);
+    const at = m ? Array.from(ph.slice(0, m.index)).length : -1;
     if (at < 0 || (at > 0 && cs[at - 1] === "ل")) return false;
     let prev = at > 0 ? cs[at - 1] : before ? Array.from(before.ph).pop() : undefined;
     if (prev === "ء" || prev === "ٱ") prev = at > 1 ? cs[at - 2] : undefined;
@@ -392,6 +394,7 @@ export class RecitationTracker {
     const s = this.raw.slice(0, to).map((x) => x.c).join("");
     for (let i = Math.max(from, 1); i + 3 < to; i++) {
       if (s[i] !== "ل" || s[i + 1] !== "ل" || s[i + 2] !== "َ" || s[i + 3] !== "ا" || s[i - 1] === "ل") continue;
+      if (!/^ا?ه/.test(s.slice(i + 4, i + 6))) continue;
       const t = this.raw[i].t;
       const p = t === undefined ? undefined : this.lam!(t);
       if (p === undefined) return false;
@@ -406,8 +409,9 @@ export class RecitationTracker {
    */
   private waslWrong(text: string, from: number, to: number, beforePh?: string): boolean {
     // the ء + vowel may have been counted with the word before (it isn't in this word's text)
+    // (or come one sound late, after a stray one heard in the pause: "هءِلمَعدُۥبِ")
     let at = from;
-    if (this.raw[from]?.c !== "ء" && this.raw[from - 2]?.c === "ء") at = from - 2;
+    if (this.raw[from]?.c !== "ء") at = this.raw[from + 1]?.c === "ء" ? from + 1 : this.raw[from - 2]?.c === "ء" ? from - 2 : from;
     const h = this.raw[at], v = this.raw[at + 1];
     if (!h || !v || h.c !== "ء" || !"َُِ".includes(v.c) || (v.p ?? 1) < 0.7) return false;
     // the word before ends in a hamza (جَزَآءُ ٱلْكَٰفِرِينَ): that ء and vowel are its own
@@ -417,13 +421,11 @@ export class RecitationTracker {
       const ht = h.t;
       if (ht === undefined || !this.energy) return false;
       const fps = QALQALAH.fps, c = Math.floor(ht * fps);
-      let peak = -Infinity, run = 0, quiet = false;
+      // mostly quiet (a room's noise pops above the line now and then): 0.3 s of the 0.8 s before
+      let peak = -Infinity, quiet = 0;
       for (let i = Math.max(0, c - 40); i < Math.min(this.energy.length, c + 40); i++) peak = Math.max(peak, this.energy[i]);
-      for (let i = Math.max(0, c - 80); i < Math.min(this.energy.length, c); i++) {
-        run = this.energy[i] < peak - STOP_QUIET ? run + 1 : 0;
-        if (run >= 0.25 * fps) quiet = true;
-      }
-      if (!quiet) return false;
+      for (let i = Math.max(0, c - 80); i < Math.min(this.energy.length, c); i++) if (this.energy[i] < peak - 20) quiet++;
+      if (quiet < 0.3 * fps) return false;
     }
     const letters = Array.from(text.slice(1)).filter((c) => /[\u0621-\u064A\u0671]/.test(c));
     const harakaOf = (n: number) => {
@@ -826,7 +828,9 @@ export class RecitationTracker {
         // the lam of Allah: heavy after a fatha / damma, light after a kasra
         else if (status === "correct" && this.lam && this.lamWrong(res.at, to, w.ph, this.reference.words[o.word - 1])) { res.status = "wrong"; res.issue = "lam"; }
         // started on a hamzat al-wasl mid-ayah (after stopping) with the wrong vowel: ٱلْمَغْضُوبِ is "al-"
-        else if (status === "correct" && w.text.startsWith("ٱ") && this.waslWrong(w.text, res.at, to, this.reference.words[o.word - 1]?.ph)) { res.status = "wrong"; res.issue = "wasl"; }
+        // (judged on "unsure" words too: the restart's own ء and vowel don't depend on the rest of the
+        //  word, which the model may hear a little off - Moe's ٱلْمَغْضُوبِ heard "لمَعدُۥبِ")
+        else if ((status === "correct" || status === "unsure") && w.text.startsWith("ٱ") && this.waslWrong(w.text, res.at, to, this.reference.words[o.word - 1]?.ph)) { res.status = "wrong"; res.issue = "wasl"; }
         // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
         else if (status === "correct" && this.vowelStop(w.ph, res.end, to)) { res.status = "wrong"; res.issue = "stop"; }
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
