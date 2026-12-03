@@ -421,12 +421,9 @@ export class RecitationTracker {
     if (at > 0) {
       const ht = h.t;
       if (ht === undefined || !this.energy) return false;
-      const fps = QALQALAH.fps, c = Math.floor(ht * fps);
       // mostly quiet (a room's noise pops above the line now and then): 0.3 s of the 0.8 s before
-      let peak = -Infinity, quiet = 0;
-      for (let i = Math.max(0, c - 40); i < Math.min(this.energy.length, c + 40); i++) peak = Math.max(peak, this.energy[i]);
-      for (let i = Math.max(0, c - 80); i < Math.min(this.energy.length, c); i++) if (this.energy[i] < peak - 20) quiet++;
-      if (quiet < 0.3 * fps) return false;
+      const q = this.quietBetween(at);
+      if (q === undefined || q < 0.3) return false;
     }
     const letters = Array.from(text.slice(1)).filter((c) => /[\u0621-\u064A\u0671]/.test(c));
     const harakaOf = (n: number) => {
@@ -457,15 +454,39 @@ export class RecitationTracker {
     }
     return false;
   }
-  /** Seconds of (mostly) silence in the 0.8 s before time t, or undefined without loudness. */
-  private quietBefore(t: number): number | undefined {
-    if (!this.energy) return undefined;
-    const fps = QALQALAH.fps, c = Math.floor(t * fps);
-    if (c - 80 < 0 || c > this.energy.length) return undefined;
+  /**
+   * Seconds of (mostly) silence between the last sound before a word and the word's first sound (both
+   * come out of the model a little after they're said, so the gap is read a little earlier), or
+   * undefined without loudness / times.
+   */
+  private quietBetween(at: number, depth?: number): number | undefined {
+    // the word before ends at its last letter: its vowel and tanwin nasal (مَثَلًا heard "مَثَلَںںں") can
+    // come out late, after the pause
+    let k = at - 1;
+    while (k > 0 && (isVowel(this.raw[k].c) || this.raw[k].c === "ں")) k--;
+    const tb = this.raw[at]?.t, ta = this.raw[k]?.t;
+    if (!this.energy || tb === undefined) return undefined;
+    const fps = QALQALAH.fps, LAG = 0.25;
+    const from = Math.max(0, Math.floor(((ta ?? tb - 1.5) - LAG) * fps)), to = Math.min(this.energy.length, Math.floor((tb - LAG) * fps) + 10);
+    if (to - from < 5) return 0;
     let peak = -Infinity, quiet = 0;
-    for (let i = c - 40; i < Math.min(this.energy.length, c + 40); i++) peak = Math.max(peak, this.energy[i]);
-    for (let i = c - 80; i < c; i++) if (this.energy[i] < peak - 20) quiet++;
+    for (let i = Math.max(0, from - 40); i < Math.min(this.energy.length, to + 40); i++) peak = Math.max(peak, this.energy[i]);
+    const line = depth !== undefined ? peak - depth : this.silenceLine(to, peak);
+    for (let i = from; i < to; i++) if (this.energy[i] < line) quiet++;
     return quiet / fps;
+  }
+  /**
+   * Below this loudness is silence: 20 dB under the speech, or - in a noisy room, where the speech is
+   * only ~18 dB over the room (Moe's stop at ۙ: -60 vs -42) - close to the room's own level (its
+   * quietest tenth over the last 15 s), as long as that is still clearly under the speech.
+   */
+  private silenceLine(c: number, peak: number): number {
+    const e = this.energy!;
+    const v: number[] = [];
+    for (let i = Math.max(0, c - 1500); i < Math.min(e.length, c); i += 5) v.push(e[i]);
+    v.sort((a, b) => a - b);
+    const floor = v.length ? v[Math.floor(v.length / 10)] : -Infinity;
+    return Math.max(peak - 20, Math.min(floor + 6, peak - 10));
   }
   /**
    * The word right after a stop sign in the same ayah: "nostop" when the reciter stopped at a ۙ and went
@@ -479,12 +500,12 @@ export class RecitationTracker {
     if (ayah(prev.key) !== ayah(w.key)) return undefined;
     const la = WAQF_LA.has(prev.key), lazim = WAQF_LAZIM.has(prev.key);
     if (!la && !lazim) return undefined;
-    const t = this.raw[at]?.t;
-    if (t === undefined) return undefined;
-    const q = this.quietBefore(t);
+    const q = this.quietBetween(at);
     if (q === undefined) return undefined;
     if (la && q >= 0.3) return "nostop";
-    if (lazim && q < 0.1) return "muststop";
+    // joined = no pause at all: even a short dip (12 dB, 0.1 s) counts as stopping (a studio reciter's
+    // brief stop at 2:26 dips only ~20 dB for 0.3 s)
+    if (lazim && (this.quietBetween(at, 12) ?? 1) < 0.1) return "muststop";
     return undefined;
   }
   private flatStop(last: number, after: number): boolean {
