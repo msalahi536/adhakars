@@ -138,8 +138,10 @@ export function maddShort(chars: TimedChar[], from: number, to: number, unit: nu
 
 /** A long madd being held right now (for a live "hold it until the bar is full" meter). */
 export interface MaddHold {
-  /** counts the text asks for: 4 (muttasil / at a stop) or 6 (lazim / at a stop) */
-  need: 4 | 6;
+  /** counts the text asks for: 4 (muttasil / at a stop) or 6 (lazim / at a stop); 2 for a nasal */
+  need: 2 | 4 | 6;
+  /** what is held: a madd (default), a ghunnah (نّ / مّ) or a hidden nun (ikhfa / idgham / iqlab) */
+  kind?: "madd" | "ghunnah" | "ikhfa";
   /** counts held so far (estimated from the reciter's pace) */
   counts: number;
   /** 0..1+, how full the bar is (1 = held long enough) */
@@ -405,4 +407,48 @@ export function aridInconsistent(len: number, earlier: number[]): "short" | "lon
   if (len < m / ARID.ratio) return "short";
   if (len > m * ARID.ratio && len > 0.6) return "long";
   return undefined;
+}
+
+// ---------- the live nasal meter (ghunnah / ikhfa held 2 counts) ----------
+/** Seconds from the letter before to a full 2-count nasal (studio reciter: ghunnah 1st percentile
+ *  0.64 s, ikhfa 0.52 s, medians ~1 s). */
+const NASAL_FULL = { ghunnah: 0.7, ikhfa: 0.65 };
+
+function nasalAt(toks: Tok[], k: number): { kind: "ghunnah" | "ikhfa"; start: number } | null {
+  const s = toks[k]?.s;
+  if (s === "مممم" || s === "نننن") {
+    if (k < 2 || !["َ", "ُ", "ِ"].includes(toks[k - 1].s) || isVowelTok(toks[k - 2].s) || toks[k - 2].s.includes("ں")) return null;
+    return { kind: "ghunnah", start: toks[k - 2].t };
+  }
+  if (s === "ںںں") {
+    if (k >= 3 && toks[k - 1].s === "م" && ["َ", "ُ", "ِ"].includes(toks[k - 2].s) && !isVowelTok(toks[k - 3].s)) return { kind: "ikhfa", start: toks[k - 3].t };
+    if (k < 2 || !["َ", "ُ", "ِ"].includes(toks[k - 1].s) || isVowelTok(toks[k - 2].s)) return null;
+    return { kind: "ikhfa", start: toks[k - 2].t };
+  }
+  return null;
+}
+
+/** A doubled / hidden nun or mim being held right now (the latest sound, nothing after it yet), or null. */
+export function nasalHold(chars: TimedChar[], now: number): MaddHold | null {
+  const toks = tokens(chars);
+  const k = toks.length - 1;
+  const n = nasalAt(toks, k);
+  if (!n) return null;
+  const fill = Math.max(0, now - n.start) / NASAL_FULL[n.kind];
+  return { need: 2, kind: n.kind, counts: Math.round(fill * 20) / 10, fill, done: false, start: n.start };
+}
+
+/** The final length of the nasal held from `start` (now followed by a sound), or null. */
+export function nasalHeld(chars: TimedChar[], unit: number | undefined, start: number, kind: "ghunnah" | "ikhfa"): MaddHold | null {
+  const toks = tokens(chars);
+  for (let k = 0; k + 1 < toks.length; k++) {
+    const n = nasalAt(toks, k);
+    if (!n || n.start !== start) continue;
+    const held = toks[k + 1].t - start;
+    const fill = held / NASAL_FULL[kind];
+    const rule = kind === "ghunnah" ? GHUNNAH : IKHFA;
+    const short = held < rule.shortSeconds && (!unit || held / unit < rule.short);
+    return { need: 2, kind, counts: Math.round(fill * 20) / 10, fill, done: true, start, short };
+  }
+  return null;
 }

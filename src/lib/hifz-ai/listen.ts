@@ -7,7 +7,7 @@
  */
 import { SR } from "./fbank";
 import { LamListener } from "./lam";
-import { frameEnergy, maddHeld, maddHold, startHold, syllableUnit, type MaddHold } from "./madd";
+import { frameEnergy, maddHeld, maddHold, nasalHeld, nasalHold, startHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
 import { cachedAsset } from "./assets";
@@ -145,10 +145,12 @@ export async function startListening(opts: {
     let h = key !== undefined ? maddHold(chars, audioT, unit, ph !== undefined ? { from: from!, ph } : undefined) : startHold(chars, audioT, unit, reference.words, ayahStarts);
     if (h?.key) key = h.key;
     if (h && h.need === 4 && key && ayahEnds.has(key)) h = null;
+    // no madd held: a ghunnah or hidden nun being held (the same meter, 2 counts)
+    if (!h) { const nh = nasalHold(chars, audioT); if (nh) h = nh; }
     if (h) { h = { ...h, key }; holding = h; ended = undefined; endedShort = false; opts.onHold(h); }
     else if (holding) {
       const was = holding; holding = null; ended = audioT;
-      const f = maddHeld(chars, unit, was.start, was.need);
+      const f = was.kind === "ghunnah" || was.kind === "ikhfa" ? nasalHeld(chars, unit, was.start!, was.kind) : maddHeld(chars, unit, was.start, was.need as 4 | 6);
       const fin = f ? { ...f, key: was.key } : { ...was, done: true };
       endedShort = !!fin.short;
       opts.onHold(fin);
