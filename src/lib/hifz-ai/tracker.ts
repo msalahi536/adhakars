@@ -18,6 +18,7 @@
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
 import { LAM } from "./lam";
+import { WAQF_LA, WAQF_LAZIM } from "./waqf";
 import { ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
@@ -456,6 +457,36 @@ export class RecitationTracker {
     }
     return false;
   }
+  /** Seconds of (mostly) silence in the 0.8 s before time t, or undefined without loudness. */
+  private quietBefore(t: number): number | undefined {
+    if (!this.energy) return undefined;
+    const fps = QALQALAH.fps, c = Math.floor(t * fps);
+    if (c - 80 < 0 || c > this.energy.length) return undefined;
+    let peak = -Infinity, quiet = 0;
+    for (let i = c - 40; i < Math.min(this.energy.length, c + 40); i++) peak = Math.max(peak, this.energy[i]);
+    for (let i = c - 80; i < c; i++) if (this.energy[i] < peak - 20) quiet++;
+    return quiet / fps;
+  }
+  /**
+   * The word right after a stop sign in the same ayah: "nostop" when the reciter stopped at a ۙ and went
+   * straight on with this word (going back to repeat the word before joins them: not flagged), "muststop"
+   * when they ran through a ۘ without stopping.
+   */
+  private waqfIssue(k: number, at: number): "nostop" | "muststop" | undefined {
+    const prev = this.reference.words[k - 1], w = this.reference.words[k];
+    if (!prev || !w) return undefined;
+    const ayah = (key: string) => key.split(":").slice(0, 2).join(":");
+    if (ayah(prev.key) !== ayah(w.key)) return undefined;
+    const la = WAQF_LA.has(prev.key), lazim = WAQF_LAZIM.has(prev.key);
+    if (!la && !lazim) return undefined;
+    const t = this.raw[at]?.t;
+    if (t === undefined) return undefined;
+    const q = this.quietBefore(t);
+    if (q === undefined) return undefined;
+    if (la && q >= 0.3) return "nostop";
+    if (lazim && q < 0.1) return "muststop";
+    return undefined;
+  }
   private flatStop(last: number, after: number): boolean {
     let k = last; // the letter itself, not the bounce mark or a vowel the model wrote after it
     while (k > 0 && (this.raw[k].c === "ڇ" || isVowel(this.raw[k].c))) k--;
@@ -846,6 +877,9 @@ export class RecitationTracker {
         // idgham without ghunnah: a nun / tanwin merges fully into a following ل or ر (خَيْرٌ لَّكُمْ ->
         // "khayrul-lakum"); a clear n heard there is a mistake
         else if (status === "correct" && this.clearNun(w, this.reference.words[o.word + 1], res.end, to)) { res.status = "wrong"; res.issue = "idgham"; }
+        // the stop signs: stopped at ۙ (must not stop there) and went straight on, or joined through ۘ
+        // (must stop there)
+        else if ((status === "correct" || status === "unsure") && this.waqfIssue(o.word, res.at)) { res.status = "wrong"; res.issue = this.waqfIssue(o.word, res.at)!; }
         // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
         else if (status === "correct" && this.vowelStop(w.ph, res.end, to)) { res.status = "wrong"; res.issue = "stop"; }
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
