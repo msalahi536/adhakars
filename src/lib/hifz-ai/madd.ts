@@ -311,11 +311,11 @@ export function qalqalahBurst(energy: number[], t: number): number | undefined {
 // reciter's own plain syllables.
 //   studio reciter (1,194 doubled nasals): 1st percentile 0.64 s, median 0.96 s; in syllables 1st pct 2.5
 //   Moe: ثُمَّ held 0.80 s / 2.5 syllables (right), said without holding 0.36 s / 1.5
-//   QDAT bench (159 people, 120 women, children too; إِنَّكَ labeled by teachers): this line catches
-//   22 of 32 not held, flags 1 of 114 held; studio 0.15%
+//   QDAT (1,505 recordings of إِنَّكَ, men, women and children, labeled): this line catches 132 of 204
+//   not held and flags 8 of 1,173 held (0.7%); studio reciter: 0.1%
 // Both must be short: the pace alone is unsure early on or in a slow ayah, a fixed time alone
 // would flag a fast (hadr) reciter.
-export const GHUNNAH = { short: 2.0, shortSeconds: 0.5 };
+export const GHUNNAH = { short: 1.6, shortSeconds: 0.4 };
 const NASAL2 = new Set(["مممم", "نننن"]);
 
 /** Is a doubled nun / mim inside characters [from, to) said without its ghunnah? */
@@ -337,9 +337,9 @@ export function ghunnahShort(chars: TimedChar[], from: number, to: number, unit:
 // A nun sakinah or tanwin hidden before a letter (أَنتَ، مِن شَرِّ) or merged into ي / و (خَيْرًا يَرَهُۥ) keeps
 // its nasal sound for 2 counts. The model writes the nasal (ںںں) whatever was said, so this times it:
 // from the letter before, through its short vowel and the nasal, to the next letter.
-//   QDAT bench (أَنتَ labeled by teachers): catches 27 of 68 not held, flags 0 of 61 held; studio
-//   reciter (2,179): 0.05%. Moe's normal Al-Falaq مِن شَرِّ: 0.40-0.48 s / 2.0-2.4, not flagged.
-export const IKHFA = { short: 1.8, shortSeconds: 0.45 };
+//   QDAT (1,275 recordings of أَنتَ, labeled): catches 223 of 523 not held, flags 0 of 752 held;
+//   studio reciter (2,179): 0.05%.
+export const IKHFA = { short: 1.8, shortSeconds: 0.5 };
 
 /** Is a hidden / merged nun (ںںں) inside characters [from, to) said without holding its nasal? */
 export function ikhfaShort(chars: TimedChar[], from: number, to: number, unit: number | undefined): boolean {
