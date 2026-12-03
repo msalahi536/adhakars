@@ -298,3 +298,30 @@ export function qalqalahBurst(energy: number[], t: number): number | undefined {
   for (let i = a + 1; i < b; i++) { lo = Math.min(lo, energy[i]); best = Math.max(best, energy[i] - lo); }
   return best;
 }
+
+// ---------- ghunnah held (strict level) ----------
+// A doubled nun or mim (ثُمَّ، إِنَّ، ٱلنَّاسِ) is held with ghunnah for 2 counts. The model writes the
+// doubled nasal (مممم / نننن) whatever was said, so this times it like the madd stopwatch: from the
+// letter before to the nasal coming out = that letter, its short vowel and the nasal held, in the
+// reciter's own plain syllables.
+//   studio reciter (1,194 doubled nasals): 1st percentile 0.64 s, median 0.96 s; in syllables 1st pct 2.5
+//   Moe: ثُمَّ held 0.80 s / 2.5 syllables (right), said without holding 0.36 s / 1.5
+// Both must be short: the pace alone is unsure early on or in a slow ayah, a fixed time alone
+// would flag a fast (hadr) reciter.
+export const GHUNNAH = { short: 1.6, shortSeconds: 0.45 };
+const NASAL2 = new Set(["مممم", "نننن"]);
+
+/** Is a doubled nun / mim inside characters [from, to) said without its ghunnah? */
+export function ghunnahShort(chars: TimedChar[], from: number, to: number, unit: number | undefined): boolean {
+  if (!unit) return false;
+  const toks = tokens(chars);
+  for (let k = 2; k < toks.length - 1; k++) {
+    const t = toks[k];
+    if (!NASAL2.has(t.s) || t.from < from || t.from >= to) continue;
+    // a plain letter + short vowel right before (not a nasal / madd before it: ںںںمممم is idgham)
+    if (!["َ", "ُ", "ِ"].includes(toks[k - 1].s) || isVowelTok(toks[k - 2].s) || toks[k - 2].s.includes("ں")) continue;
+    const held = t.t - toks[k - 2].t;
+    if (held < GHUNNAH.shortSeconds && held / unit < GHUNNAH.short) return true;
+  }
+  return false;
+}

@@ -314,3 +314,20 @@ describe("a short word's swapped letter must be heard clearly", () => {
   test("unsure letter -> unsure", () => expect(judgeWord("لَاا", "مَاا", 0.9, 0.61).status).toBe("unsure"));
   test("clear letter -> wrong", () => expect(judgeWord("لَاا", "مَاا", 0.97, 0.95).status).toBe("wrong"));
 });
+
+describe("strict: stopping on a vowel", () => {
+  const nasr = () => buildReference(JSON.parse(readFileSync("public/hifz-ai/ayat/110.json", "utf8")), 110, 1, 1);
+  const timed = (s: string, step = 0.08) => Array.from(s).map((c, i) => ({ c, t: i * step }));
+  test("وَٱلْفَتْحُ said with its vowel at the end of the recitation: a stop mistake", () => {
+    const said = timed("ءِذَااجَااااءَنَصرُللَااهِوَلفَتحَ");
+    const t = new RecitationTracker(nasr(), "reached", { strictHarakat: true });
+    const r = t.finish(said.map((x) => x.c).join(""), said.map(() => 0.9), said.map((x) => x.t), Array(400).fill(-30));
+    expect(r.words.find((w) => w.key === "110:1:5")?.issue).toBe("stop");
+  });
+  test("stopped on its sukun: fine", () => {
+    const said = timed("ءِذَااجَااااءَنَصرُللَااهِوَلفَتح");
+    const t = new RecitationTracker(nasr(), "reached", { strictHarakat: true });
+    const r = t.finish(said.map((x) => x.c).join(""), said.map(() => 0.9), said.map((x) => x.t), Array(400).fill(-30));
+    expect(r.words.find((w) => w.key === "110:1:5")?.issue).toBeUndefined();
+  });
+});
