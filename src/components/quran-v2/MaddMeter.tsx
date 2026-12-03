@@ -32,8 +32,8 @@ export function MaddMeter({hold,root}:{hold:MaddMeterHold|null;root:RefObject<HT
     position();return()=>cancelAnimationFrame(frame);
   },[hold,root]);
   if(!state)return null;
-  return <div ref={meter} className={`q2-madd-meter ${state.success?"is-done":""} ${state.short?"is-short":""}`} dir="ltr">
-    <div className="q2-madd-label">{state.success&&<Check size={12} aria-label="Hold complete"/>}{state.short?`Too short, hold it to ${state.need}`:`Hold · ${state.counts.toFixed(0)}/${state.need} counts`}</div>
-    <div className="q2-madd-track" role="progressbar" aria-label="Madd hold" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.fill*100)}><div style={{transform:`scaleX(${state.fill})`}}/></div>
+  return <div ref={meter} className={`q2-madd-meter ${state.nasal?"is-nasal":""} ${state.success?"is-done":""} ${state.short?"is-short":""}`} dir="ltr">
+    <div className="q2-madd-label">{state.success&&<Check size={12} aria-label="Hold complete"/>}{state.text}</div>
+    <div className="q2-madd-track" role="progressbar" aria-label={state.nasal?"Nasal hold":"Madd hold"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.fill*100)}><div style={{transform:`scaleX(${state.fill})`}}/></div>
   </div>;
 }
