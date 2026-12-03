@@ -19,7 +19,7 @@
  */
 import { LAM } from "./lam";
 import { WAQF_LA, WAQF_LAZIM } from "./waqf";
-import { ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
+import { aridLength, aridInconsistent, ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
 /** Tunables (measured on real spliced recitations, see live.test.ts). */
@@ -508,6 +508,17 @@ export class RecitationTracker {
     if (lazim && (this.quietBetween(at, 12) ?? 1) < 0.1) return "muststop";
     return undefined;
   }
+  private aridLens: number[] = []; // each ayah end's madd 'arid length so far (s)
+  private aridSeen = new Set<number>();
+  /** The madd before this ayah-final word's last letter, far off the reciter's own 'arid length. */
+  private aridOff(from: number, to: number): boolean {
+    const len = aridLength(this.raw, from, to, this.energy);
+    if (len === undefined || this.aridSeen.has(from)) return false;
+    this.aridSeen.add(from);
+    const off = aridInconsistent(len, this.aridLens);
+    this.aridLens.push(len);
+    return off !== undefined;
+  }
   private flatStop(last: number, after: number): boolean {
     let k = last; // the letter itself, not the bounce mark or a vowel the model wrote after it
     while (k > 0 && (this.raw[k].c === "ڇ" || isVowel(this.raw[k].c))) k--;
@@ -901,6 +912,8 @@ export class RecitationTracker {
         // the stop signs: stopped at ۙ (must not stop there) and went straight on, or joined through ۘ
         // (must stop there)
         else if ((status === "correct" || status === "unsure") && this.waqfIssue(o.word, res.at)) { res.status = "wrong"; res.issue = this.waqfIssue(o.word, res.at)!; }
+        // madd 'arid kept to one length: measured at each ayah end, compared with the reciter's own
+        else if (status === "correct" && !midAyah && this.aridOff(res.at, to)) { res.status = "wrong"; res.issue = "arid"; }
         // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
         else if (status === "correct" && this.vowelStop(w.ph, res.end, to)) { res.status = "wrong"; res.issue = "stop"; }
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
