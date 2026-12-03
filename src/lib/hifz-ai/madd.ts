@@ -340,6 +340,11 @@ export function ghunnahShort(chars: TimedChar[], from: number, to: number, unit:
 //   QDAT (1,275 recordings of أَنتَ, labeled): catches 223 of 523 not held, flags 0 of 752 held;
 //   studio reciter (2,179): 0.05%.
 export const IKHFA = { short: 1.8, shortSeconds: 0.5 };
+// Iqlab (مِنۢ بَعْدِ -> "mim-ba'di") and ikhfa shafawi (هُم بِ): the model writes م then the nasal ںںں
+// before the ب. Timed from the letter before, through its vowel, the م and the nasal. No labeled
+// mistakes to tune on, so set just under the studio reciter's lowest (304: 0.5th percentile 0.68 s /
+// 2.8 syllables).
+export const IQLAB = { short: 2.4, shortSeconds: 0.6 };
 
 /** Is a hidden / merged nun (ںںں) inside characters [from, to) said without holding its nasal? */
 export function ikhfaShort(chars: TimedChar[], from: number, to: number, unit: number | undefined): boolean {
@@ -348,9 +353,16 @@ export function ikhfaShort(chars: TimedChar[], from: number, to: number, unit: n
   for (let k = 2; k + 1 < toks.length; k++) {
     const t = toks[k];
     if (t.s !== "ںںں" || t.from < from || t.from >= to) continue;
+    const next = toks[k + 1].s;
+    // iqlab / ikhfa shafawi: ...َ م ںںں ب
+    if (toks[k - 1].s === "م" && next.startsWith("ب")) {
+      if (k < 3 || !["َ", "ُ", "ِ"].includes(toks[k - 2].s) || isVowelTok(toks[k - 3].s)) continue;
+      const held = toks[k + 1].t - toks[k - 3].t;
+      if (held < IQLAB.shortSeconds && held / unit < IQLAB.short) return true;
+      continue;
+    }
     // a plain letter + short vowel before; a letter (not a doubled م / ن: that's timed as ghunnah) after
     if (!["َ", "ُ", "ِ"].includes(toks[k - 1].s) || isVowelTok(toks[k - 2].s) || toks[k - 2].s.includes("ں")) continue;
-    const next = toks[k + 1].s;
     if (isVowelTok(next) || next.startsWith("م") || next.startsWith("ن")) continue;
     const held = toks[k + 1].t - toks[k - 2].t;
     if (held < IKHFA.shortSeconds && held / unit < IKHFA.short) return true;

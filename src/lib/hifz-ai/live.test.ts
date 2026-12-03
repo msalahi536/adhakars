@@ -377,3 +377,18 @@ describe("strict: the lam of Allah is only Allah's", () => {
     expect(r.words.filter((w) => w.issue === "lam")).toEqual([]);
   });
 });
+
+describe("strict: idgham without ghunnah", () => {
+  const run3 = (clear: boolean) => {
+    const ref = buildReference(key(2), 2, 54, 54);
+    const i = ref.words.findIndex((w) => w.text.startsWith("خَيْرٌ"));
+    const s = ref.words.map((w, j) => (clear && j === i ? w.ph + "ن" : clear && j === i + 1 ? w.ph.replace(/^لل/, "ل") : w.ph)).join("");
+    const t = new RecitationTracker(ref, "all", { strictHarakat: true });
+    const n = Array.from(s).length;
+    return t.finish(s, Array(n).fill(0.95), Array.from({ length: n }, (_, k) => k * 0.07), Array(4000).fill(-30)).words.filter((w) => w.issue === "idgham").map((w) => w.key);
+  };
+  test("خَيْرٌ لَّكُمْ (2:54): merged is right, a clear n is not", () => {
+    expect(run3(false)).toEqual([]);
+    expect(run3(true)).toEqual(["2:54:17"]);
+  });
+});
