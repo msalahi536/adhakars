@@ -331,3 +331,23 @@ describe("strict: stopping on a vowel", () => {
     expect(r.words.find((w) => w.key === "110:1:5")?.issue).toBeUndefined();
   });
 });
+
+describe("strict: starting on a hamzat al-wasl mid-ayah", () => {
+  const run2 = (s: number, a: number, first: string, restart: string) => {
+    const ref = buildReference(key(s), s, a, a);
+    const chars = [...Array.from(first).map((c, i) => ({ c, t: i * 0.08 })), ...Array.from(restart).map((c, i) => ({ c, t: 5 + i * 0.08 }))];
+    const t = new RecitationTracker(ref, "reached", { strictHarakat: true });
+    return t.finish(chars.map((x) => x.c).join(""), chars.map(() => 0.9), chars.map((x) => x.t), Array.from({ length: 1200 }, (_, i) => (i > 320 && i < 495 ? -80 : -30))).words.filter((w) => w.issue === "wasl").map((w) => w.key);
+  };
+  const fat = "صِرَاطَللَذِۦنَءَںعَمتَعَلَيهِمغَيرِ";
+  test("ٱلْمَغْضُوبِ: 'al-' is right, 'il-' / 'ul-' are not", () => {
+    expect(run2(1, 7, fat, "ءَلمَغضُۥۥبِعَلَيهِموَلَ")).toEqual([]);
+    expect(run2(1, 7, fat, "ءِلمَغضُۥۥبِعَلَيهِموَلَ")).toEqual(["1:7:6"]);
+    expect(run2(1, 7, fat, "ءُلمَغضُۥۥبِعَلَيهِموَلَ")).toEqual(["1:7:6"]);
+  });
+  test("ٱدْعُوا۟ (its third letter has a damma): 'ud-' is right, 'id-' is not", () => {
+    const q = "قُلِ";
+    expect(run2(17, 110, q, "ءُدعُۥۥللَااهَ")).toEqual([]);
+    expect(run2(17, 110, q, "ءِدعُۥۥللَااهَ")).toEqual(["17:110:2"]);
+  });
+});

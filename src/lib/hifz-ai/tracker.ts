@@ -17,7 +17,7 @@
  *   4. reports leftover sounds between words that fit no nearby text as added words ("extra").
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
-import { ghunnahShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
+import { ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
 /** Tunables (measured on real spliced recitations, see live.test.ts). */
@@ -371,15 +371,61 @@ export class RecitationTracker {
     }
     return false;
   }
+  /**
+   * The reciter started this word on its hamzat al-wasl (heard ء + vowel, after a stop) with the wrong
+   * vowel. Hafs: fatha on the article (ٱلْ), damma when the third letter has a damma (ٱهْدِنَا is
+   * kasra, ٱدْعُوا is damma), kasra otherwise, and always kasra on ٱبْن، ٱبْنَت، ٱمْرَأَة، ٱمْرُؤ، ٱسْم، ٱثْنَيْن.
+   */
+  private waslWrong(text: string, from: number, to: number, beforePh?: string): boolean {
+    // the ء + vowel may have been counted with the word before (it isn't in this word's text)
+    let at = from;
+    if (this.raw[from]?.c !== "ء" && this.raw[from - 2]?.c === "ء") at = from - 2;
+    const h = this.raw[at], v = this.raw[at + 1];
+    if (!h || !v || h.c !== "ء" || !"َُِ".includes(v.c) || (v.p ?? 1) < 0.7) return false;
+    // the word before ends in a hamza (جَزَآءُ ٱلْكَٰفِرِينَ): that ء and vowel are its own
+    if (at < from && beforePh && /ء[َُِ]?$/.test(beforePh)) return false;
+    // a restart: silence just before the ء (the reciter stopped, then began this word)
+    if (at > 0) {
+      const ht = h.t;
+      if (ht === undefined || !this.energy) return false;
+      const fps = QALQALAH.fps, c = Math.floor(ht * fps);
+      let peak = -Infinity, run = 0, quiet = false;
+      for (let i = Math.max(0, c - 40); i < Math.min(this.energy.length, c + 40); i++) peak = Math.max(peak, this.energy[i]);
+      for (let i = Math.max(0, c - 80); i < Math.min(this.energy.length, c); i++) {
+        run = this.energy[i] < peak - STOP_QUIET ? run + 1 : 0;
+        if (run >= 0.25 * fps) quiet = true;
+      }
+      if (!quiet) return false;
+    }
+    const letters = Array.from(text.slice(1)).filter((c) => /[\u0621-\u064A\u0671]/.test(c));
+    const harakaOf = (n: number) => {
+      // the first haraka mark after the n-th letter (0-based, after the ٱ)
+      let seen = -1;
+      for (const c of Array.from(text.slice(1))) {
+        if (/[\u0621-\u064A\u0671]/.test(c)) { seen++; continue; }
+        if (seen === n && "َُِ".includes(c)) return c;
+      }
+      return undefined;
+    };
+    const stem = letters.join("");
+    let want: string;
+    if (letters[0] === "ل") want = "َ";
+    else if (/^(بن|بنت|مرأ|مرؤ|سم|ثن|ثنت)/.test(stem)) want = "ِ";
+    else want = harakaOf(1) === "ُ" ? "ُ" : "ِ";
+    return v.c !== want;
+  }
   private flatStop(last: number, after: number): boolean {
     let k = last; // the letter itself, not the bounce mark or a vowel the model wrote after it
     while (k > 0 && (this.raw[k].c === "ڇ" || isVowel(this.raw[k].c))) k--;
     const t = this.raw[k]?.t;
-    if (t === undefined || !this.energy) return false;
+    if (!QALQALAH.on || t === undefined || !this.energy) return false;
     while (after < this.raw.length && (this.raw[after].c === "ڇ" || isVowel(this.raw[after].c))) after++;
     const next = this.raw[after]?.t;
     const end = this.energy.length / QALQALAH.fps;
     if (next !== undefined ? next - t < 0.5 : end - t < 0.5) return false; // joined to the next word, or not heard yet
+    // the model heard the bounce (ڇ): trust it. On 159 people (QDAT bench) the loudness alone flagged
+    // 6 of 96 who bounced; with this, 1 of 96 (and the same 6 of 41 flat ones caught)
+    for (let i = k + 1; i < after; i++) if (this.raw[i].c === "ڇ") return false;
     const b = qalqalahBurst(this.energy, t);
     return b !== undefined && b < QALQALAH.flat;
   }
@@ -749,12 +795,16 @@ export class RecitationTracker {
         if (issue) { res.status = "wrong"; res.issue = issue; }
         // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
+        // started on a hamzat al-wasl mid-ayah (after stopping) with the wrong vowel: ٱلْمَغْضُوبِ is "al-"
+        else if (status === "correct" && w.text.startsWith("ٱ") && this.waslWrong(w.text, res.at, to, this.reference.words[o.word - 1]?.ph)) { res.status = "wrong"; res.issue = "wasl"; }
         // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
         else if (status === "correct" && this.vowelStop(w.ph, res.end, to)) { res.status = "wrong"; res.issue = "stop"; }
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
         else if (status === "correct" && !w.text.includes("۠") && maddShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined, !midAyah, w.ph)) { res.status = "wrong"; res.issue = "madd"; }
         // a doubled nun / mim without its 2-count ghunnah: timed the same way
         else if (status === "correct" && /مممم|نننن/.test(w.ph) && ghunnahShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined)) { res.status = "wrong"; res.issue = "ghunnah"; }
+        // a hidden / merged nun (أَنتَ، مِن شَرِّ، خَيْرًا يَرَهُۥ) without its nasal held
+        else if (status === "correct" && w.ph.includes("ںںں") && ikhfaShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined)) { res.status = "wrong"; res.issue = "ikhfa"; }
       }
       wordsJudged.push({ k: o.word, o, res });
       // a real skip inside a redo: a short run of skipped words, right after words said in this go

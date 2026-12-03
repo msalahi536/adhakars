@@ -118,7 +118,10 @@ export function maddShort(chars: TimedChar[], from: number, to: number, unit: nu
   const toks = tokens(chars);
   to = Math.min(to, chars.length);
   let lastLetter = to - 1;
-  while (lastLetter > from && (SHORT.has(chars[lastLetter].c) || LONG.has(chars[lastLetter].c))) lastLetter--;
+  // the word's last letter: past the vowels and the bounce mark, and the first of a letter heard
+  // twice (ٱلْغُيُوبِ heard "...ۥۥۥۥببڇ": a madd before it is still the 'arid one)
+  while (lastLetter > from && (SHORT.has(chars[lastLetter].c) || LONG.has(chars[lastLetter].c) || chars[lastLetter].c === "ڇ")) lastLetter--;
+  while (lastLetter > from && chars[lastLetter - 1].c === chars[lastLetter].c) lastLetter--;
   for (const s of withText(syllables(toks), toks, from, to, ph)) {
     const r = s.span / unit;
     // a madd right before an ayah's last letter is madd 'arid at a stop (2, 4 or 6 all fine) and a
@@ -276,7 +279,9 @@ export function maddHeld(chars: TimedChar[], unit: number | undefined, start?: n
 // after a dip in the half second after the letter.
 //   Moe's clips: flat 0.1-6.2 dB (أَحَد, ٱلْفَلَق, تَبّ), bounced 26-62 dB; studio reciter at stops:
 //   median 11.4 dB, 1st percentile 2.8 dB.
-export const QALQALAH = { flat: 2.5, look: 0.45, fps: 100 };
+// OFF for now: on 159 people (QDAT bench, teacher-labeled) it caught none of 41 flat endings and
+// flagged 1 of 96 bounced ones; it needs a trained detector (phone recordings of flat vs bounced).
+export const QALQALAH = { on: false, flat: 2.5, look: 0.45, fps: 100 };
 
 /** Loudness (dB) of each 10 ms of 16 kHz audio. */
 export function frameEnergy(samples: Float32Array): number[] {
@@ -306,9 +311,11 @@ export function qalqalahBurst(energy: number[], t: number): number | undefined {
 // reciter's own plain syllables.
 //   studio reciter (1,194 doubled nasals): 1st percentile 0.64 s, median 0.96 s; in syllables 1st pct 2.5
 //   Moe: ثُمَّ held 0.80 s / 2.5 syllables (right), said without holding 0.36 s / 1.5
+//   QDAT bench (159 people, 120 women, children too; إِنَّكَ labeled by teachers): this line catches
+//   22 of 32 not held, flags 1 of 114 held; studio 0.15%
 // Both must be short: the pace alone is unsure early on or in a slow ayah, a fixed time alone
 // would flag a fast (hadr) reciter.
-export const GHUNNAH = { short: 1.6, shortSeconds: 0.45 };
+export const GHUNNAH = { short: 2.0, shortSeconds: 0.5 };
 const NASAL2 = new Set(["مممم", "نننن"]);
 
 /** Is a doubled nun / mim inside characters [from, to) said without its ghunnah? */
@@ -322,6 +329,31 @@ export function ghunnahShort(chars: TimedChar[], from: number, to: number, unit:
     if (!["َ", "ُ", "ِ"].includes(toks[k - 1].s) || isVowelTok(toks[k - 2].s) || toks[k - 2].s.includes("ں")) continue;
     const held = t.t - toks[k - 2].t;
     if (held < GHUNNAH.shortSeconds && held / unit < GHUNNAH.short) return true;
+  }
+  return false;
+}
+
+// ---------- ikhfa / idgham with ghunnah held (strict level) ----------
+// A nun sakinah or tanwin hidden before a letter (أَنتَ، مِن شَرِّ) or merged into ي / و (خَيْرًا يَرَهُۥ) keeps
+// its nasal sound for 2 counts. The model writes the nasal (ںںں) whatever was said, so this times it:
+// from the letter before, through its short vowel and the nasal, to the next letter.
+//   QDAT bench (أَنتَ labeled by teachers): catches 27 of 68 not held, flags 0 of 61 held; studio
+//   reciter (2,179): 0.05%. Moe's normal Al-Falaq مِن شَرِّ: 0.40-0.48 s / 2.0-2.4, not flagged.
+export const IKHFA = { short: 1.8, shortSeconds: 0.45 };
+
+/** Is a hidden / merged nun (ںںں) inside characters [from, to) said without holding its nasal? */
+export function ikhfaShort(chars: TimedChar[], from: number, to: number, unit: number | undefined): boolean {
+  if (!unit) return false;
+  const toks = tokens(chars);
+  for (let k = 2; k + 1 < toks.length; k++) {
+    const t = toks[k];
+    if (t.s !== "ںںں" || t.from < from || t.from >= to) continue;
+    // a plain letter + short vowel before; a letter (not a doubled م / ن: that's timed as ghunnah) after
+    if (!["َ", "ُ", "ِ"].includes(toks[k - 1].s) || isVowelTok(toks[k - 2].s) || toks[k - 2].s.includes("ں")) continue;
+    const next = toks[k + 1].s;
+    if (isVowelTok(next) || next.startsWith("م") || next.startsWith("ن")) continue;
+    const held = toks[k + 1].t - toks[k - 2].t;
+    if (held < IKHFA.shortSeconds && held / unit < IKHFA.short) return true;
   }
   return false;
 }
