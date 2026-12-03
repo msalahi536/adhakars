@@ -1,0 +1,2 @@
+- The app entry renders Morning Adhkar using its existing morning storage key; `/app/morning` remains a compatible alias so entry-screen changes never reset devotional progress.
+- App navigation uses the original Morning, Evening, Salah, Quran and More tabs with existing navbar theme tokens, preserving appearance and remembered More destinations.

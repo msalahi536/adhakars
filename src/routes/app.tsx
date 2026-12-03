@@ -19,7 +19,6 @@ import { JUMUAH_NOTIF_ID, registerNotificationTapHandler } from "@/lib/notificat
 import { DEFAULT_PRESET_ID, getPresetId, resolveVisualPhase, type VisualPhase } from "@/lib/theme-store";
 import { rememberMoreDestination } from "@/lib/more-navigation";
 import { scheduleReciterPhotoPreload } from "@/lib/reciter-photo-preload";
-import homeSunrise from "@/assets/home-sunrise.png.asset.json";
 
 import { isPeriodNotifId, isSmartAdhkarId, smartAdhkarKind, SUNNAH_NOTIF_ID } from "@/lib/smart-notifications";
 import { FULL_ADHAN_URL, isPrayerNotifId, rescheduleAdhanNotifications } from "@/lib/adhan-notifications";
@@ -73,10 +72,9 @@ function AppLayout() {
   const [personalBackgrounds, setPersonalBackgrounds] = useState<Partial<Record<VisualPhase, string>>>({});
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   
-  const isHome = pathname === "/app" || pathname === "/app/";
-  const isAdhkar = ["/app/morning", "/app/evening"].includes(pathname);
+  const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
-  const showSettings = !isHome && !pathname.startsWith("/app/settings");
+  const showSettings = !pathname.startsWith("/app/settings");
 
   // Derive phase and backgrounds directly during render to prevent transition flashes
   const backgrounds = { ...backgroundsForPreset(activePresetId), ...(activePresetId === PERSONAL_PRESET ? personalBackgrounds : {}) };
@@ -269,7 +267,7 @@ function AppLayout() {
       if (id === JUMUAH_NOTIF_ID || id === 889002) return openJumuah();
       if (id === SUNNAH_NOTIF_ID || id === 889001) return openSunnah();
       if (id !== undefined && isSmartAdhkarId(id)) {
-        void router.navigate({ to: smartAdhkarKind(id) === "evening" ? "/app/evening" : "/app/morning" });
+        void router.navigate({ to: smartAdhkarKind(id) === "evening" ? "/app/evening" : "/app" });
         return;
       }
       if (id !== undefined && isPeriodNotifId(id)) {
@@ -350,10 +348,10 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${isHome ? "is-home" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`} style={{ "--home-landscape": `url(${isHome && activePresetId === DEFAULT_PRESET_ID ? homeSunrise.url : backgrounds.morning})` } as React.CSSProperties}>
+    <div className={`app-shell ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
       <div
         className="app-background app-background-morning"
-        style={{ "--screen-background": `url(${isHome && activePresetId === DEFAULT_PRESET_ID ? homeSunrise.url : backgrounds.morning})` } as React.CSSProperties}
+        style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}
         aria-hidden="true"
       />
       <div
