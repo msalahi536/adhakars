@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ghunnahShort, ikhfaShort, maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
+import { aridInconsistent, ghunnahShort, ikhfaShort, maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
 
 // "wa la ḍ-ḍāāāāāā-l-lī-n" as the model gives it: each sound with the time it came out (s).
 // Plain syllables every 0.2 s set the reciter's pace; the ضض + 6-count madd is followed by لل
@@ -96,5 +96,11 @@ describe("qalqalah at a stop", () => {
     const minba = (gap: number) => [["م", 0], ["ِ", 0.1], ["م", 0.2], ["ںںں", gap * 0.7], ["ب", gap], ["َ", gap + 0.1]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
     expect(ikhfaShort(minba(0.4), 0, 100, 0.25)).toBe(true); // 0.4 s, 1.6 syllables
     expect(ikhfaShort(minba(0.9), 0, 100, 0.25)).toBe(false);
+  });
+  test("madd 'arid kept to one length: a 2 among 4s (or a 6 among 2s) is off, small wobbles are fine", () => {
+    expect(aridInconsistent(0.15, [0.8, 0.9, 0.75])).toBe("short");
+    expect(aridInconsistent(2.2, [0.12, 0.2, 0.15])).toBe("long");
+    expect(aridInconsistent(0.5, [0.8, 0.9, 0.75])).toBeUndefined();
+    expect(aridInconsistent(0.15, [0.8, 0.9])).toBeUndefined(); // too few heard yet
   });
 });

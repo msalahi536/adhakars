@@ -369,3 +369,40 @@ export function ikhfaShort(chars: TimedChar[], from: number, to: number, unit: n
   }
   return false;
 }
+
+// ---------- madd 'arid kept the same length (strict level) ----------
+// At an ayah's end the reciter may hold the madd before the last letter 2, 4 or 6 counts, but must
+// keep to one choice. The model's times can't tell these apart (it writes the madd as the text asks),
+// the loudness can: how long the vowel sounds, from its peak until it falls 12 dB.
+//   QDAT (teacher-labeled ٱلْغُيُوبِ): 2 counts median 0.11 s, 4 counts 0.81 s, 6 counts 2.1 s
+//   studio reciter, each 'arid vs the median of its surah: 98% within x0.55 - x1.9
+// Flagged only far outside one's own habit (under a quarter or over 4x the median of the earlier
+// ones, 3 heard first): studio, 962 ayah ends replayed by surah: 1 flagged.
+export const ARID = { ratio: 4, minHeard: 3, drop: 12 };
+
+/** How long (s) the madd before the last letter of characters [from, to) sounds, or undefined. */
+export function aridLength(chars: TimedChar[], from: number, to: number, energy: number[] | undefined): number | undefined {
+  if (!energy) return undefined;
+  const toks = tokens(chars);
+  let j = -1;
+  for (let i = toks.length - 1; i >= 0; i--) if (toks[i].from < to && !isVowelTok(toks[i].s) && toks[i].s !== "ڇ") { j = i; break; }
+  const k = j - 1;
+  if (k < 1 || toks[k].from < from || !isVowelTok(toks[k].s) || longIn(toks[k].s) < 2 || isVowelTok(toks[k - 1].s)) return undefined;
+  const c = Math.floor(toks[k - 1].t * QALQALAH.fps), a = Math.max(0, c - 10);
+  if (c + 30 > energy.length) return undefined;
+  let p = a;
+  for (let i = a; i < Math.min(energy.length, a + 60); i++) if (energy[i] > energy[p]) p = i;
+  let e = p;
+  while (e < Math.min(energy.length, a + 310) && energy[e] > energy[p] - ARID.drop) e++;
+  return (e - p) / QALQALAH.fps;
+}
+
+/** Is this 'arid length far off the reciter's own (the median of the earlier ones)? */
+export function aridInconsistent(len: number, earlier: number[]): "short" | "long" | undefined {
+  if (earlier.length < ARID.minHeard) return undefined;
+  const s = [...earlier].sort((a, b) => a - b), m = s[Math.floor(s.length / 2)];
+  if (m <= 0) return undefined;
+  if (len < m / ARID.ratio) return "short";
+  if (len > m * ARID.ratio && len > 0.6) return "long";
+  return undefined;
+}
