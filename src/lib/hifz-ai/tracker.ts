@@ -17,7 +17,7 @@
  *   4. reports leftover sounds between words that fit no nearby text as added words ("extra").
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
-import { maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
+import { ghunnahShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
 /** Tunables (measured on real spliced recitations, see live.test.ts). */
@@ -177,6 +177,13 @@ interface Judged {
   inside: boolean; // a word skipped between two words said in the same go (a real skip, even in a redo)
 }
 
+/** A pause this long (s) after a word = the reciter stopped there. */
+const STOP_GAP = 0.5;
+/** The vowel heard at a stop must be at least this sure (studio reciters: 1 ayah end in 600 heard so). */
+const STOP_VOWEL_CONF = 0.5;
+/** dB below the word's loudest moment that counts as silence. */
+const STOP_QUIET = 25;
+
 export class RecitationTracker {
   private ref: string[];
   private wordStart: number[];
@@ -333,6 +340,37 @@ export class RecitationTracker {
   }
   /** A word-final qalqalah letter (raw index `last`) at a stop said flat: no burst after it. A stop =
    *  nothing heard for 0.5 s after the word (char index `after` = the first sound after it). */
+  /**
+   * The reciter stopped after this word (a pause of STOP_GAP s or more, or nothing after it) and the
+   * model heard a short vowel after its last letter. Only when the text's last sound is a letter:
+   * a word that ends on a long vowel (عَلِيمًا -> عَلِيمَا) keeps it at a stop.
+   */
+  private vowelStop(ph: string, last: number, after: number): boolean {
+    // a qalqalah letter's bounce sounds like a short vowel (حَمِيدْ heard "حَمِۦدڇَ"), and so does a
+    // rolled ر at a stop (ٱلْقَرَارِ heard "قَرَارَ" from a studio reciter): not judged here
+    const end = Array.from(ph).pop();
+    if (!end || isVowel(end) || end === "ڇ" || end === "ر") return false;
+    let k = after - 1;
+    while (k > last && this.raw[k].c === "ڇ") k--;
+    const v = this.raw[k];
+    if (!v || !"َُِ".includes(v.c) || v.p < STOP_VOWEL_CONF || v.t === undefined) return false;
+    // the vowel must come after the word's last letter (not a vowel inside it)
+    if (k <= last && !isVowel(this.raw[last].c)) return false;
+    const next = this.raw[after]?.t;
+    if (next === undefined) return this.finished;
+    if (next - v.t < STOP_GAP || !this.energy) return false;
+    // a real stop is silence (the model's own timing has gaps inside joined recitation too):
+    // 0.25 s, within the next second, far below how loud the word was
+    const fps = QALQALAH.fps, a = Math.max(0, Math.floor((v.t - 0.4) * fps)), b = Math.floor(v.t * fps);
+    let peak = -Infinity;
+    for (let i = a; i <= b && i < this.energy.length; i++) peak = Math.max(peak, this.energy[i]);
+    let run = 0;
+    for (let i = b; i < Math.min(this.energy.length, b + fps); i++) {
+      run = this.energy[i] < peak - STOP_QUIET ? run + 1 : 0;
+      if (run >= 0.25 * fps) return true;
+    }
+    return false;
+  }
   private flatStop(last: number, after: number): boolean {
     let k = last; // the letter itself, not the bounce mark or a vowel the model wrote after it
     while (k > 0 && (this.raw[k].c === "ڇ" || isVowel(this.raw[k].c))) k--;
@@ -360,7 +398,9 @@ export class RecitationTracker {
     return this.step(heard, conf, true, times);
   }
 
+  private finished = false; // finish(): nothing more will be heard
   private step(heard: string, conf: number[] | undefined, final: boolean, times?: number[]): CheckResult {
+    this.finished = final;
     if (this.opts.strictHarakat) {
       this.raw = Array.from(heard).map((c, i) => ({ c, p: conf?.[i] ?? 1, t: times?.[i] }));
       this.pace = undefined;
@@ -709,8 +749,12 @@ export class RecitationTracker {
         if (issue) { res.status = "wrong"; res.issue = issue; }
         // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
+        // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
+        else if (status === "correct" && this.vowelStop(w.ph, res.end, to)) { res.status = "wrong"; res.issue = "stop"; }
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }
         else if (status === "correct" && !w.text.includes("۠") && maddShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined, !midAyah, w.ph)) { res.status = "wrong"; res.issue = "madd"; }
+        // a doubled nun / mim without its 2-count ghunnah: timed the same way
+        else if (status === "correct" && /مممم|نننن/.test(w.ph) && ghunnahShort(this.raw, res.at, to, (this.pace ??= syllableUnit(this.raw) ?? 0) || undefined)) { res.status = "wrong"; res.issue = "ghunnah"; }
       }
       wordsJudged.push({ k: o.word, o, res });
       // a real skip inside a redo: a short run of skipped words, right after words said in this go
