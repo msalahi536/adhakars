@@ -444,6 +444,18 @@ export class RecitationTracker {
     else want = harakaOf(1) === "ُ" ? "ُ" : "ِ";
     return v.c !== want;
   }
+  /** The word ends on a nun / tanwin that the text merges into the next word's ل / ر, and a clear ن was heard. */
+  private clearNun(w: { text: string; ph: string }, next: { ph: string; key: string } | undefined, last: number, after: number): boolean {
+    if (!next || !/^(لل|رر)/.test(next.ph) || w.ph.endsWith("ن")) return false;
+    if (!/(نْ?|[ًٌٍ]|[ًٌٍ][ا]?)$/.test(w.text.replace(/[ۭۢۜ۟۠ۥۦ]/g, ""))) return false;
+    // a ن heard after the word's last letter, before the next word's ل / ر
+    for (let i = last + 1; i < Math.min(this.raw.length, after + 3); i++) {
+      const c = this.raw[i].c;
+      if (c === "ن") return (this.raw[i].p ?? 1) >= 0.7;
+      if (!isVowel(c)) return false;
+    }
+    return false;
+  }
   private flatStop(last: number, after: number): boolean {
     let k = last; // the letter itself, not the bounce mark or a vowel the model wrote after it
     while (k > 0 && (this.raw[k].c === "ڇ" || isVowel(this.raw[k].c))) k--;
@@ -831,6 +843,9 @@ export class RecitationTracker {
         // (judged on "unsure" words too: the restart's own ء and vowel don't depend on the rest of the
         //  word, which the model may hear a little off - Moe's ٱلْمَغْضُوبِ heard "لمَعدُۥبِ")
         else if ((status === "correct" || status === "unsure") && w.text.startsWith("ٱ") && this.waslWrong(w.text, res.at, to, this.reference.words[o.word - 1]?.ph)) { res.status = "wrong"; res.issue = "wasl"; }
+        // idgham without ghunnah: a nun / tanwin merges fully into a following ل or ر (خَيْرٌ لَّكُمْ ->
+        // "khayrul-lakum"); a clear n heard there is a mistake
+        else if (status === "correct" && this.clearNun(w, this.reference.words[o.word + 1], res.end, to)) { res.status = "wrong"; res.issue = "idgham"; }
         // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
         else if (status === "correct" && this.vowelStop(w.ph, res.end, to)) { res.status = "wrong"; res.issue = "stop"; }
         else if (status === "correct" && this.energy && w.ph.endsWith("ڇ") && this.flatStop(res.end, to)) { res.status = "wrong"; res.issue = "qalqalah"; }

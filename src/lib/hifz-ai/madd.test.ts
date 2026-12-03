@@ -92,4 +92,9 @@ describe("qalqalah at a stop", () => {
     expect(ikhfaShort(anta(0.35), 0, 100, 0.25)).toBe(true); // 0.35 s, 1.4 syllables
     expect(ikhfaShort(anta(0.8), 0, 100, 0.25)).toBe(false);
   });
+  test("iqlab / ikhfa shafawi: مِنۢ بَعْدِ with the m-nasal held, or rushed", () => {
+    const minba = (gap: number) => [["م", 0], ["ِ", 0.1], ["م", 0.2], ["ںںں", gap * 0.7], ["ب", gap], ["َ", gap + 0.1]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
+    expect(ikhfaShort(minba(0.4), 0, 100, 0.25)).toBe(true); // 0.4 s, 1.6 syllables
+    expect(ikhfaShort(minba(0.9), 0, 100, 0.25)).toBe(false);
+  });
 });
