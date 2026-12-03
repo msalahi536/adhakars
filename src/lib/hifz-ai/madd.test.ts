@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ghunnahShort, maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
+import { ghunnahShort, ikhfaShort, maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
 
 // "wa la ḍ-ḍāāāāāā-l-lī-n" as the model gives it: each sound with the time it came out (s).
 // Plain syllables every 0.2 s set the reciter's pace; the ضض + 6-count madd is followed by لل
@@ -81,10 +81,15 @@ describe("qalqalah at a stop", () => {
   });
   test("ghunnah: a doubled nun / mim held 2 counts, or not", () => {
     const tm = (gap: number) => [["ث", 0], ["ُ", 0.1], ["مممم", gap], ["َ", gap + 0.2], ["ك", gap + 0.3]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
-    expect(ghunnahShort(tm(0.3), 0, 100, 0.25)).toBe(true); // 1.2 syllables: not held
+    expect(ghunnahShort(tm(0.3), 0, 100, 0.25)).toBe(true); // 0.3 s, 1.2 syllables: not held
     expect(ghunnahShort(tm(0.6), 0, 100, 0.25)).toBe(false); // 2.4: held
     // idgham (ںںںمممم) is not timed here
     const idg = [["ه", 0], ["ُ", 0.1], ["ںںں", 0.15], ["مممم", 0.2], ["ِ", 0.3], ["ن", 0.4]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
     expect(ghunnahShort(idg, 0, 100, 0.25)).toBe(false);
+  });
+  test("ikhfa: أَنتَ with its nasal held, or said straight through", () => {
+    const anta = (gap: number) => [["ء", 0], ["َ", 0.1], ["ںںں", gap * 0.6], ["ت", gap], ["َ", gap + 0.1]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
+    expect(ikhfaShort(anta(0.35), 0, 100, 0.25)).toBe(true); // 0.35 s, 1.4 syllables
+    expect(ikhfaShort(anta(0.8), 0, 100, 0.25)).toBe(false);
   });
 });
