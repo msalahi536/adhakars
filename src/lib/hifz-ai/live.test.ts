@@ -392,3 +392,25 @@ describe("strict: idgham without ghunnah", () => {
     expect(run3(true)).toEqual(["2:54:17"]);
   });
 });
+
+describe("strict: stop signs (ۘ must stop, ۙ must not)", () => {
+  const recite = (s: number, a: number, pauseAfter: number | null) => {
+    const ref = buildReference(key(s), s, a, a);
+    const chars: { c: string; t: number }[] = []; let t = 0.5; const quiet: [number, number][] = [];
+    ref.words.forEach((w, j) => {
+      for (const c of Array.from(w.ph)) { chars.push({ c, t }); t += 0.07; }
+      if (pauseAfter !== null && j + 1 === pauseAfter) { quiet.push([t, t + 1.0]); t += 1.0; }
+    });
+    const energy = Array.from({ length: Math.ceil((t + 2) * 100) }, (_, i) => (quiet.some(([a, b]) => i / 100 > a + 0.05 && i / 100 < b) ? -80 : -30));
+    const tr = new RecitationTracker(ref, "all", { strictHarakat: true });
+    return tr.finish(chars.map((x) => x.c).join(""), chars.map(() => 0.95), chars.map((x) => x.t), energy).words.filter((w) => w.issue === "nostop" || w.issue === "muststop").map((w) => `${w.key}:${w.issue}`);
+  };
+  test("2:26: joining through ۘ after مَثَلًا is a mistake, stopping there is right", () => {
+    expect(recite(2, 26, null)).toEqual(["2:26:29:muststop"]);
+    expect(recite(2, 26, 28)).toEqual([]);
+  });
+  test("2:25: stopping at ۙ after word 18 and going on is a mistake, joining is right", () => {
+    expect(recite(2, 25, 18)).toEqual(["2:25:19:nostop"]);
+    expect(recite(2, 25, null)).toEqual([]);
+  });
+});
