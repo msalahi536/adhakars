@@ -366,3 +366,14 @@ describe("strict: the lam of Allah", () => {
     expect(run1(0.2)?.issue).toBeUndefined(); // not sure enough
   });
 });
+
+describe("strict: the lam of Allah is only Allah's", () => {
+  test("كَلَّا (78:4) is not judged as the lam of Allah", () => {
+    const ref = buildReference(key(78), 78, 4, 4);
+    const said = Array.from("كَللَااسَيَعلَمُۥۥۥۥن").map((c, i) => ({ c, t: 0.5 + i * 0.08 }));
+    const t = new RecitationTracker(ref, "reached", { strictHarakat: true });
+    t.lam = () => 0.0; // the classifier would say "light": not a mistake here
+    const r = t.finish(said.map((x) => x.c).join(""), said.map(() => 0.9), said.map((x) => x.t), Array(400).fill(-30));
+    expect(r.words.filter((w) => w.issue === "lam")).toEqual([]);
+  });
+});
