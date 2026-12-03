@@ -17,6 +17,7 @@
  *   4. reports leftover sounds between words that fit no nearby text as added words ("extra").
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
+import { LAM } from "./lam";
 import { ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
@@ -368,6 +369,33 @@ export class RecitationTracker {
     for (let i = b; i < Math.min(this.energy.length, b + fps); i++) {
       run = this.energy[i] < peak - STOP_QUIET ? run + 1 : 0;
       if (run >= 0.25 * fps) return true;
+    }
+    return false;
+  }
+  /** Scores the lam of Allah heard at a time (0 light .. 1 heavy), set by the listener in strict mode. */
+  lam?: (t: number) => number | undefined;
+  /**
+   * The word holds the lam of Allah (ٱللَّه، لِلَّه، وَٱللَّهُ) and it was said clearly the other way:
+   * heavy after a fatha / damma, light after a kasra.
+   */
+  private lamWrong(from: number, to: number, ph: string, before?: { key: string; ph: string }): boolean {
+    // which way the TEXT says (the vowel before it: in this word, or the end of the word before in
+    // the same ayah, or the ءَ an ayah starts with), not the vowel the model heard (it may slip)
+    const cs = Array.from(ph);
+    const at = ph.indexOf("للَا");
+    if (at < 0 || (at > 0 && cs[at - 1] === "ل")) return false;
+    let prev = at > 0 ? cs[at - 1] : before ? Array.from(before.ph).pop() : undefined;
+    if (prev === "ء" || prev === "ٱ") prev = at > 1 ? cs[at - 2] : undefined;
+    const heavy = prev === "َ" || prev === "ُ" || prev === "ا" || prev === "ۥ" ? true : prev === "ِ" || prev === "ۦ" ? false : undefined;
+    if (heavy === undefined) return false;
+    // where the lam was heard: the first لل followed by its long a in this word's sounds
+    const s = this.raw.slice(0, to).map((x) => x.c).join("");
+    for (let i = Math.max(from, 1); i + 3 < to; i++) {
+      if (s[i] !== "ل" || s[i + 1] !== "ل" || s[i + 2] !== "َ" || s[i + 3] !== "ا" || s[i - 1] === "ل") continue;
+      const t = this.raw[i].t;
+      const p = t === undefined ? undefined : this.lam!(t);
+      if (p === undefined) return false;
+      return heavy ? p < 1 - LAM.sure : p > LAM.sure;
     }
     return false;
   }
@@ -795,6 +823,8 @@ export class RecitationTracker {
         if (issue) { res.status = "wrong"; res.issue = issue; }
         // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
+        // the lam of Allah: heavy after a fatha / damma, light after a kasra
+        else if (status === "correct" && this.lam && this.lamWrong(res.at, to, w.ph, this.reference.words[o.word - 1])) { res.status = "wrong"; res.issue = "lam"; }
         // started on a hamzat al-wasl mid-ayah (after stopping) with the wrong vowel: ٱلْمَغْضُوبِ is "al-"
         else if (status === "correct" && w.text.startsWith("ٱ") && this.waslWrong(w.text, res.at, to, this.reference.words[o.word - 1]?.ph)) { res.status = "wrong"; res.issue = "wasl"; }
         // stopped on a vowel: at a stop the last letter takes sukun (ٱلرَّحِيمِ -> ٱلرَّحِيمْ), never its vowel
