@@ -20,6 +20,7 @@ export type Database = {
           file_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           dhikr_id: string
           file_id: string
@@ -53,6 +54,7 @@ export type Database = {
           tickets: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id: string
@@ -86,6 +88,7 @@ export type Database = {
           ref_code: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -102,17 +105,18 @@ export type Database = {
       }
       hifz_backups: {
         Row: {
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -124,6 +128,7 @@ export type Database = {
           consented_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           adult_confirmed?: boolean
           consented_at?: string
@@ -146,11 +151,12 @@ export type Database = {
           id: string
           last_ayah: number | null
           note: string
-          passages: Json
+          passages: NonNullable<Json>
           path: string
           sura: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string | null
           consented_at: string
@@ -160,7 +166,7 @@ export type Database = {
           id?: string
           last_ayah?: number | null
           note?: string
-          passages: Json
+          passages: NonNullable<Json>
           path: string
           sura?: number | null
           user_id: string
@@ -174,7 +180,7 @@ export type Database = {
           id?: string
           last_ayah?: number | null
           note?: string
-          passages?: Json
+          passages?: NonNullable<Json>
           path?: string
           sura?: number | null
           user_id?: string
@@ -187,6 +193,7 @@ export type Database = {
           created_at: string
           en: string
         }
+        ComputedFields: never
         Insert: {
           ar: string
           created_at?: string
@@ -208,6 +215,7 @@ export type Database = {
           size: number | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -233,15 +241,16 @@ export type Database = {
           created_at: string
           id: string
           kind: string
-          meta: Json
+          meta: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           body: string
           contact?: string | null
           created_at?: string
           id?: string
           kind?: string
-          meta?: Json
+          meta?: NonNullable<Json>
         }
         Update: {
           body?: string
@@ -249,7 +258,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
-          meta?: Json
+          meta?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -267,6 +276,7 @@ export type Database = {
           transliteration: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arabic_text: string
           category: string
@@ -297,19 +307,20 @@ export type Database = {
       }
       widget_daily_assignments: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           date: string
           updated_at: string
           widget_type: string
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           date: string
           updated_at?: string
           widget_type: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           date?: string
           updated_at?: string
           widget_type?: string
@@ -324,6 +335,7 @@ export type Database = {
           updated_at: string
           widget_type: string
         }
+        ComputedFields: never
         Insert: {
           current_content_id?: string | null
           id?: string
