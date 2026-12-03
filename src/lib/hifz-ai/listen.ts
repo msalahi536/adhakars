@@ -157,8 +157,14 @@ export async function startListening(opts: {
     // again (going back to fix it: the meter comes back on the same word) or 12 s pass
     else if (ended !== undefined && audioT - ended > (endedShort ? 12 : 1.5)) { ended = undefined; endedShort = false; opts.onHold(null); }
   };
+  // the phone's mic takes ~0.5 s after the tap to deliver real sound (the first buffers are silent
+  // zeros): don't say "listening" before that, or a reciter who starts at once loses the first word
+  // (Moe: "qul" missing from the recording itself when starting instantly)
+  let heardMic: () => void = () => undefined;
+  const micLive = new Promise<void>((resolve) => { heardMic = resolve; });
   node.onaudioprocess = (ev) => {
     const samples = toMono16k(ev.inputBuffer.getChannelData(0));
+    for (let i = 0; i < samples.length; i += 64) if (samples[i] !== 0) { heardMic(); break; }
     // keep order: each chunk waits for the previous one
     if (failure || stopped) return;
     queue = queue.then(async () => {
@@ -182,6 +188,7 @@ export async function startListening(opts: {
   };
   src.connect(node);
   node.connect(ctx.destination);
+  await Promise.race([micLive, new Promise((r) => setTimeout(r, 2000))]);
 
   return {
     stream,
