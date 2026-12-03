@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { aridInconsistent, ghunnahShort, ikhfaShort, maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
+import { aridInconsistent, nasalHeld, nasalHold, ghunnahShort, ikhfaShort, maddHeld, maddHold, maddShort, qalqalahBurst, QALQALAH, startHold, syllableUnit, textMadds } from "./madd";
 
 // "wa la ḍ-ḍāāāāāā-l-lī-n" as the model gives it: each sound with the time it came out (s).
 // Plain syllables every 0.2 s set the reciter's pace; the ضض + 6-count madd is followed by لل
@@ -102,5 +102,14 @@ describe("qalqalah at a stop", () => {
     expect(aridInconsistent(2.2, [0.12, 0.2, 0.15])).toBe("long");
     expect(aridInconsistent(0.5, [0.8, 0.9, 0.75])).toBeUndefined();
     expect(aridInconsistent(0.15, [0.8, 0.9])).toBeUndefined(); // too few heard yet
+  });
+  test("the nasal meter: ثُمَّ held (fills), rushed (too short)", () => {
+    const thumma = (gap: number) => [["ث", 0], ["ُ", 0.1], ["مممم", 0.15], ["َ", gap], ["ك", gap + 0.1]].flatMap(([s, t]) => Array.from(s as string).map((c) => ({ c, t: t as number })));
+    const live = nasalHold(thumma(0.9).filter((x) => x.t <= 0.15), 0.5);
+    expect(live?.kind).toBe("ghunnah");
+    expect(live?.need).toBe(2);
+    expect(live!.fill).toBeGreaterThan(0.6);
+    expect(nasalHeld(thumma(0.9), 0.25, 0, "ghunnah")!.short).toBe(false);
+    expect(nasalHeld(thumma(0.3), 0.25, 0, "ghunnah")!.short).toBe(true);
   });
 });
