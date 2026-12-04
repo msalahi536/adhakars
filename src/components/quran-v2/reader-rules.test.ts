@@ -1,5 +1,5 @@
-import {test,expect} from "bun:test";
-import {adjacentPage,completedReading,currentRecitationWord,nextLayout,recitedWord,swipeDestination,visiblePageNumber,passageContains,hiddenWordVisible,mushafRows,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
+import {test,expect,describe} from "bun:test";
+import {adjacentPage,continueRanges,completedReading,currentRecitationWord,nextLayout,recitedWord,swipeDestination,visiblePageNumber,passageContains,hiddenWordVisible,mushafRows,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
 import type {ReciteWord,RecitePage} from "@/lib/recite/model";
 test("recitation uses the scrolled page with the most visible pixels, not a shorter neighbor",()=>{
  expect(visiblePageNumber([{page:49,top:-200,bottom:150},{page:50,top:150,bottom:1450}],100,850)).toBe(50);
@@ -47,4 +47,19 @@ test("explicit in-progress takes priority and inactive mic has no current word",
   expect(currentRecitationWord(words, {"3:1:2":"in_progress"}, true)).toBe("3:1:2");
   expect(currentRecitationWord(words, {"3:1:2":"in_progress"}, false)).toBeUndefined();
   expect(currentRecitationWord(words, {}, true)).toBeUndefined();
+});
+describe("continueRanges", () => {
+  const pg = (page: number, verses: [number, number][]) => ({ page, verses: verses.map(([chapter, number]) => ({ chapter, number, words: [] })) }) as any;
+  const p593 = pg(593, [[89, 1], [89, 22]]), p594 = pg(594, [[89, 23], [89, 30], [90, 1], [90, 18]]);
+  test("turning forward: the page before is heard too, in Mushaf order", () => {
+    expect(continueRanges(p594, p593)).toEqual([{ sura: 89, first: 1, last: 22 }, { sura: 89, first: 23, last: 30 }, { sura: 90, first: 1, last: 18 }]);
+  });
+  test("turning back: the page after is heard too", () => {
+    expect(continueRanges(p593, p594)[0]).toEqual({ sura: 89, first: 1, last: 22 });
+    expect(continueRanges(p593, p594)).toHaveLength(3);
+  });
+  test("a jump to a far page: just that page", () => {
+    expect(continueRanges(p594, pg(100, [[5, 1]]))).toEqual([{ sura: 89, first: 23, last: 30 }, { sura: 90, first: 1, last: 18 }]);
+    expect(continueRanges(p594)).toHaveLength(2);
+  });
 });

@@ -892,7 +892,7 @@ export class RecitationTracker {
         // the last letter's harakah is judged inside an ayah (no stop expected there)
         const nextW = this.reference.words[o.word + 1];
         const midAyah = !!nextW && nextW.key.split(":").slice(0, 2).join(":") === w.key.split(":").slice(0, 2).join(":");
-        const issue = strictLetterIssue(w.ph, span) ?? harakahIssue(w.ph, span, 0.75, midAyah, status === "correct" ? "عءيوه" : "يو", to >= this.raw.length ? 0.55 : 0.8);
+        const issue = strictLetterIssue(w.ph, span) ?? harakahIssue(w.ph, span, 0.75, midAyah, status === "correct" ? "عءيوه" : "يو", 0.55); // last letter: 0.55 (Laiba: رَحمَانَ heard at 0.56 and passed; studio clean 10 -> 11 flags in 16,260 words)
         // (the reciter stopped right after this word, mid-ayah: a stop should carry no vowel at all, so
         //  a different one heard there counts even when the model is less sure of the fading sound)
         // ("unsure" words: the model already heard the letters a little off, so only a held letter

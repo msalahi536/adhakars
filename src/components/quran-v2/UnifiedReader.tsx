@@ -20,7 +20,7 @@ import {VoiceConsent} from "@/components/quran-voice/VoiceConsent";
 import {EchoMode} from "@/components/hifz/EchoMode";
 import {ReaderPage} from "./ReaderPage";
 import {ReaderMistakes,ReaderNavigation,ReaderReciters,ReaderSettings,ReaderSheet,type ReaderPreferences,type ReadingLocation} from "./ReaderSheets";
-import {adjacentPage,micRanges,nextLayout,pageInView,pageRanges,sessionRanges,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
+import {adjacentPage,continueRanges,micRanges,nextLayout,pageInView,pageRanges,sessionRanges,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
 import {useReaderVoice} from "./use-reader-voice";
 import {useRecitationAudioSession,withRecitationAudioSession} from "@/lib/recitation-audio-session";
 import {SilenceMonitor} from "./SilenceMonitor";
@@ -72,6 +72,8 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     return (number?visiblePages.current.get(number)?.data??client.getQueryData<RecitePage>(recitePageOptions(number).queryKey):undefined)??currentRef.current;
   }
   // the page above the viewed one, when a good part of it is on screen too (it is read first)
+  // a page already on screen or fetched (no network): the page the reciter was on before the page turned
+  function loadedPage(n:number|null|undefined){if(!n)return undefined;return visiblePages.current.get(n)?.data??client.getQueryData<RecitePage>(recitePageOptions(n).queryKey);}
   function pageAbove(viewed:RecitePage){
     const container=scroll.current;if(!container)return undefined;
     const bounds=container.getBoundingClientRect();
@@ -116,7 +118,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   useEffect(()=>{
     if(lesson||voice.phase!=="active"||voice.mode!=="smart"||sessionPage.current===page)return;
     let canceled=false;let timer:ReturnType<typeof setTimeout>;
-    const retarget=async()=>{const viewed=viewingPage();if(canceled||!viewed||viewed.page!==page)return;const ok=await voiceRef.current.continueAt(pageRanges(viewed));if(canceled)return;if(ok){sessionPage.current=page;sessionPassages.current.push(...pageRanges(viewed));}else timer=setTimeout(()=>void retarget(),200);};
+    const retarget=async()=>{const viewed=viewingPage();if(canceled||!viewed||viewed.page!==page)return;const ranges=continueRanges(viewed,loadedPage(sessionPage.current));const ok=await voiceRef.current.continueAt(ranges);if(canceled)return;if(ok){sessionPage.current=page;sessionPassages.current.push(...ranges);}else timer=setTimeout(()=>void retarget(),200);};
     timer=setTimeout(()=>void retarget(),250);return()=>{canceled=true;clearTimeout(timer);};
   },[page,voice.phase,voice.mode,lesson]);
   async function resetSession(){
@@ -146,7 +148,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       const selected=data.verses.find(ayah=>ayah.chapter===s&&ayah.number===v)??data.verses[0];
       selectedReading.current=selected?.key??null;if(selected)setReadingKey(selected.key);
       pendingScroll.current={page:destination,key:selected?.words.find(w=>!w.end)?.key,top:0,landing:true};
-      if(retain){sessionPassages.current.push(...pageRanges(data));if(await voiceRef.current.continueAt(pageRanges(data)))sessionPage.current=destination;}
+      if(retain){const ranges=continueRanges(data,loadedPage(sessionPage.current));sessionPassages.current.push(...ranges);if(await voiceRef.current.continueAt(ranges))sessionPage.current=destination;}
     }catch{setError("Couldn’t open that passage. Please try again.");}
   }
   gotoRef.current=go;

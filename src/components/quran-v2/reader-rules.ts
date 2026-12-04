@@ -59,6 +59,14 @@ export function micRanges(page: RecitePage, above?: RecitePage) {
 export function passageContains(page:RecitePage, location:{sura:number;aya:number;word?:number}) {
   return page.verses.some(v=>v.chapter===location.sura&&v.number===location.aya&&(location.word===undefined||v.words.some(w=>!w.end&&w.position===location.word)));
 }
+/** What a page's AI listens for when the reader moves on to it mid-recitation: the page, plus the page the
+ *  reciter came from when it is next to it - they are usually still finishing its last ayah when the page
+ *  turns (Laiba, Al-Fajr: 89:22 said on the next page was placed at 90:12 and the session lost its way). */
+export function continueRanges(page: RecitePage, from?: RecitePage) {
+  if (!from || Math.abs(from.page - page.page) !== 1) return pageRanges(page);
+  const [a, b] = from.page < page.page ? [from, page] : [page, from];
+  return [...pageRanges(a), ...pageRanges(b)];
+}
 export function pageRanges(page: RecitePage) {
   return [...new Set(page.verses.map(v=>v.chapter))].map(sura=>{
     const ayat=page.verses.filter(v=>v.chapter===sura).map(v=>v.number);
