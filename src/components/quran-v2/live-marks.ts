@@ -13,7 +13,8 @@ export function basmalaWordStates(state: "saying" | "said" | undefined, words: n
 }
 
 /** Apply feedback before React renders the surrounding reader or asynchronous tips. */
-export function paintLiveWords(root: ParentNode, marks: Marks, active: boolean, highlight: string | null = null, added: ReadonlySet<string> = new Set(), opener: {sura:number;state?:"saying"|"said";words?:number}|null = null) {
+/** `tipped`: words with a strict-level polish tip (a letter leaned toward a similar one): shown gold, never red. */
+export function paintLiveWords(root: ParentNode, marks: Marks, active: boolean, highlight: string | null = null, added: ReadonlySet<string> = new Set(), opener: {sura:number;state?:"saying"|"said";words?:number}|null = null, tipped: ReadonlySet<string> = new Set()) {
   for (const node of root.querySelectorAll<HTMLElement>("[data-q2-page]:not(.q2-preview) [data-q2-basmala]")) {
     const state = active && opener && node.dataset.q2Basmala === String(opener.sura) ? opener.state : undefined;
     node.classList.remove("q2-current", "q2-recited");
@@ -37,6 +38,7 @@ export function paintLiveWords(root: ParentNode, marks: Marks, active: boolean, 
       node.classList.toggle("q2-recited", state.recited);
       node.classList.toggle("q2-current", key === current);
       node.classList.toggle("q2-wrong", state.mistake);
+      node.classList.toggle("q2-tip", state.recited && tipped.has(key));
       node.classList.remove("q2-skipped", "q2-added");
       node.classList.toggle("q2-highlight", state.highlightable && key === highlight);
       if (node.dataset.q2Hidden === "true") node.classList.toggle("q2-concealed", !state.visible);
