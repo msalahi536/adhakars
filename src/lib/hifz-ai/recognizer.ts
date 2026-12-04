@@ -11,6 +11,7 @@ import * as ort from "onnxruntime-web";
 import { NMEL, SR, StreamingFbank } from "./fbank";
 import { cachedAsset, MODEL_URL } from "./assets";
 import runtimeAsset from "./runtime.wasm.asset.json";
+import { PARTNERS, leanAt, letterIds } from "./polish";
 
 export interface ModelConfig {
   file: string;
@@ -24,6 +25,8 @@ export interface Emission {
   token: string;
   time: number; // seconds from the start of the stream
   prob: number;
+  /** a letter with a commonly confused partner (س/ص...): how far it leaned toward it (log-odds) */
+  lean?: { partner: string; score: number };
 }
 
 /** Keep in sync with package.json ("onnxruntime-web": "1.20.1"). */
@@ -40,6 +43,8 @@ export class QuranRecognizer {
   private session!: ort.InferenceSession;
   private cfg!: ModelConfig;
   private tokens = new Map<number, string>();
+  private leanOf = new Map<number, { mine: number[]; partners: number[] }>(); // token id -> its letter's groups
+  private lastRow: Float32Array | null = null; // the previous call's last output frame
   private states = new Map<string, ort.Tensor>();
   private fb = new StreamingFbank();
   private feats: number[] = []; // feature rows (flattened) waiting to be fed
@@ -82,6 +87,10 @@ export class QuranRecognizer {
       const i = line.lastIndexOf(" ");
       if (i > 0) r.tokens.set(Number(line.slice(i + 1)), line.slice(0, i));
     }
+    for (const [letter, partners] of Object.entries(PARTNERS)) {
+      const g = { mine: letterIds(r.tokens, letter), partners: letterIds(r.tokens, partners) };
+      if (g.partners.length) for (const id of g.mine) r.leanOf.set(id, g);
+    }
     // threads need cross-origin isolation (SharedArrayBuffer); one core is already ~15x faster than real time
     ort.env.wasm.numThreads = (globalThis as any).crossOriginIsolated ? Math.min(4, (navigator.hardwareConcurrency || 2) - 1) || 1 : 1;
     // Cache the matching runtime locally too: no CDN dependency on later offline use.
@@ -105,6 +114,7 @@ export class QuranRecognizer {
       );
     }
     this.prev = -1;
+    this.lastRow = null;
     this.feats = [];
     this.rowTimes = [];
     this.heardSinceReset = false;
@@ -246,11 +256,19 @@ export class QuranRecognizer {
         if (best !== blank && best !== this.prev) {
           // when it was said: the time of the feature row this output frame stands for
           const row = Math.min(Math.floor(t * step), this.rowTimes.length - 1);
-          out.push({ token: this.tokens.get(best) ?? "", time: row >= 0 ? this.rowTimes[row] : this.samplesIn / SR, prob: Math.exp(d[t * vocab + best]) });
+          const e: Emission = { token: this.tokens.get(best) ?? "", time: row >= 0 ? this.rowTimes[row] : this.samplesIn / SR, prob: Math.exp(d[t * vocab + best]) };
+          const g = this.leanOf.get(best);
+          if (g) {
+            let p = g.partners[0];
+            for (const id of g.partners) if (d[t * vocab + id] > d[t * vocab + p]) p = id;
+            e.lean = { partner: (this.tokens.get(p) ?? "")[0] ?? "", score: leanAt(d, vocab, t, frames, this.lastRow, g.mine, g.partners) };
+          }
+          out.push(e);
           this.heardSinceReset = true;
         }
         this.prev = best;
       }
+      this.lastRow = d.slice((frames - 1) * vocab, frames * vocab);
       this.framesFed += frames;
       this.feats.splice(0, chunk * NMEL);
       this.rowTimes.splice(0, chunk);

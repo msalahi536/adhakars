@@ -12,6 +12,7 @@ import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
 import { cachedAsset } from "./assets";
 import { RecitationTracker } from "./tracker";
+import { polishTips, type Lean } from "./polish";
 
 let shared: Promise<QuranRecognizer> | null = null;
 
@@ -122,6 +123,8 @@ export async function startListening(opts: {
 
   let audioT = 0; // seconds of audio given to the model so far (the clock the sound times use)
   const energy: number[] = []; // loudness of every 10 ms (strict level: the qalqalah bounce)
+  const leans: Lean[] = []; // strict level: letters leaning toward a similar letter (polish tips)
+  const withTips = (r: CheckResult): CheckResult => (opts.strictHarakat ? { ...r, polish: polishTips(leans, r.words, times) } : r);
   let holding: MaddHold | null = null;
   let ended: number | undefined; // when the last hold ended (its final length stays shown a while)
   let endedShort = false; // ...and it was too short: then it stays until the reciter holds a madd again
@@ -177,8 +180,9 @@ export async function startListening(opts: {
       for (const e of em) {
         heard += e.token;
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
+        if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
       }
-      last = { ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] };
+      last = withTips({ ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
       opts.onUpdate(last);
       hold();
     }).catch((error) => {
@@ -204,9 +208,10 @@ export async function startListening(opts: {
       for (const e of await rec.flush()) {
         heard += e.token;
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
+        if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
       }
       await ctx.close();
-      last = { ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] };
+      last = withTips({ ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
       opts.onUpdate(last);
       return last;
       })().finally(() => { if (ctx.state !== "closed") void ctx.close().catch(() => undefined); });
