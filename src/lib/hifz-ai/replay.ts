@@ -7,7 +7,7 @@
  * result.times are frame-accurate: the moment each sound was detected in the audio. Measured on real
  * recitation, a word starts ~0.2 s before its first detected sound and ends ~0.05 s after its last.
  */
-import type { CheckResult } from "./checker";
+import type { CheckResult, WordResult } from "./checker";
 
 /** How long before its first detected sound a word starts (s), measured on real recitation. */
 export const REPORT_DELAY = 0.2;
@@ -103,11 +103,17 @@ export function mergeResults(prev: Timed | null, cur: Timed, offset: number): Ti
   const times = (cur.times ?? []).map((t) => t + offset);
   if (!prev) return { ...cur, times };
   const shift = (prev.heard ?? "").length;
-  const mine = new Set(cur.words.map((w) => w.key));
+  // the new page's AI also listens for the page before (the reciter may still be finishing it), so its
+  // result lists those words too, "pending" until heard again: a word it hasn't heard (yet) keeps what
+  // the earlier page found. Only a word it really heard again replaces the old attempt.
+  const before = new Map(prev.words.map((w) => [w.key, w]));
+  const heardAgain = (w: WordResult) => w.status !== "pending" || !before.has(w.key) || before.get(w.key)!.status === "pending";
+  const mine = new Set(cur.words.filter(heardAgain).map((w) => w.key));
+  const listed = new Set(cur.words.map((w) => w.key));
   const move = (n?: number) => (n === undefined ? undefined : n + shift);
   return {
     ...cur,
-    words: [...prev.words.filter((w) => !mine.has(w.key)), ...cur.words.map((w) => ({ ...w, at: move(w.at), end: move(w.end) }))],
+    words: [...prev.words.filter((w) => !listed.has(w.key)), ...cur.words.map((w) => (mine.has(w.key) ? { ...w, at: move(w.at), end: move(w.end) } : before.get(w.key)!))],
     extras: [...prev.extras.filter((x) => !mine.has(x.atKey)), ...cur.extras],
     heard: (prev.heard ?? "") + (cur.heard ?? ""),
     conf: [...(prev.conf ?? []), ...(cur.conf ?? [])],

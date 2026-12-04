@@ -53,3 +53,15 @@ describe("clip length", () => {
     expect(c.to).toBeLessThan(1.8 + 0.25);
   });
 });
+
+describe("a page's AI that also listens for the page before", () => {
+  test("words it hasn't heard again keep the earlier page's marks (Laiba, Al-Fajr)", () => {
+    const page1 = result([w("89:21:1", "correct", 0, 1), w("89:22:1", "wrong", 2, 3)], "abcd", [1, 1.3, 2, 2.3]);
+    // the next page's AI lists 89:21-22 too (still pending), then hears 89:22 again and 89:23
+    const page2 = result([w("89:21:1", "pending"), w("89:22:1", "correct", 0, 1), w("89:23:1", "correct", 2, 3)], "efgh", [1, 1.3, 2, 2.3]);
+    const m = mergeResults(mergeResults(null, page1, 0), page2, 30);
+    expect(m.words.map((x) => `${x.key}:${x.status}`)).toEqual(["89:21:1:correct", "89:22:1:correct", "89:23:1:correct"]);
+    expect(m.words[0].at).toBe(0);           // the old attempt keeps its own place in the recording
+    expect(m.words[1].at).toBe(4);           // the new one is moved after page 1's sounds
+  });
+});

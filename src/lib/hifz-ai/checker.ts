@@ -101,8 +101,8 @@ const HARAKAH = new Set(["َ", "ُ", "ِ"]);
 const LONG_OF: Record<string, string> = { "ا": "َ", "ۦ": "ِ", "ۥ": "ُ", "ى": "َ" };
 const isVowelCh = (c: string) => HARAKAH.has(c) || c in LONG_OF || (VOWELS.has(c) && c !== "ں");
 /** Each letter with the vowel after it: which harakah, and how long (1 = short, 2+ = long). */
-function nuclei(chars: { c: string; p: number }[]): { c: string; v: string; len: number; p: number }[] {
-  const out: { c: string; v: string; len: number; p: number }[] = [];
+function nuclei(chars: { c: string; p: number }[]): { c: string; v: string; len: number; p: number; pv: number }[] {
+  const out: { c: string; v: string; len: number; p: number; pv: number }[] = [];
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i].c;
     // ں (nasal) and ڇ (the qalqalah bounce) are no letters of their own: a word ending in a bounced
@@ -112,8 +112,8 @@ function nuclei(chars: { c: string; p: number }[]): { c: string; v: string; len:
     while (j < chars.length && isVowelCh(chars[j].c)) { const x = chars[j].c; v ||= HARAKAH.has(x) ? x : LONG_OF[x] ?? ""; len++; p = Math.min(p, chars[j].p); pv = Math.min(pv, chars[j].p); j++; }
     const last = out[out.length - 1];
     // shadda, or one letter heard twice: either hearing of the letter confirms it; the vowel counts as heard
-    if (last && last.c === c && last.len === 0) { out[out.length - 1] = { c, v, len, p: Math.min(Math.max(chars[i].p, last.p), pv) }; continue; }
-    out.push({ c, v, len, p });
+    if (last && last.c === c && last.len === 0) { out[out.length - 1] = { c, v, len, p: Math.min(Math.max(chars[i].p, last.p), pv), pv }; continue; }
+    out.push({ c, v, len, p, pv });
   }
   return out;
 }
@@ -126,6 +126,7 @@ function nuclei(chars: { c: string; p: number }[]): { c: string; v: string; len:
  * may lengthen it). Measured on clean recitation: harakat 99.4% / length 100% right when the letters
  * are right, and the one miss had low confidence.
  */
+const HARAKAH_LETTER = 0.5;
 export function harakahIssue(expectedPh: string, heard: { c: string; p: number }[], minConf = 0.8, judgeLast = false, strays = "عءيوه", lastConf = minConf): "harakah" | "length" | undefined {
   const e = nuclei(Array.from(expectedPh).map((c) => ({ c, p: 1 }))), h0 = nuclei(heard);
   // Line the heard letters up with the word's. Every letter of the word must be there, in order; a
@@ -148,8 +149,12 @@ export function harakahIssue(expectedPh: string, heard: { c: string; p: number }
   for (let i = 0; i < e.length; i++) {
     const x = e[i], y = h[i], last = i === e.length - 1;
     if (last && !judgeLast) break;
-    if (!x.len || !y.len || y.p < (last ? lastConf : minConf)) continue;
-    if (x.v && y.v && x.v !== y.v) return "harakah";
+    if (!x.len || !y.len) continue;
+    // the harakah is judged on how sure the model is of the VOWEL (a letter it was less sure of, like a
+    // soft final د, doesn't make its vowel less clear); the letter itself must still be likely
+    const need = last ? lastConf : minConf;
+    if (x.v && y.v && x.v !== y.v && y.pv >= need && y.p >= HARAKAH_LETTER) return "harakah";
+    if (y.p < need) continue;
     if (!last && (x.len >= 2) !== (y.len >= 2)) return "length";
   }
 }
