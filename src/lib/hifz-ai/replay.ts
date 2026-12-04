@@ -8,6 +8,7 @@
  * recitation, a word starts ~0.2 s before its first detected sound and ends ~0.05 s after its last.
  */
 import type { CheckResult, WordResult } from "./checker";
+import { mergeTips } from "./polish";
 
 /** How long before its first detected sound a word starts (s), measured on real recitation. */
 export const REPORT_DELAY = 0.2;
@@ -115,6 +116,7 @@ export function mergeResults(prev: Timed | null, cur: Timed, offset: number): Ti
     ...cur,
     words: [...prev.words.filter((w) => !listed.has(w.key)), ...cur.words.map((w) => (mine.has(w.key) ? { ...w, at: move(w.at), end: move(w.end) } : before.get(w.key)!))],
     extras: [...prev.extras.filter((x) => !mine.has(x.atKey)), ...cur.extras],
+    ...(prev.polish || cur.polish ? { polish: mergeTips(prev.polish, cur.polish) } : {}),
     heard: (prev.heard ?? "") + (cur.heard ?? ""),
     conf: [...(prev.conf ?? []), ...(cur.conf ?? [])],
     times: [...(prev.times ?? []), ...times],
