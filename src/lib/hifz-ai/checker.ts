@@ -592,3 +592,45 @@ export function checkReached(reference: Reference, heard: string, conf?: number[
   const rest = live.words.slice(cut);
   return { ...done, words: [...done.words, ...rest] };
 }
+
+
+/**
+ * Strict level, tajweed the model WROTE (Phase 8 writes slips as said instead of the Mushaf):
+ * the word's sounds line up run for run with the text, and a run differs only in its length or
+ * nasal kind -
+ *  - a 4/6-count madd (muttasil before ء, lazim before a doubled letter, munfasil at the end of a
+ *    word mid-ayah) written as 2 counts -> "madd"
+ *  - a nun / mim with ghunnah (نننن / مممم) written as one plain letter -> "ghunnah"
+ *  - a hidden nun (ںںں, ikhfa / iqlab) written as a clear ن / م -> "ikhfa"
+ * Only when the model is at least `minConf` sure of that run. (Before this the checker read ن and ں,
+ * or 2 and 4 alifs, as the same word: QDAT people's slips the model heard were marked correct.)
+ */
+export function writtenTajweed(expectedPh: string, heard: { c: string; p: number }[], midAyah: boolean, minConf = 0.6): "madd" | "ghunnah" | "ikhfa" | undefined {
+  type Run = { c: string; n: number; p: number };
+  const runs = (xs: { c: string; p: number }[]): Run[] => {
+    const out: Run[] = [];
+    for (const x of xs) {
+      const last = out[out.length - 1];
+      if (last && last.c === x.c) { last.n++; last.p = Math.min(last.p, x.p); } else out.push({ c: x.c, n: 1, p: x.p });
+    }
+    return out;
+  };
+  const base = (c: string) => (c === "ں" ? "ن" : c);
+  const e = runs(Array.from(expectedPh).map((c) => ({ c, p: 1 })));
+  const h = runs(heard);
+  if (e.length !== h.length) return;
+  for (let i = 0; i < e.length; i++) if (base(e[i].c) !== base(h[i].c) && !(e[i].c === "ں" && h[i].c === "م")) return;
+  for (let i = 0; i < e.length; i++) {
+    const x = e[i], y = h[i];
+    if (y.p < minConf) continue;
+    if ("اۥۦ".includes(x.c) && x.n >= 4 && y.n <= 2) {
+      const nxt = e[i + 1];
+      const muttasil = nxt?.c === "ء";
+      const lazim = !!nxt && nxt.n >= 2 && !"اۥۦ".includes(nxt.c) && !isVowel(nxt.c);
+      const munfasil = !nxt && midAyah;
+      if (muttasil || lazim || munfasil) return "madd";
+    }
+    if ((x.c === "ن" || x.c === "م") && x.n >= 4 && y.n === 1) return "ghunnah";
+    if (x.c === "ں" && (y.c === "ن" || (y.c === "م" && !expectedPh.includes("م")))) return "ikhfa";
+  }
+}

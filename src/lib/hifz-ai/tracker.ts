@@ -20,7 +20,7 @@
 import { LAM } from "./lam";
 import { WAQF_LA, WAQF_LAZIM } from "./waqf";
 import { aridLength, aridInconsistent, ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
-import { harakahIssue, strictLetterIssue, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
+import { harakahIssue, strictLetterIssue, writtenTajweed, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
 
 /** Tunables (measured on real spliced recitations, see live.test.ts). */
 export const TRACKER = {
@@ -190,6 +190,11 @@ const STOP_QUIET = 25;
 // vowels than Phase 6 (it no longer "corrects" them), so 0.75 hid real mistakes - Laiba's ٱلْوَتْرِ
 // said "wutr" was heard at 0.62. 0.6 on 500 studio ayat (9,763 words): clean flags unchanged at 11.
 const HARAKAH_MID = 0.6;
+// Strict level: tajweed slips the model writes as said (see writtenTajweed), when it is 80% sure.
+// 16 QDAT people Phase 8 never heard: short madd 11/20, no ghunnah 6/7, clear nun 6/11 now shown
+// (before: 0, 1, 1); none of their correct ones flagged. 500 studio ayat: 4 more madd flags in 9,763 words.
+const WRITTEN_TJ = true;
+const WRITTEN_TJ_CONF = 0.8;
 
 export class RecitationTracker {
   private ref: string[];
@@ -897,12 +902,15 @@ export class RecitationTracker {
         // the last letter's harakah is judged inside an ayah (no stop expected there)
         const nextW = this.reference.words[o.word + 1];
         const midAyah = !!nextW && nextW.key.split(":").slice(0, 2).join(":") === w.key.split(":").slice(0, 2).join(":");
+        let written: ReturnType<typeof writtenTajweed>;
         const issue = strictLetterIssue(w.ph, span) ?? harakahIssue(w.ph, span, HARAKAH_MID, midAyah, status === "correct" ? "عءيوه" : "يو", 0.55); // last letter: 0.55 (Laiba: رَحمَانَ heard at 0.56 and passed; studio clean 10 -> 11 flags in 16,260 words)
         // (the reciter stopped right after this word, mid-ayah: a stop should carry no vowel at all, so
         //  a different one heard there counts even when the model is less sure of the fading sound)
         // ("unsure" words: the model already heard the letters a little off, so only a held letter
         //  or a ي/و glide may be set aside, never an added hamza: فَٱرْجِعِ heard "فَءَرجَعُ" is not judged)
         if (issue) { res.status = "wrong"; res.issue = issue; }
+        // the model wrote the slip itself (2 counts for a 4-count madd, a plain ن for a ghunnah / ikhfa)
+        else if (status === "correct" && WRITTEN_TJ && (written = writtenTajweed(w.ph, span, midAyah, WRITTEN_TJ_CONF))) { res.status = "wrong"; res.issue = written; }
         // a long madd (lazim / muttasil) said short: timed, not read from the letters (see madd.ts)
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
         // the lam of Allah: heavy after a fatha / damma, light after a kasra
