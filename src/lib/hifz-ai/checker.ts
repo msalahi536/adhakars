@@ -127,6 +127,9 @@ function nuclei(chars: { c: string; p: number }[]): { c: string; v: string; len:
  * are right, and the one miss had low confidence.
  */
 const HARAKAH_LETTER = 0.5;
+// a vowel judged before a letter the model heard differently: only when it is this sure of both
+// (Phase 8, 500 studio ayat / 9,763 words: clean flags unchanged at 11; Laiba: حَاسَدُ, يُس caught)
+const PARTIAL_CONF = 0.9;
 export function harakahIssue(expectedPh: string, heard: { c: string; p: number }[], minConf = 0.8, judgeLast = false, strays = "عءيوه", lastConf = minConf): "harakah" | "length" | undefined {
   const e = nuclei(Array.from(expectedPh).map((c) => ({ c, p: 1 }))), h0 = nuclei(heard);
   // Line the heard letters up with the word's. Every letter of the word must be there, in order; a
@@ -140,12 +143,20 @@ export function harakahIssue(expectedPh: string, heard: { c: string; p: number }
       if (!(dup || glide) || ++extra > 2) return;
       j++;
     }
-    if (j >= h0.length) return;
+    if (j >= h0.length) return partial(e, h);
     // the same letter heard again right after (a held letter): keep the later one, it carries the vowel
     while (j + 1 < h0.length && h0[j + 1].c === e[i].c && e[i + 1]?.c !== e[i].c && !h0[j].len) j++;
     h.push(h0[j++]);
   }
-  if (h0.length - j > 0) return; // more letters heard after the word: not this word
+  if (h0.length - j > 0) return partial(e, h); // more letters heard after the word: not this word as a whole
+  // (a letter heard differently: the letters before it still line up, and a vowel there that the model
+  //  is VERY sure of is judged - Laiba: "حَاسَدُ" for حَاسِدٍ, "يُس" for يَسْرِ, "ءُۥتُۥد" for ٱلْأَوْتَادِ)
+  function partial(e: typeof h0, h: typeof h0): "harakah" | undefined {
+    for (let i = 0; i < h.length && i < e.length - 1; i++) {
+      const x = e[i], y = h[i];
+      if (x.len && y.len && x.v && y.v && x.v !== y.v && y.pv >= PARTIAL_CONF && y.p >= PARTIAL_CONF) return "harakah";
+    }
+  }
   for (let i = 0; i < e.length; i++) {
     const x = e[i], y = h[i], last = i === e.length - 1;
     if (last && !judgeLast) break;

@@ -186,6 +186,11 @@ const STOP_VOWEL_CONF = 0.5;
 /** dB below the word's loudest moment that counts as silence. */
 const STOP_QUIET = 25;
 
+// Strict level, a vowel inside a word: judged from this confidence. Phase 8 is a little less sure of
+// vowels than Phase 6 (it no longer "corrects" them), so 0.75 hid real mistakes - Laiba's ٱلْوَتْرِ
+// said "wutr" was heard at 0.62. 0.6 on 500 studio ayat (9,763 words): clean flags unchanged at 11.
+const HARAKAH_MID = 0.6;
+
 export class RecitationTracker {
   private ref: string[];
   private wordStart: number[];
@@ -892,7 +897,7 @@ export class RecitationTracker {
         // the last letter's harakah is judged inside an ayah (no stop expected there)
         const nextW = this.reference.words[o.word + 1];
         const midAyah = !!nextW && nextW.key.split(":").slice(0, 2).join(":") === w.key.split(":").slice(0, 2).join(":");
-        const issue = strictLetterIssue(w.ph, span) ?? harakahIssue(w.ph, span, 0.75, midAyah, status === "correct" ? "عءيوه" : "يو", 0.55); // last letter: 0.55 (Laiba: رَحمَانَ heard at 0.56 and passed; studio clean 10 -> 11 flags in 16,260 words)
+        const issue = strictLetterIssue(w.ph, span) ?? harakahIssue(w.ph, span, HARAKAH_MID, midAyah, status === "correct" ? "عءيوه" : "يو", 0.55); // last letter: 0.55 (Laiba: رَحمَانَ heard at 0.56 and passed; studio clean 10 -> 11 flags in 16,260 words)
         // (the reciter stopped right after this word, mid-ayah: a stop should carry no vowel at all, so
         //  a different one heard there counts even when the model is less sure of the fading sound)
         // ("unsure" words: the model already heard the letters a little off, so only a held letter
