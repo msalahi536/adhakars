@@ -40,6 +40,9 @@ export interface CheckResult {
    *  For highlighting the isti'adha / basmala shown above a surah. */
   openers?: { istiadha?: "saying" | "said"; basmala?: "saying" | "said"; basmalaWords?: number };
   // basmalaWords: how many of the basmala's 4 words are done (بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ), for word-by-word highlighting
+  /** Strict level: gentle tips (never mistakes), a letter leaning toward a similar one more than once
+   *  (س said with some ص). See polish.ts. */
+  polish?: import("./polish").PolishTip[];
 }
 
 interface RefWord {

@@ -13,7 +13,7 @@
 .q2-program-card small {display:block;color:var(--muted-foreground);font-size:11px;margin-top:3px;}
 .q2-program-card > div {flex:1;min-width:0;}
 .q2-program-card a {font-size:12px;white-space:normal;text-align:center;}
-.q2-reader {position:fixed;inset:0;z-index:150;--q2-ink:var(--m-ink);--q2-paper:var(--m-paper);--q2-chrome:var(--surface);isolation:isolate;--q2-error:var(--destructive);--q2-glow:color-mix(in oklab,var(--accent) 20%,transparent);font-family:var(--font-sans);}
+.q2-reader {position:fixed;inset:0;z-index:150;--q2-ink:var(--m-ink);--q2-paper:var(--m-paper);--q2-chrome:var(--surface);isolation:isolate;--q2-error:var(--destructive);--q2-tip:#b8860b;--q2-glow:color-mix(in oklab,var(--accent) 20%,transparent);font-family:var(--font-sans);}
 .q2-reader > div {height:100%;}
 .q2-scroll {position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:100px 0 245px;scroll-padding-top:95px;background:var(--m-paper);touch-action:pan-y;}
 .q2-page {position:relative;margin:0 auto;width:100%;max-width:640px;padding:10px 16px 0;background:var(--m-paper);color:var(--m-ink);}
@@ -25,6 +25,8 @@
 .q2-concealed {border-bottom:1px solid var(--m-line)!important;}
 .q2-concealed[data-peek="on"] > span {visibility:visible;}
 .q2-word.q2-wrong {color:var(--q2-error)!important;}
+/* strict-level polish tip (a letter leaned toward a similar one): gold, never red */
+.q2-word.q2-tip {color:var(--q2-tip)!important;background:color-mix(in oklab,var(--q2-tip) 16%,transparent);border-radius:.35em;}
 .q2-word.q2-skipped {color:var(--q2-error)!important;}
 .q2-word.q2-highlight {background:var(--q2-glow);}
 .q2-marker {display:inline-flex;margin:0 2px;}
