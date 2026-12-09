@@ -13,16 +13,21 @@
 //   trained on the teachers' mistakes and studio reciters' letters (the letter vs its partner); caught
 //   on a teacher it never saw: ط 93%, خ 75%, ع 64%, ت 57%, ض 55%, ص 44%, ه 38%; on 9,797 studio words
 //   no flag. Under "sure" but over half sure, the lean is a gold polish tip instead (listen.ts).
+//   hidden (ikhfa / iqlab / idgham with ghunnah: the nasal ں held), shaddah (a doubled letter held),
+//   madd (a 4-6 count madd held long), v3: trained on studio letters (ںںں vs a plain sakin ن, a doubled
+//   letter vs the same letter single, a long madd vs a 2-count one) and the teachers' slips. Slips caught
+//   on a teacher it never saw: hidden ~70%, shaddah ~50%, madd ~47% (on top of the timing checks);
+//   studio letters it never saw flagged 0.15-0.2%.
 //   Whole tracker: 9,797 studio words -> 4 new flags; an ijazah teacher's own recitation (Al-Fatiha and
 //   the last surahs, 195 words) -> none.
-import { MAKHRAJ, SIFAT_B, SIFAT_DIM, SIFAT_W } from "./sifat-weights";
+import { MAKHRAJ, SIFAT_B, SIFAT_DIM, SIFAT_W, type SifatRule } from "./sifat-weights";
 
 export { MAKHRAJ };
 
-export type SifatRule = "lam" | "ra" | "qal";
+export type { SifatRule };
 
 /** How sure a checker must be that the letter was said the other way before it counts as a mistake. */
-export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.6 } as Record<SifatRule, number>, pad: 2 };
+export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.6, hidden: 0.9, shaddah: 0.9, madd: 0.9 } as Record<SifatRule, number>, pad: 2 };
 
 const KEEP = 1500; // output frames kept (40 ms each: 60 s)
 

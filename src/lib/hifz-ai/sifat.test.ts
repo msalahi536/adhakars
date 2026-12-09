@@ -81,11 +81,35 @@ describe("makhraj (sifat checker)", () => {
     const said = Array.from("ءِهدِنَصصِرَااطَلمُستَقِۦۦۦۦم").map((c, i) => ({ c, t: 0.5 + i * 0.08 }));
     const run = (p: number) => {
       const t = new RecitationTracker(ref, "reached", { strictHarakat: true });
-      t.sifat = ((r: string) => (r === "mk:ط" ? p : r === "qal" ? 0.99 : r === "ra" ? 0.99 : 0.01)) as never;
+      t.sifat = ((r: string) => (r === "mk:ط" ? p : r.startsWith("mk:") ? 0.01 : 0.99)) as never;
       return t.finish(said.map((x) => x.c).join(""), said.map(() => 0.95), said.map((x) => x.t), Array(800).fill(-30)).words.find((w) => w.key === "1:6:2");
     };
     expect(run(0.99)?.issue).toBe("makhraj");
     expect(run(0.99)?.makhraj).toEqual({ letter: "ط", like: "ت" });
     expect(run(0.3)?.issue).toBeUndefined();
+  });
+});
+
+describe("held: hidden nun, shaddah, madd (sifat checker)", () => {
+  const ref = () => buildReference(key(1), 1, 5, 5); // إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ
+  const said = Array.from("ءِييَااكَنَعبُدُوَءِييَااكَنَستَعِۦۦۦۦن").map((c, i) => ({ c, t: 0.5 + i * 0.08 }));
+  const run = (rule: string, p: number) => {
+    const t = new RecitationTracker(ref(), "reached", { strictHarakat: true });
+    t.sifat = ((r: string) => (r === rule ? p : r.startsWith("mk:") ? 0.01 : 0.99)) as never;
+    return t.finish(said.map((x) => x.c).join(""), said.map(() => 0.95), said.map((x) => x.t), Array(800).fill(-30)).words;
+  };
+  test("إِيَّاكَ with its ي not held -> shaddah; held -> nothing", () => {
+    expect(run("shaddah", 0.02).find((w) => w.key === "1:5:1")?.issue).toBe("shaddah");
+    expect(run("shaddah", 0.6).filter((w) => w.issue)).toEqual([]);
+  });
+  test("نَسْتَعِينُ at the ayah end: madd 'arid (2, 4 or 6 all read) is not judged", () => {
+    expect(run("madd", 0.02).find((w) => w.key === "1:5:4")?.issue).toBeUndefined();
+  });
+  test("ٱلضَّآلِّينَ: its 6-count lazim madd not held -> madd", () => {
+    const said7 = Array.from("غَيرِلمَغضُۥۥبِعَلَيهِموَلَضضَااااااللِۦۦۦۦن").map((c, i) => ({ c, t: 0.5 + i * 0.08 }));
+    const t = new RecitationTracker(buildReference(key(1), 1, 7, 7), "reached", { strictHarakat: true });
+    t.sifat = ((r: string) => (r === "madd" ? 0.02 : r.startsWith("mk:") ? 0.01 : 0.99)) as never;
+    const w = t.finish(said7.map((x) => x.c).join(""), said7.map(() => 0.95), said7.map((x) => x.t), Array(800).fill(-30)).words;
+    expect(w.find((x) => x.key === "1:7:9")?.issue).toBe("madd");
   });
 });
