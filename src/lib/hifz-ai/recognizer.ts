@@ -27,6 +27,8 @@ export interface Emission {
   prob: number;
   /** a letter with a commonly confused partner (س/ص...): how far it leaned toward it (log-odds) */
   lean?: { partner: string; score: number };
+  /** the output frame it came from (counted since the start; see onLayers) */
+  frame?: number;
 }
 
 /** Keep in sync with package.json ("onnxruntime-web": "1.20.1"). */
@@ -66,6 +68,12 @@ export class QuranRecognizer {
   /** Pause length (s) after which the model's memory is reset. */
   /** Each batch of real feature rows (NMEL floats per 10 ms), as the model gets them. */
   onFeatures?: (rows: Float32Array) => void;
+  /** Each output frame's two inner layers (e17, e23: the strict sifat checkers listen to them), its time
+   *  and its number. Only models that have these outputs call it (see hasLayers). */
+  onLayers?: (time: number, e17: Float32Array, e23: Float32Array, frame: number) => void;
+  private frameNo = 0; // output frames since restart (never reset by a pause: the checkers' clock)
+  /** The model gives its inner layers (the strict sifat checkers need them). */
+  get hasLayers() { return this.session.outputNames.includes("e17") && this.session.outputNames.includes("e23"); }
   resetAfterPause = 0.35; // short ayah-end pauses: the model can drop the next word without a fresh start
 
   static async create(opts: {
@@ -127,6 +135,7 @@ export class QuranRecognizer {
     this.rowsMade = 0;
     this.lastRealTime = 0;
     this.framesFed = 0;
+    this.frameNo = 0;
     this.samplesIn = 0;
     this.silentSamples = 0;
     this.level = -60;
@@ -250,13 +259,21 @@ export class QuranRecognizer {
       const [, frames, vocab] = lp.dims as number[];
       const d = lp.data as Float32Array;
       const step = chunk / frames; // feature rows per output frame
+      const L17 = this.onLayers ? res["e17"] : undefined, L23 = this.onLayers ? res["e23"] : undefined;
+      const width = L17 ? (L17.dims as number[])[2] : 0;
       for (let t = 0; t < frames; t++) {
+        const frame = this.frameNo++;
+        if (L17 && L23) {
+          const row = Math.min(Math.floor(t * step), this.rowTimes.length - 1);
+          const time = row >= 0 ? this.rowTimes[row] : this.samplesIn / SR;
+          this.onLayers!(time, (L17.data as Float32Array).subarray(t * width, (t + 1) * width), (L23.data as Float32Array).subarray(t * width, (t + 1) * width), frame);
+        }
         let best = 0;
         for (let v = 1; v < vocab; v++) if (d[t * vocab + v] > d[t * vocab + best]) best = v;
         if (best !== blank && best !== this.prev) {
           // when it was said: the time of the feature row this output frame stands for
           const row = Math.min(Math.floor(t * step), this.rowTimes.length - 1);
-          const e: Emission = { token: this.tokens.get(best) ?? "", time: row >= 0 ? this.rowTimes[row] : this.samplesIn / SR, prob: Math.exp(d[t * vocab + best]) };
+          const e: Emission = { token: this.tokens.get(best) ?? "", time: row >= 0 ? this.rowTimes[row] : this.samplesIn / SR, prob: Math.exp(d[t * vocab + best]), frame };
           const g = this.leanOf.get(best);
           if (g) {
             let p = g.partners[0];

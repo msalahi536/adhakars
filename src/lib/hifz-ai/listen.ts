@@ -7,6 +7,7 @@
  */
 import { SR } from "./fbank";
 import { LamListener } from "./lam";
+import { SIFAT, SifatListener } from "./sifat";
 import { frameEnergy, maddHeld, maddHold, nasalHeld, nasalHold, startHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
@@ -100,10 +101,21 @@ export async function startListening(opts: {
   // are only judged once the reciter has clearly moved past them, nothing said means no mistakes
   const tracker = new RecitationTracker(reference, opts.finish ?? "all", { strictHarakat: opts.strictHarakat, beginner: opts.beginner });
   // strict: the lam of Allah, heavy or light, judged from the sound (the model writes it the same)
+  // strict, with a model that gives its inner layers: lam of Allah, ra (heavy / light) and the qalqalah
+  // bounce, judged by the sifat checkers trained on the teachers' mistake library (sifat.ts)
+  let sifat: SifatListener | undefined;
+  rec.onLayers = undefined;
   if (opts.strictHarakat) {
     const lam = new LamListener();
     rec.onFeatures = (rows) => lam.push(rows);
     tracker.lam = (t) => lam.heavy(t);
+    if (rec.hasLayers) {
+      const s = (sifat = new SifatListener());
+      rec.onLayers = (t, a, b, f) => s.push(t, a, b, f);
+      tracker.lam = (t) => s.score("lam", t);
+      tracker.lamSure = SIFAT.sure.lam;
+      tracker.sifat = (rule, t) => s.score(rule, t);
+    }
   } else rec.onFeatures = undefined;
 
   const toMono16k = (input: Float32Array): Float32Array => {
@@ -181,6 +193,7 @@ export async function startListening(opts: {
         heard += e.token;
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
+        if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
       }
       last = withTips({ ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
       opts.onUpdate(last);
@@ -209,6 +222,7 @@ export async function startListening(opts: {
         heard += e.token;
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
+        if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
       }
       await ctx.close();
       last = withTips({ ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });

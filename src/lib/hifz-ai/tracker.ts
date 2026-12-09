@@ -18,6 +18,7 @@
  * The newest attempt at a word wins: a mistake corrected by going back is cleared.
  */
 import { LAM } from "./lam";
+import { qalTargets, raTargets, SIFAT, type SifatRule } from "./sifat";
 import { WAQF_LA, WAQF_LAZIM } from "./waqf";
 import { aridLength, aridInconsistent, ghunnahShort, ikhfaShort, maddShort, qalqalahBurst, QALQALAH, syllableUnit } from "./madd";
 import { harakahIssue, strictLetterIssue, writtenTajweed, isVowel, judgeWord, lev, normalize, same, skeleton, type CheckResult, type ExtraSpeech, type Reference, type WordResult, type WordStatus } from "./checker";
@@ -385,6 +386,64 @@ export class RecitationTracker {
   }
   /** Scores the lam of Allah heard at a time (0 light .. 1 heavy), set by the listener in strict mode. */
   lam?: (t: number) => number | undefined;
+  /** How sure `lam` must be of the other way (the sifat checker is calibrated differently from the old one). */
+  lamSure = LAM.sure;
+  /** Strict, models with inner layers: scores a ra (0 light .. 1 heavy) or a qalqalah letter (0 flat ..
+   *  1 bounced) heard at a time (sifat.ts). */
+  sifat?: (rule: SifatRule, t: number) => number | undefined;
+  /** Did the reciter stop right after the sound at raw index `last` (first sound after it: `after`)?
+   *  A gap of STOP_GAP s, nothing heard after it at the end, or (with loudness) real silence. */
+  private stoppedAfter(last: number, after: number): boolean {
+    const t = this.raw[last]?.t;
+    if (t === undefined) return false;
+    const next = this.raw[after]?.t;
+    if (next === undefined) return this.finished;
+    return next - t >= STOP_GAP;
+  }
+  /** Started this word after a pause (a restart): the time before its first sound. */
+  private pausedBefore(from: number): boolean {
+    const a = this.raw[from - 1]?.t, b = this.raw[from]?.t;
+    return a === undefined ? b !== undefined : b !== undefined && b - a >= STOP_GAP;
+  }
+  /**
+   * A ra said heavy where the Mushaf has it light or the other way (strict, sifat checker), or a sakin
+   * qalqalah letter said flat (no bounce). Only clear calls: the checker sure at SIFAT.sure, and the
+   * heard letters lined up one to one with the text's (a word heard with one ra too many is not judged).
+   */
+  private sifatWrong(from: number, to: number, ph: string): "ra" | "qalqalah" | undefined {
+    if (!this.sifat) return undefined;
+    let last = to - 1;
+    while (last > from && (isVowel(this.raw[last].c) || this.raw[last].c === "ڇ")) last--;
+    const stopped = this.stoppedAfter(to - 1, to);
+    const heard = this.raw.slice(from, to);
+    // the n-th run of a letter in what was heard -> its raw index
+    const runs = (letter: string) => {
+      const out: number[] = [];
+      heard.forEach((x, i) => { if (x.c === letter && heard[i - 1]?.c !== letter) out.push(from + i); });
+      return out;
+    };
+    const textRuns = (letter: string) => Array.from(ph).filter((c, i, a) => c === letter && a[i - 1] !== letter).length;
+    const ra = raTargets(ph, stopped);
+    if (ra.length) {
+      const at = runs("ر");
+      if (at.length === textRuns("ر")) for (const r of ra) {
+        const t = this.raw[at[r.nth]]?.t;
+        const p = t === undefined ? undefined : this.sifat("ra", t);
+        if (p !== undefined && (r.heavy ? p < 1 - SIFAT.sure.ra : p > SIFAT.sure.ra)) return "ra";
+      }
+    }
+    for (const q of qalTargets(ph, stopped)) {
+      const at = runs(q.letter);
+      if (at.length !== textRuns(q.letter)) continue;
+      // the model heard the bounce (ڇ) right after it: trust that
+      const i = at[q.nth];
+      if (this.raw[i + 1]?.c === "ڇ") continue;
+      const t = this.raw[i]?.t;
+      const p = t === undefined ? undefined : this.sifat("qal", t);
+      if (p !== undefined && p < 1 - SIFAT.sure.qal) return "qalqalah";
+    }
+    return undefined;
+  }
   /**
    * The word holds the lam of Allah (ٱللَّه، لِلَّه، وَٱللَّهُ) and it was said clearly the other way:
    * heavy after a fatha / damma, light after a kasra.
@@ -399,6 +458,8 @@ export class RecitationTracker {
     if (at < 0 || (at > 0 && cs[at - 1] === "ل")) return false;
     let prev = at > 0 ? cs[at - 1] : before ? Array.from(before.ph).pop() : undefined;
     if (prev === "ء" || prev === "ٱ") prev = at > 1 ? cs[at - 2] : undefined;
+    // started on this word after a pause (stopped on the word before): the name begins heavy
+    if (at === 0 && this.sifat && this.pausedBefore(from)) prev = "َ";
     const heavy = prev === "َ" || prev === "ُ" || prev === "ا" || prev === "ۥ" ? true : prev === "ِ" || prev === "ۦ" ? false : undefined;
     if (heavy === undefined) return false;
     // where the lam was heard: the first لل followed by its long a in this word's sounds
@@ -409,7 +470,7 @@ export class RecitationTracker {
       const t = this.raw[i].t;
       const p = t === undefined ? undefined : this.lam!(t);
       if (p === undefined) return false;
-      return heavy ? p < 1 - LAM.sure : p > LAM.sure;
+      return heavy ? p < 1 - this.lamSure : p > this.lamSure;
     }
     return false;
   }
@@ -903,6 +964,7 @@ export class RecitationTracker {
         const nextW = this.reference.words[o.word + 1];
         const midAyah = !!nextW && nextW.key.split(":").slice(0, 2).join(":") === w.key.split(":").slice(0, 2).join(":");
         let written: ReturnType<typeof writtenTajweed>;
+        let sifatIssue: "ra" | "qalqalah" | undefined;
         const issue = strictLetterIssue(w.ph, span) ?? harakahIssue(w.ph, span, HARAKAH_MID, midAyah, status === "correct" ? "عءيوه" : "يو", 0.55); // last letter: 0.55 (Laiba: رَحمَانَ heard at 0.56 and passed; studio clean 10 -> 11 flags in 16,260 words)
         // (the reciter stopped right after this word, mid-ayah: a stop should carry no vowel at all, so
         //  a different one heard there counts even when the model is less sure of the fading sound)
@@ -915,6 +977,8 @@ export class RecitationTracker {
         // (a word whose alif is not said when joined, أَنَا۠, carries no madd there)
         // the lam of Allah: heavy after a fatha / damma, light after a kasra
         else if (status === "correct" && this.lam && this.lamWrong(res.at, to, w.ph, this.reference.words[o.word - 1])) { res.status = "wrong"; res.issue = "lam"; }
+        // ra heavy / light, and the qalqalah bounce on a sakin ق ط ب ج د (sifat checkers, strict models with layers)
+        else if (status === "correct" && this.sifat && (sifatIssue = this.sifatWrong(res.at, to, w.ph))) { res.status = "wrong"; res.issue = sifatIssue; }
         // started on a hamzat al-wasl mid-ayah (after stopping) with the wrong vowel: ٱلْمَغْضُوبِ is "al-"
         // (judged on "unsure" words too: the restart's own ء and vowel don't depend on the rest of the
         //  word, which the model may hear a little off - Moe's ٱلْمَغْضُوبِ heard "لمَعدُۥبِ")
