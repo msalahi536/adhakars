@@ -438,7 +438,10 @@ export class RecitationTracker {
       // (the model writes its bounce mark ڇ for many flat ones too: the checker decides, not the mark)
       const t = this.raw[at[q.nth]]?.t;
       const p = t === undefined ? undefined : this.sifat("qal", t);
-      if (p !== undefined && p < 1 - SIFAT.sure.qal) return "qalqalah";
+      // the model heard the bounce itself (ڇ right after): only a very sure "flat" counts (a reciter's
+      // real, if light, bounce on خَلَقَ scored 0.2)
+      const bounced = this.raw[at[q.nth] + 1]?.c === "ڇ";
+      if (p !== undefined && p < (bounced ? SIFAT.qalBounced : 1 - SIFAT.sure.qal)) return "qalqalah";
     }
     // a hidden / merged nun (ںںں) not held, a doubled letter said single, a long madd said short
     // (the model wrote the sound right but the checker is sure it wasn't held)
@@ -463,12 +466,14 @@ export class RecitationTracker {
       }
       return false;
     };
+    const cs = Array.from(ph);
     if (held("hidden", (c) => c === "ں", (n) => n >= 3)) return "ikhfa";
-    if (held("shaddah", (c) => !isVowel(c) && !"نمںڇ".includes(c), (n) => n === 2)) return "shaddah";
+    // (not a word's first sound, nor ٱل's sun letter when starting on it - ٱلرَّحْمَـٰنِ، ٱلصِّرَٰطَ: judged poorly there,
+    // a correct reading was flagged)
+    if (held("shaddah", (c) => !isVowel(c) && !"نمںڇ".includes(c), (n) => n === 2, (at) => at > 0 && !(at === 2 && cs[0] === "ء" && cs[1] === "َ"))) return "shaddah";
     // only a madd that must be long whatever the reciter chooses: before a hamza in the word (muttasil,
     // جَآءَ) or a sakin / doubled letter (lazim, ٱلضَّآلِّينَ). Not one at the word's end (munfasil: 2 is
     // read too) or before its last letter at a stop ('arid: 2, 4 or 6)
-    const cs = Array.from(ph);
     const mustLong = (at: number, len: number) => {
       const rest = cs.slice(at + len).filter((c) => c !== "ڇ"); // (the bounce mark after a stop is no letter)
       const nx = rest[0], after = rest[1];
