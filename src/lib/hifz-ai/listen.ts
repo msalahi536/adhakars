@@ -142,7 +142,8 @@ export async function startListening(opts: {
   // kasra / damma heard (not the vowel of a starting hamza: ٱهْدِنَا's i is short by nature): weak ones
   // twice or more on the page -> gold tip
   const vowSaid: { v: "ِ" | "ُ"; time: number }[] = [];
-  let prevTok = "";
+  let prevTok = "", prevT = -9, startT = 0; // a vowel in the first 0.6 s after a start / pause is not judged
+  const VOW_SETTLE = 0.6;
   const MK_TIP = 0.5;
   const withTips = (r: CheckResult): CheckResult => {
     if (!opts.strictHarakat) return r;
@@ -215,8 +216,10 @@ export async function startListening(opts: {
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
         if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
-        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time });
+        if (e.time - prevT > 0.35) startT = e.time; // the model starts fresh after a pause (bismi's i read thin)
+        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء" && e.time - startT >= VOW_SETTLE) vowSaid.push({ v: e.token, time: e.time });
         prevTok = e.token;
+        prevT = e.time;
       }
       last = withTips({ ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
       opts.onUpdate(last);
@@ -247,8 +250,10 @@ export async function startListening(opts: {
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
         if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
-        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time });
+        if (e.time - prevT > 0.35) startT = e.time; // the model starts fresh after a pause (bismi's i read thin)
+        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء" && e.time - startT >= VOW_SETTLE) vowSaid.push({ v: e.token, time: e.time });
         prevTok = e.token;
+        prevT = e.time;
       }
       await ctx.close();
       last = withTips({ ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
