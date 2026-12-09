@@ -7,7 +7,8 @@
 // library: 4 teachers (3 with ijazah, 1 woman), each word said right and wrong, 3 takes each.
 //   v2: also trained on a phone and a room version of every recording, and (correct side) half of 794
 //   studio ayat. Of the teachers' mistakes on words it never saw, at the confidence used here it catches
-//   ~95 in 100 lams, ~70 in 100 ras, ~60 in 100 flat qalqalahs. Studio ayat it never saw: lam 1 / 160,
+//   ~95 in 100 lams, ~70 in 100 ras, ~60 in 100 flat qalqalahs (v4, with Part F's 10 qalqalah words:
+//   ~70 in 100, 0 / 244 studio flagged). Studio ayat it never saw: lam 1 / 160,
 //   ra 1 / 797, qalqalah 0 / 244 wrongly flagged.
 //   makhraj (MAKHRAJ, v2): ط like ت, ع like ء, ض like د / ظ, ص like س, ت like ط, خ like ح, ه like ح -
 //   trained on the teachers' mistakes and studio reciters' letters (the letter vs its partner); caught
@@ -16,8 +17,12 @@
 //   hidden (ikhfa / iqlab / idgham with ghunnah: the nasal ں held), shaddah (a doubled letter held),
 //   madd (a 4-6 count madd held long), v3: trained on studio letters (ںںں vs a plain sakin ن, a doubled
 //   letter vs the same letter single, a long madd vs a 2-count one) and the teachers' slips. Slips caught
-//   on a teacher it never saw: hidden ~70%, shaddah ~50%, madd ~47% (on top of the timing checks);
+//   on a teacher it never saw: hidden ~70%, shaddah ~50%, madd ~70% (v4, with a 2nd teacher's Part D) (on top of the timing checks);
 //   studio letters it never saw flagged 0.15-0.2%.
+//   kasra (full, not cut short) / damma (lips rounded), v4: gold tips only (polish), from one teacher's
+//   Part F (10 words each, said right / slightly off / wrong) plus the A items and studio vowels. A
+//   new word, same voice: kasra AUC 0.92, damma 0.83; a new voice only 0.64 / 0.75 - so never red, and a
+//   tip needs two weak ones (polishTips). Studio vowels under the tip level: kasra 0 / 2,400, damma 0.2%.
 //   Whole tracker: 9,797 studio words -> 4 new flags; an ijazah teacher's own recitation (Al-Fatiha and
 //   the last surahs, 195 words) -> none.
 import { MAKHRAJ, SIFAT_B, SIFAT_DIM, SIFAT_W, type SifatRule } from "./sifat-weights";
@@ -27,7 +32,7 @@ export { MAKHRAJ };
 export type { SifatRule };
 
 /** How sure a checker must be that the letter was said the other way before it counts as a mistake. */
-export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.6, hidden: 0.9, shaddah: 0.9, madd: 0.9 } as Record<SifatRule, number>, pad: 2 };
+export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.65, hidden: 0.9, shaddah: 0.9, madd: 0.9, kasra: 0.7, damma: 0.7 } as Record<SifatRule, number>, pad: 2 };
 
 const KEEP = 1500; // output frames kept (40 ms each: 60 s)
 
