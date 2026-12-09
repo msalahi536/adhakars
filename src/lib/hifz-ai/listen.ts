@@ -7,7 +7,7 @@
  */
 import { SR } from "./fbank";
 import { LamListener } from "./lam";
-import { SIFAT, SifatListener } from "./sifat";
+import { MAKHRAJ, SIFAT, SifatListener } from "./sifat";
 import { frameEnergy, maddHeld, maddHold, nasalHeld, nasalHold, startHold, syllableUnit, type MaddHold } from "./madd";
 import { buildReference, check, loadSurah, type CheckResult } from "./checker";
 import { DEFAULT_MODEL_URL, QuranRecognizer } from "./recognizer";
@@ -136,7 +136,18 @@ export async function startListening(opts: {
   let audioT = 0; // seconds of audio given to the model so far (the clock the sound times use)
   const energy: number[] = []; // loudness of every 10 ms (strict level: the qalqalah bounce)
   const leans: Lean[] = []; // strict level: letters leaning toward a similar letter (polish tips)
-  const withTips = (r: CheckResult): CheckResult => (opts.strictHarakat ? { ...r, polish: polishTips(leans, r.words, times) } : r);
+  // makhraj letters the sifat checker listens to: a lean under its "sure" (red) is a gold tip instead,
+  // from the checker (half sure or more; studio reciters' letters get there 0-0.6% of the time)
+  const mkSaid: { letter: string; time: number }[] = [];
+  const MK_TIP = 0.5;
+  const withTips = (r: CheckResult): CheckResult => {
+    if (!opts.strictHarakat) return r;
+    if (!sifat) return { ...r, polish: polishTips(leans, r.words, times) };
+    const s = sifat;
+    const mine = mkSaid.map((x) => ({ letter: x.letter, partner: MAKHRAJ[x.letter].like[0], score: s.score(`mk:${x.letter}`, x.time) ?? -1, time: x.time }));
+    const limits = Object.fromEntries(Object.keys(MAKHRAJ).map((k) => [k, MK_TIP]));
+    return { ...r, polish: [...polishTips(leans.filter((l) => !(l.letter in MAKHRAJ)), r.words, times), ...polishTips(mine, r.words, times, limits)] };
+  };
   let holding: MaddHold | null = null;
   let ended: number | undefined; // when the last hold ended (its final length stays shown a while)
   let endedShort = false; // ...and it was too short: then it stays until the reciter holds a madd again
@@ -194,6 +205,7 @@ export async function startListening(opts: {
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
+        if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
       }
       last = withTips({ ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
       opts.onUpdate(last);
@@ -223,6 +235,7 @@ export async function startListening(opts: {
         for (let k = 0; k < e.token.length; k++) { conf.push(e.prob); times.push(e.time); }
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
+        if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
       }
       await ctx.close();
       last = withTips({ ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
