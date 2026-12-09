@@ -58,8 +58,7 @@ describe("the tracker asks the sifat checkers", () => {
   test("ٱلْفَلَقِ: the stop was not heard as a bounce and the checker says flat", () => {
     const w = run((r) => (r === "qal" ? 0.05 : 0.5));
     expect(w.find((x) => x.key === "113:1:4")?.issue).toBe("qalqalah");
-    // خَلَقڇ: the model heard the bounce itself: trusted
-    expect(w.find((x) => x.key === "113:2:4")?.issue).toBeUndefined();
+    expect(w.find((x) => x.key === "113:2:4")?.issue).toBe("qalqalah");
   });
 });
 
