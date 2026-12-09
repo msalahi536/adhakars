@@ -205,3 +205,7 @@ body:has(.q2-sheet) .q2-topbar,body:has(.q2-sheet) .q2-bottom {visibility:hidden
 body:has(.q2-sheet) .q2-madd-meter{display:none;}
 @keyframes q2-madd-in{from{opacity:0;}to{opacity:1;}}
 @media(prefers-reduced-motion:reduce){.q2-madd-meter,.q2-madd-track>div{animation:none;transition:none;}}
+
+/* polish tip: must win over the recited fill above (same weight, later): gold, never red */
+.q2-word.q2-recited.q2-tip,.q2-word.q2-tip {color:var(--q2-tip)!important;background:color-mix(in oklab,var(--q2-tip) 22%,transparent)!important;border-radius:.35em;}
+.q2-polish-row strong {color:var(--q2-tip);}
