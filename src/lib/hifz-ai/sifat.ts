@@ -5,16 +5,17 @@
 // Each is a small logistic regression on two of the model's inner layers (outputs e17 / e23), averaged
 // over the 5 output frames (200 ms) around the moment the letter was heard. Trained on the mistake
 // library: 4 teachers (3 with ijazah, 1 woman), each word said right and wrong, 3 takes each.
-//   Tested on a teacher it never saw / on words it never saw (AUC): lam 0.99 / 1.00, ra 0.96 / 0.96,
-//   qal 0.97 / 0.90. At the confidence used here, of the teachers' mistakes on words it never saw it
-//   catches ~9 in 10 lams, ~4 in 10 ras, ~5 in 10 flat qalqalahs (the rest it isn't sure of: no flag).
-//   Studio reciters (correct), 794 ayat / 9,797 words through the whole tracker: 4 new flags.
+//   v2: also trained on a phone and a room version of every recording, and (correct side) half of 794
+//   studio ayat. Of the teachers' mistakes on words it never saw, at the confidence used here it catches
+//   ~95 in 100 lams, ~75 in 100 ras, ~60 in 100 flat qalqalahs. Studio ayat it never saw: lam 1 / 160,
+//   ra 1 / 797, qalqalah 0 / 244 wrongly flagged. Through the whole tracker, 794 studio ayat (9,797
+//   words): 4 new flags.
 import { SIFAT_B, SIFAT_DIM, SIFAT_W } from "./sifat-weights";
 
 export type SifatRule = "lam" | "ra" | "qal";
 
 /** How sure a checker must be that the letter was said the other way before it counts as a mistake. */
-export const SIFAT = { sure: { lam: 0.8, ra: 0.9, qal: 0.75 } as Record<SifatRule, number>, pad: 2 };
+export const SIFAT = { sure: { lam: 0.8, ra: 0.75, qal: 0.6 } as Record<SifatRule, number>, pad: 2 };
 
 const KEEP = 1500; // output frames kept (40 ms each: 60 s)
 

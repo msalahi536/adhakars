@@ -435,10 +435,8 @@ export class RecitationTracker {
     for (const q of qalTargets(ph, stopped)) {
       const at = runs(q.letter);
       if (at.length !== textRuns(q.letter)) continue;
-      // the model heard the bounce (ڇ) right after it: trust that
-      const i = at[q.nth];
-      if (this.raw[i + 1]?.c === "ڇ") continue;
-      const t = this.raw[i]?.t;
+      // (the model writes its bounce mark ڇ for many flat ones too: the checker decides, not the mark)
+      const t = this.raw[at[q.nth]]?.t;
       const p = t === undefined ? undefined : this.sifat("qal", t);
       if (p !== undefined && p < 1 - SIFAT.sure.qal) return "qalqalah";
     }
