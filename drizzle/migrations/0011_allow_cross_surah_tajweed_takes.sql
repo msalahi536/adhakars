@@ -1,0 +1,1 @@
+ALTER TABLE public.beta_sessions DROP CONSTRAINT beta_sessions_check;

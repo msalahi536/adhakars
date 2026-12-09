@@ -214,6 +214,7 @@ function TajweedBetaPage() {
       } catch (error) { toast(error instanceof Error ? error.message : "Couldn’t update your name."); }
       finally { setNameSaving(false); }
     }} feedback={feedback} />
+    <TakeSummary summary={summary} close={() => setSummary(null)} />
   </main>;
 }
 

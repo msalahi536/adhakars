@@ -14,7 +14,10 @@ export type TajweedUploadMetadata = {
   grey: number;
   gold: number;
 };
-type QueuedTake = { metadata: TajweedUploadMetadata; zip: Blob };
+type QueuedTake = { testerId: string; metadata: TajweedUploadMetadata; zip: Blob };
+export function queuedTakeOwnedBy(take: { testerId?: string }, testerId: string) {
+  return !!take.testerId && take.testerId === testerId;
+}
 
 function openOutbox(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -47,7 +50,7 @@ async function removeTake(sessionId: string) {
   db.close();
 }
 
-async function allTakes(): Promise<QueuedTake[]> {
+async function allTakes(testerId: string): Promise<QueuedTake[]> {
   const db = await openOutbox();
   const takes = await new Promise<QueuedTake[]>((resolve, reject) => {
     const request = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
@@ -55,7 +58,7 @@ async function allTakes(): Promise<QueuedTake[]> {
     request.onerror = () => reject(request.error);
   });
   db.close();
-  return takes;
+  return takes.filter((take) => queuedTakeOwnedBy(take, testerId));
 }
 
 export async function uploadTajweedZip(profile: TajweedProfile, metadata: TajweedUploadMetadata, zip: Blob) {
@@ -86,7 +89,7 @@ export async function saveTajweedTake(profile: TajweedProfile, take: TajweedTake
   const zip = await debugZip(take.recording, take.result, take.passages, take.updates);
   let queued = false;
   try {
-    await putTake({ metadata, zip });
+    await putTake({ testerId: profile.id, metadata, zip });
     queued = true;
   } catch {
     // Restricted browsers can still upload now even when durable local retry is unavailable.
@@ -103,12 +106,13 @@ export async function saveTajweedTake(profile: TajweedProfile, take: TajweedTake
   }
 }
 
-let flushing: Promise<void> | null = null;
+const flushing = new Map<string, Promise<void>>();
 export function flushTajweedOutbox(profile: TajweedProfile, onState: (state: TajweedSaveState, sessionId: string) => void) {
-  if (flushing) return flushing;
-  flushing = (async () => {
+  const existing = flushing.get(profile.id);
+  if (existing) return existing;
+  const run = (async () => {
     let takes: QueuedTake[];
-    try { takes = await allTakes(); } catch { return; }
+    try { takes = await allTakes(profile.id); } catch { return; }
     for (const take of takes) {
       onState("saving", take.metadata.sessionId);
       try {
@@ -120,8 +124,9 @@ export function flushTajweedOutbox(profile: TajweedProfile, onState: (state: Taj
         break;
       }
     }
-  })().finally(() => { flushing = null; });
-  return flushing;
+  })().finally(() => { flushing.delete(profile.id); });
+  flushing.set(profile.id, run);
+  return run;
 }
 
 export function tajweedSessionRange(metadata: Pick<TajweedUploadMetadata, "passages">) {

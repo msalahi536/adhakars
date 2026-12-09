@@ -78,6 +78,13 @@
       "when": 1796857199947,
       "tag": "0010_allow_distinct_tajweed_dispute_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796857919864,
+      "tag": "0011_allow_cross_surah_tajweed_takes",
+      "breakpoints": true
     }
   ]
 }

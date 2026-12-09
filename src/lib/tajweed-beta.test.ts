@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { CheckResult } from "@/lib/hifz-ai";
 import { groupTeacherNotes, hasUnreadTeacherNotes, passageRange, readTajweedProfile, tajweedResultCounts, type TajweedFeedbackSession } from "./tajweed-beta";
+import { queuedTakeOwnedBy } from "./tajweed-outbox";
 
 const result = {
   words: [
@@ -39,6 +40,16 @@ describe("Tajweed beta device profile", () => {
   });
   test("rejects incomplete profiles", () => {
     expect(readTajweedProfile({ getItem: () => JSON.stringify({ id: "tester", name: "Amina" }) })).toBeNull();
+  });
+});
+
+describe("offline recording ownership", () => {
+  test("retries a queued take only for its original tester", () => {
+    expect(queuedTakeOwnedBy({ testerId: "tester-a" }, "tester-a")).toBe(true);
+    expect(queuedTakeOwnedBy({ testerId: "tester-a" }, "tester-b")).toBe(false);
+  });
+  test("never uploads an ownerless legacy queue entry with the next tester’s credentials", () => {
+    expect(queuedTakeOwnedBy({}, "tester-b")).toBe(false);
   });
 });
 
