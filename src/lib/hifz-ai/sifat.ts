@@ -7,15 +7,22 @@
 // library: 4 teachers (3 with ijazah, 1 woman), each word said right and wrong, 3 takes each.
 //   v2: also trained on a phone and a room version of every recording, and (correct side) half of 794
 //   studio ayat. Of the teachers' mistakes on words it never saw, at the confidence used here it catches
-//   ~95 in 100 lams, ~75 in 100 ras, ~60 in 100 flat qalqalahs. Studio ayat it never saw: lam 1 / 160,
-//   ra 1 / 797, qalqalah 0 / 244 wrongly flagged. Through the whole tracker, 794 studio ayat (9,797
-//   words): 4 new flags.
-import { SIFAT_B, SIFAT_DIM, SIFAT_W } from "./sifat-weights";
+//   ~95 in 100 lams, ~70 in 100 ras, ~60 in 100 flat qalqalahs. Studio ayat it never saw: lam 1 / 160,
+//   ra 1 / 797, qalqalah 0 / 244 wrongly flagged.
+//   makhraj (MAKHRAJ, v2): ط like ت, ع like ء, ض like د / ظ, ص like س, ت like ط, خ like ح, ه like ح -
+//   trained on the teachers' mistakes and studio reciters' letters (the letter vs its partner); caught
+//   on a teacher it never saw: ط 93%, خ 75%, ع 64%, ت 57%, ض 55%, ص 44%, ه 38%; on 9,797 studio words
+//   no flag. Under "sure" but over half sure, the lean is a gold polish tip instead (listen.ts).
+//   Whole tracker: 9,797 studio words -> 4 new flags; an ijazah teacher's own recitation (Al-Fatiha and
+//   the last surahs, 195 words) -> none.
+import { MAKHRAJ, SIFAT_B, SIFAT_DIM, SIFAT_W } from "./sifat-weights";
+
+export { MAKHRAJ };
 
 export type SifatRule = "lam" | "ra" | "qal";
 
 /** How sure a checker must be that the letter was said the other way before it counts as a mistake. */
-export const SIFAT = { sure: { lam: 0.8, ra: 0.75, qal: 0.6 } as Record<SifatRule, number>, pad: 2 };
+export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.6 } as Record<SifatRule, number>, pad: 2 };
 
 const KEEP = 1500; // output frames kept (40 ms each: 60 s)
 
@@ -47,8 +54,9 @@ export class SifatListener {
 
   reset() { this.n = 0; this.at.clear(); }
 
-  /** How sure (0..1) the checker is of "heavy" (lam, ra) or "bounced" (qal) for the sound heard at t. */
-  score(rule: SifatRule, t: number): number | undefined {
+  /** How sure (0..1) the checker is of "heavy" (lam, ra) or "bounced" (qal) for the sound heard at t;
+   *  "mk:<letter>": how sure it is that letter was said like its partner (MAKHRAJ). */
+  score(rule: SifatRule | `mk:${string}`, t: number): number | undefined {
     let f = this.at.get(t);
     if (f === undefined) {
       // nearest frame by time among those kept
@@ -62,15 +70,16 @@ export class SifatListener {
     }
     const a = f - SIFAT.pad, b = f + SIFAT.pad;
     if (a < 0 || b >= this.n || this.n - a > KEEP) return undefined;
-    const w = SIFAT_W[rule];
-    let z = SIFAT_B[rule];
+    const mk = rule.startsWith("mk:") ? MAKHRAJ[rule.slice(3)] : undefined;
+    if (rule.startsWith("mk:") && !mk) return undefined;
+    const w = mk ? mk.w : SIFAT_W[rule as SifatRule], bias = mk ? mk.b : SIFAT_B[rule as SifatRule];
+    // (the weights are for the MEAN over the window)
+    let z = 0;
     for (let i = a; i <= b; i++) {
       const o = (i % KEEP) * SIFAT_DIM;
       for (let j = 0; j < SIFAT_DIM; j++) z += w[j] * this.ring[o + j];
     }
-    // (the weights are for the MEAN over the window)
-    z = SIFAT_B[rule] + (z - SIFAT_B[rule]) / (b - a + 1);
-    return 1 / (1 + Math.exp(-z));
+    return 1 / (1 + Math.exp(-(bias + z / (b - a + 1))));
   }
 }
 

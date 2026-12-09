@@ -74,3 +74,18 @@ describe("SifatListener", () => {
     expect(s.score("lam", 0.365)).toBeUndefined(); // the frames after it aren't here yet
   });
 });
+
+describe("makhraj (sifat checker)", () => {
+  test("ٱلصِّرَٰطَ: its ط sure to be said like ت -> makhraj, with the letters named", () => {
+    const ref = buildReference(key(1), 1, 6, 6);
+    const said = Array.from("ءِهدِنَصصِرَااطَلمُستَقِۦۦۦۦم").map((c, i) => ({ c, t: 0.5 + i * 0.08 }));
+    const run = (p: number) => {
+      const t = new RecitationTracker(ref, "reached", { strictHarakat: true });
+      t.sifat = ((r: string) => (r === "mk:ط" ? p : r === "qal" ? 0.99 : r === "ra" ? 0.99 : 0.01)) as never;
+      return t.finish(said.map((x) => x.c).join(""), said.map(() => 0.95), said.map((x) => x.t), Array(800).fill(-30)).words.find((w) => w.key === "1:6:2");
+    };
+    expect(run(0.99)?.issue).toBe("makhraj");
+    expect(run(0.99)?.makhraj).toEqual({ letter: "ط", like: "ت" });
+    expect(run(0.3)?.issue).toBeUndefined();
+  });
+});

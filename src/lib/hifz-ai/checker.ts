@@ -18,7 +18,9 @@ export interface WordResult {
   at?: number; // index in the heard string of this word's first sound (for timing / hesitation)
   end?: number; // index of its last sound
   /** Strict harakat mode only: the letters were right but a harakah / vowel length was not. */
-  issue?: "harakah" | "length" | "letter" | "imalah" | "tashil" | "madd" | "qalqalah" | "stop" | "ghunnah" | "ikhfa" | "wasl" | "lam" | "ra" | "idgham" | "nostop" | "muststop" | "arid";
+  issue?: "harakah" | "length" | "letter" | "imalah" | "tashil" | "madd" | "qalqalah" | "stop" | "ghunnah" | "ikhfa" | "wasl" | "lam" | "ra" | "makhraj" | "idgham" | "nostop" | "muststop" | "arid";
+  /** issue "makhraj": which letter, and what it sounded like */
+  makhraj?: { letter: string; like: string };
 }
 
 export interface ExtraSpeech {
