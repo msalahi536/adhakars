@@ -141,7 +141,7 @@ export async function startListening(opts: {
   const mkSaid: { letter: string; time: number }[] = [];
   // kasra / damma heard (not the vowel of a starting hamza: ٱهْدِنَا's i is short by nature): weak ones
   // twice or more on the page -> gold tip
-  const vowSaid: { v: "ِ" | "ُ"; time: number }[] = [];
+  const vowSaid: { v: "ِ" | "ُ"; time: number; at: number }[] = [];
   let prevTok = "";
   const MK_TIP = 0.5;
   const withTips = (r: CheckResult): CheckResult => {
@@ -150,7 +150,8 @@ export async function startListening(opts: {
     const s = sifat;
     const mine = mkSaid.map((x) => ({ letter: x.letter, partner: MAKHRAJ[x.letter].like[0], score: s.score(`mk:${x.letter}`, x.time) ?? -1, time: x.time }));
     const limits = Object.fromEntries(Object.keys(MAKHRAJ).map((k) => [k, MK_TIP]));
-    const vow = vowSaid.map((x) => {
+    // not the i of بِسْمِ: short before its sakin س for everyone (an ijazah teacher's scored weak too)
+    const vow = vowSaid.filter((x) => !(heard[x.at - 1] === "ب" && heard[x.at + 1] === "س" && heard[x.at + 2] === "م")).map((x) => {
       const p = s.score(x.v === "ِ" ? "kasra" : "damma", x.time);
       return { letter: x.v, partner: "·", score: p === undefined ? -1 : 1 - p, time: x.time };
     });
@@ -215,7 +216,7 @@ export async function startListening(opts: {
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
         if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
-        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time });
+        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time, at: heard.length - 1 });
         prevTok = e.token;
       }
       last = withTips({ ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
@@ -247,7 +248,7 @@ export async function startListening(opts: {
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
         if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
-        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time });
+        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time, at: heard.length - 1 });
         prevTok = e.token;
       }
       await ctx.close();
