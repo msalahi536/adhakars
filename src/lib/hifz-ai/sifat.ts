@@ -32,7 +32,7 @@ export { MAKHRAJ };
 export type { SifatRule };
 
 /** How sure a checker must be that the letter was said the other way before it counts as a mistake. */
-export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.65, hidden: 0.9, shaddah: 0.9, madd: 0.9, kasra: 0.7, damma: 0.7 } as Record<SifatRule, number>, pad: 2 };
+export const SIFAT = { sure: { lam: 0.8, ra: 0.8, qal: 0.65, hidden: 0.9, shaddah: 0.95, madd: 0.9, kasra: 0.7, damma: 0.7 } as Record<SifatRule, number>, pad: 2, qalBounced: 0.1 };
 
 const KEEP = 1500; // output frames kept (40 ms each: 60 s)
 
