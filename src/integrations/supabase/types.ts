@@ -416,6 +416,54 @@ export type Database = {
         }
         Relationships: []
       }
+      teacher_labels: {
+        Row: {
+          app_issue: string | null
+          app_status: string
+          created_at: string
+          id: string
+          note: string | null
+          session_id: string
+          teacher_type: string | null
+          teacher_verdict: string
+          word_key: string
+          word_text: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_issue?: string | null
+          app_status: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          session_id: string
+          teacher_type?: string | null
+          teacher_verdict: string
+          word_key: string
+          word_text: string
+        }
+        Update: {
+          app_issue?: string | null
+          app_status?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          session_id?: string
+          teacher_type?: string | null
+          teacher_verdict?: string
+          word_key?: string
+          word_text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_labels_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "beta_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       widget_content: {
         Row: {
           arabic_text: string

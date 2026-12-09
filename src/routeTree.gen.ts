@@ -18,6 +18,7 @@ import { Route as LockedsunnahsquranRouteImport } from './routes/lockedsunnahsqu
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SuggestionsRouteImport } from './routes/suggestions'
 import { Route as TajweedRouteImport } from './routes/tajweed'
+import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiWidgetsRouteImport } from './routes/api/widgets'
 import { Route as AppIndexRouteImport } from './routes/app.index'
@@ -100,6 +101,11 @@ const SuggestionsRoute = SuggestionsRouteImport.update({
 const TajweedRoute = TajweedRouteImport.update({
   id: '/tajweed',
   path: '/tajweed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeacherRoute = TeacherRouteImport.update({
+  id: '/teacher',
+  path: '/teacher',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -303,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/suggestions': typeof SuggestionsRoute
   '/tajweed': typeof TajweedRoute
+  '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
   '/app/about': typeof AppAboutRoute
@@ -351,6 +358,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/suggestions': typeof SuggestionsRoute
   '/tajweed': typeof TajweedRoute
+  '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
   '/app/about': typeof AppAboutRoute
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/suggestions': typeof SuggestionsRoute
   '/tajweed': typeof TajweedRoute
+  '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
   '/app/about': typeof AppAboutRoute
@@ -452,6 +461,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/suggestions'
     | '/tajweed'
+    | '/teacher'
     | '/terms'
     | '/api/widgets'
     | '/app/about'
@@ -500,6 +510,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/suggestions'
     | '/tajweed'
+    | '/teacher'
     | '/terms'
     | '/api/widgets'
     | '/app/about'
@@ -549,6 +560,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/suggestions'
     | '/tajweed'
+    | '/teacher'
     | '/terms'
     | '/api/widgets'
     | '/app/about'
@@ -599,6 +611,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SuggestionsRoute: typeof SuggestionsRoute
   TajweedRoute: typeof TajweedRoute
+  TeacherRoute: typeof TeacherRoute
   TermsRoute: typeof TermsRoute
   ApiWidgetsRoute: typeof ApiWidgetsRoute
   ApiPublicTajweedUploadRoute: typeof ApiPublicTajweedUploadRoute
@@ -667,6 +680,13 @@ declare module '@tanstack/react-router' {
       path: '/tajweed'
       fullPath: '/tajweed'
       preLoaderRoute: typeof TajweedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teacher': {
+      id: '/teacher'
+      path: '/teacher'
+      fullPath: '/teacher'
+      preLoaderRoute: typeof TeacherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1045,6 +1065,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SuggestionsRoute: SuggestionsRoute,
   TajweedRoute: TajweedRoute,
+  TeacherRoute: TeacherRoute,
   TermsRoute: TermsRoute,
   ApiWidgetsRoute: ApiWidgetsRoute,
   ApiPublicTajweedUploadRoute: ApiPublicTajweedUploadRoute,

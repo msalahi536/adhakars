@@ -4,3 +4,4 @@
 - Adhkar voice mastering uses separate CDN audio mapped by original storage path; never process the live playback graph, preserving mobile background audio and original uploads.
 - Recitation feedback uses peak-normalized, overlap-safe Web Audio and serialized recording-only audio-session leases; the local Capacitor plugin restores native routing/volume without changing qari audio.
 - Tajweed beta server endpoints verify a hashed device credential before owner-scoped data access; private recording outbox entries carry their original tester ID and never flush under another tester's credentials.
+- Teacher review uses HMAC-signed two-hour tab-scoped tokens, timing-safe password checks and short-lived private recording links; labels are authoritative in `teacher_labels`, with simplified student feedback projected onto each beta session.
