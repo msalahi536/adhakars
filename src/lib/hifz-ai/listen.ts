@@ -139,6 +139,10 @@ export async function startListening(opts: {
   // makhraj letters the sifat checker listens to: a lean under its "sure" (red) is a gold tip instead,
   // from the checker (half sure or more; studio reciters' letters get there 0-0.6% of the time)
   const mkSaid: { letter: string; time: number }[] = [];
+  // kasra / damma heard (not the vowel of a starting hamza: ٱهْدِنَا's i is short by nature): weak ones
+  // twice or more on the page -> gold tip
+  const vowSaid: { v: "ِ" | "ُ"; time: number }[] = [];
+  let prevTok = "";
   const MK_TIP = 0.5;
   const withTips = (r: CheckResult): CheckResult => {
     if (!opts.strictHarakat) return r;
@@ -146,7 +150,12 @@ export async function startListening(opts: {
     const s = sifat;
     const mine = mkSaid.map((x) => ({ letter: x.letter, partner: MAKHRAJ[x.letter].like[0], score: s.score(`mk:${x.letter}`, x.time) ?? -1, time: x.time }));
     const limits = Object.fromEntries(Object.keys(MAKHRAJ).map((k) => [k, MK_TIP]));
-    return { ...r, polish: [...polishTips(leans.filter((l) => !(l.letter in MAKHRAJ)), r.words, times), ...polishTips(mine, r.words, times, limits)] };
+    const vow = vowSaid.map((x) => {
+      const p = s.score(x.v === "ِ" ? "kasra" : "damma", x.time);
+      return { letter: x.v, partner: "·", score: p === undefined ? -1 : 1 - p, time: x.time };
+    });
+    const vlim = { "ِ": SIFAT.sure.kasra, "ُ": SIFAT.sure.damma };
+    return { ...r, polish: [...polishTips(leans.filter((l) => !(l.letter in MAKHRAJ)), r.words, times), ...polishTips(mine, r.words, times, limits), ...polishTips(vow, r.words, times, vlim)] };
   };
   let holding: MaddHold | null = null;
   let ended: number | undefined; // when the last hold ended (its final length stays shown a while)
@@ -206,6 +215,8 @@ export async function startListening(opts: {
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
         if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
+        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time });
+        prevTok = e.token;
       }
       last = withTips({ ...tracker.update(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
       opts.onUpdate(last);
@@ -236,6 +247,8 @@ export async function startListening(opts: {
         if (e.lean) leans.push({ letter: e.token[0], partner: e.lean.partner, score: e.lean.score, time: e.time });
         if (sifat && e.frame !== undefined) sifat.mark(e.time, e.frame);
         if (sifat && e.token[0] in MAKHRAJ) mkSaid.push({ letter: e.token[0], time: e.time });
+        if (sifat && (e.token === "ِ" || e.token === "ُ") && prevTok !== "ء") vowSaid.push({ v: e.token, time: e.time });
+        prevTok = e.token;
       }
       await ctx.close();
       last = withTips({ ...tracker.finish(heard, conf, times, energy), heard, conf: [...conf], times: [...times] });
