@@ -99,6 +99,8 @@ function TajweedBetaPage() {
     setSittingId(crypto.randomUUID());
     setNotesSeen(window.localStorage.getItem(TAJWEED_NOTES_SEEN_KEY));
     setReady(true);
+    // Start the one-time checker download right away so it is ready before the first take.
+    void import("@/lib/hifz-ai").then((ai) => ai.prepareChecker()).catch(() => undefined);
     if (saved) {
       void loadFeedback(saved);
       void flushTajweedOutbox(saved, onSaveState);
