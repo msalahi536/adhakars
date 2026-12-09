@@ -14,6 +14,160 @@ export type Database = {
   }
   public: {
     Tables: {
+      beta_disputes: {
+        Row: {
+          created_at: string
+          id: string
+          issue: string | null
+          mark: string
+          session_id: string
+          tester_id: string
+          word_key: string
+          word_text: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          issue?: string | null
+          mark: string
+          session_id: string
+          tester_id: string
+          word_key: string
+          word_text: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          issue?: string | null
+          mark?: string
+          session_id?: string
+          tester_id?: string
+          word_key?: string
+          word_text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_disputes_tester_id_fkey"
+            columns: ["tester_id"]
+            isOneToOne: false
+            referencedRelation: "beta_testers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_sessions: {
+        Row: {
+          created_at: string
+          duration: number
+          first_ayah: number | null
+          gold_count: number
+          grey_count: number
+          id: string
+          last_ayah: number | null
+          passages: NonNullable<Json>
+          red_count: number
+          reviewed: boolean
+          reviewed_at: string | null
+          sitting_id: string
+          storage_path: string
+          surah: number | null
+          teacher: string | null
+          teacher_labels: NonNullable<Json>
+          teacher_notes: string | null
+          tester_id: string
+          tester_name: string
+          uploaded_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration?: number
+          first_ayah?: number | null
+          gold_count?: number
+          grey_count?: number
+          id?: string
+          last_ayah?: number | null
+          passages?: NonNullable<Json>
+          red_count?: number
+          reviewed?: boolean
+          reviewed_at?: string | null
+          sitting_id: string
+          storage_path: string
+          surah?: number | null
+          teacher?: string | null
+          teacher_labels?: NonNullable<Json>
+          teacher_notes?: string | null
+          tester_id: string
+          tester_name: string
+          uploaded_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          duration?: number
+          first_ayah?: number | null
+          gold_count?: number
+          grey_count?: number
+          id?: string
+          last_ayah?: number | null
+          passages?: NonNullable<Json>
+          red_count?: number
+          reviewed?: boolean
+          reviewed_at?: string | null
+          sitting_id?: string
+          storage_path?: string
+          surah?: number | null
+          teacher?: string | null
+          teacher_labels?: NonNullable<Json>
+          teacher_notes?: string | null
+          tester_id?: string
+          tester_name?: string
+          uploaded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_sessions_tester_id_fkey"
+            columns: ["tester_id"]
+            isOneToOne: false
+            referencedRelation: "beta_testers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_testers: {
+        Row: {
+          consented_at: string
+          created_at: string
+          credential_hash: string
+          id: string
+          name: string
+          teacher: string | null
+          under_18: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          consented_at?: string
+          created_at?: string
+          credential_hash: string
+          id?: string
+          name: string
+          teacher?: string | null
+          under_18?: boolean
+          updated_at?: string
+        }
+        Update: {
+          consented_at?: string
+          created_at?: string
+          credential_hash?: string
+          id?: string
+          name?: string
+          teacher?: string | null
+          under_18?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dhikr_recitations: {
         Row: {
           dhikr_id: string

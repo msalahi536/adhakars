@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Square,X} from "lucide-react";
+import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,X} from "lucide-react";
 import {toast} from "sonner";
 import {Portal} from "@/components/Portal";
 import {BottomNav} from "@/components/BottomNav";
@@ -29,6 +29,7 @@ import {extendWindow,openingWindow,preservedScrollOffset,type PageWindow} from "
 import {paintLiveWords} from "./live-marks";
 import {MaddMeter} from "./MaddMeter";
 import {addedWordKeys,mistakeCount} from "@/components/recite/ai-feedback";
+import type {TajweedDispute,TajweedReaderBridge} from "@/lib/tajweed-beta";
 import "./reader.css";
 async function verseLocation(key:string):Promise<{page:number;hizb:number}>{
  const response=await fetch(`https://api.quran.com/api/v4/verses/by_key/${key}?fields=page_number,hizb_number`);
@@ -40,13 +41,13 @@ function followLocation(sura:number,aya:number,word:number){const key=`${sura}:$
 const DEFAULTS:ReaderPreferences={layout:"Mushaf text",paging:"scroll",size:26,tajweed:false,highlight:true,follow:true,arabic:true,translit:true,translation:true,translitSize:15,translationSize:16,translator:20,english:true,strictHarakat:false};
 const EMPTY_MARKS:Marks={};
 export type ReaderLesson={pill:ReactNode;marks:Marks;hidden:boolean;stream:MediaStream|null;busy:boolean;mic:()=>void;listen:()=>void;peek:()=>void;onWord:(w:ReciteWord)=>void;overlays:ReactNode;highlight?:string|null;peeked?:boolean;keys?:Set<string>;onSilence?:(last:number)=>void;onPage?:(page:number)=>void;tools?:ReactNode};
-export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,lesson}:{chapterId?:number;verse?:number;initialPage?:number;initialMode?:"follow"|"search"|"smart";back:()=>void;lesson?:ReaderLesson}){
+export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,lesson,beta}:{chapterId?:number;verse?:number;initialPage?:number;initialMode?:"follow"|"search"|"smart";back:()=>void;lesson?:ReaderLesson;beta?:TajweedReaderBridge}){
   const client=useQueryClient();const chapters=useQuery(reciteChaptersOptions).data??[];
   const [page,setPage]=useState(initialPage??1),[loaded,setLoaded]=useState(!!initialPage);
   const [pageWindow,setPageWindow]=useState<PageWindow>(()=>openingWindow(initialPage??1));
   const pendingScroll=useRef<{page:number;key?:string;top:number;landing:boolean}|null>(initialPage?{page:initialPage,top:0,landing:true}:null);
   const loadingBefore=useRef(false);
-  const [prefs,setPrefs]=useState<ReaderPreferences>({...DEFAULTS,layout:lesson?"Framed mushaf":"Mushaf text"});
+  const [prefs,setPrefs]=useState<ReaderPreferences>({...DEFAULTS,layout:lesson?"Framed mushaf":"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})});
   const [theme,setTheme]=useState("original"),[phase,setPhase]=useState<"morning"|"evening">("morning");
   const [chrome,setChrome]=useState(true),[tabbar,setTabbar]=useState(false),[hidden,setHidden]=useState(false),[revealed,setRevealed]=useState<Set<string>>(new Set());
   const [sheet,setSheet]=useState<"navigation"|"settings"|"mistakes"|"more"|"reciter"|"echo"|"search"|null>(null);
@@ -86,8 +87,11 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const gotoRef=useRef<(s:number,v?:number,p?:number,retain?:boolean)=>Promise<void>>(async()=>{});
   const debugUpdates=useRef<{elapsed:number;result:CheckResult}[]>([]),debugStart=useRef(0);
   const sessionPassages=useRef<ReturnType<typeof pageRanges>>([]);
+  const betaTake=useRef<{sessionId:string;sittingId:string;startedAt:string;active:boolean}|null>(null);
+  const betaExit=useRef(false);
+  const [betaSessionId,setBetaSessionId]=useState("");
   const voice=useReaderVoice({
-    update:r=>{if(resetPending.current)return;const next:Marks={};for(const w of r.words)next[w.key]=w.status;const rewound=r.words.filter(w=>w.status==="pending"&&liveMarks.current[w.key]&&liveMarks.current[w.key]!=="pending").map(w=>w.key);if(rewound.length){setRevealed(old=>{const fresh=new Set(old);for(const key of rewound)fresh.delete(key);return fresh;});setHighlight(old=>old&&rewound.includes(old)?null:old);}liveMarks.current=next;const added=addedWordKeys(r);liveAdded.current=new Set(added);liveOpener.current={sura:Number((r.startKey||r.words[0]?.key||"").split(":")[0]),state:r.openers?.basmala,words:r.openers?.basmalaWords??0};liveTips.current=new Set((r.polish??[]).flatMap(t=>t.keys));if(root.current)paintLiveWords(root.current,next,true,null,liveAdded.current,liveOpener.current,liveTips.current);for(const k of added){if(!seenAdded.current.has(k)){seenAdded.current.add(k);feedback("small");}}setResult(r);setMarks(next);if(debugEnabled())debugUpdates.current.push({elapsed:(performance.now()-debugStart.current)/1000,result:structuredClone(r)});for(const w of r.words){if((w.status==="wrong"||w.status==="skipped")&&seenMarks.current.get(w.key)!==w.status)feedback(w.status==="wrong"?"wrong":"skip");seenMarks.current.set(w.key,w.status);}},
+    update:r=>{if(resetPending.current)return;const next:Marks={};for(const w of r.words)next[w.key]=w.status;const rewound=r.words.filter(w=>w.status==="pending"&&liveMarks.current[w.key]&&liveMarks.current[w.key]!=="pending").map(w=>w.key);if(rewound.length){setRevealed(old=>{const fresh=new Set(old);for(const key of rewound)fresh.delete(key);return fresh;});setHighlight(old=>old&&rewound.includes(old)?null:old);}liveMarks.current=next;const added=addedWordKeys(r);liveAdded.current=new Set(added);liveOpener.current={sura:Number((r.startKey||r.words[0]?.key||"").split(":")[0]),state:r.openers?.basmala,words:r.openers?.basmalaWords??0};liveTips.current=new Set((r.polish??[]).flatMap(t=>t.keys));if(root.current)paintLiveWords(root.current,next,true,null,liveAdded.current,liveOpener.current,liveTips.current);for(const k of added){if(!seenAdded.current.has(k)){seenAdded.current.add(k);feedback("small");}}setResult(r);setMarks(next);if(beta||debugEnabled())debugUpdates.current.push({elapsed:(performance.now()-debugStart.current)/1000,result:structuredClone(r)});for(const w of r.words){if((w.status==="wrong"||w.status==="skipped")&&seenMarks.current.get(w.key)!==w.status)feedback(w.status==="wrong"?"wrong":"skip");seenMarks.current.set(w.key,w.status);}},
     elsewhere:p=>{
       const token=++locationGeneration.current;
       if(jumpTimer.current)clearTimeout(jumpTimer.current);
@@ -105,7 +109,13 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     answer:a=>{const top=a.matches[0];if(a.confident&&top){void gotoRef.current(top.sura,top.aya,undefined,false).then(()=>{const p=currentRef.current;if(p)void withRecitationAudioSession(()=>voiceRef.current.request("smart",sessionRanges(p)));});}else {setError("Not sure yet. Recite a little more.");setSheet("search");}},
   });
   useRecitationAudioSession(!lesson&&(voice.phase==="loading"||voice.phase==="finishing"||!!voice.stream),lesson?null:voice.stream);
-  const requestVoice=(...args:Parameters<typeof voice.request>)=>withRecitationAudioSession(()=>voice.request(...args));
+  async function withBetaStrict<T>(call:()=>Promise<T>):Promise<T>{
+    if(!beta)return call();
+    const key="quran-v2:preferences";let previous:string|null=null;
+    try{previous=localStorage.getItem(key);const saved=JSON.parse(previous??"{}");localStorage.setItem(key,JSON.stringify({...saved,level:"strict",strictHarakat:true}));}catch{/* The reader defaults still remain usable. */}
+    try{return await call();}finally{try{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);}catch{/* Storage can be restricted. */}}
+  }
+  const requestVoice=(...args:Parameters<typeof voice.request>)=>withRecitationAudioSession(()=>withBetaStrict(()=>voice.request(...args)));
   const voiceRef=useRef(voice);voiceRef.current=voice;
   const paintState=useRef({active:false,highlight:null as string|null});
   paintState.current={active:voice.phase==="active"||voice.phase==="finishing",highlight};
@@ -118,13 +128,13 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   useEffect(()=>{
     if(lesson||voice.phase!=="active"||voice.mode!=="smart"||sessionPage.current===page)return;
     let canceled=false;let timer:ReturnType<typeof setTimeout>;
-    const retarget=async()=>{const viewed=viewingPage();if(canceled||!viewed||viewed.page!==page)return;const ranges=continueRanges(viewed,loadedPage(sessionPage.current));const ok=await voiceRef.current.continueAt(ranges);if(canceled)return;if(ok){sessionPage.current=page;sessionPassages.current.push(...ranges);}else timer=setTimeout(()=>void retarget(),200);};
+    const retarget=async()=>{const viewed=viewingPage();if(canceled||!viewed||viewed.page!==page)return;const ranges=continueRanges(viewed,loadedPage(sessionPage.current));const ok=await withBetaStrict(()=>voiceRef.current.continueAt(ranges));if(canceled)return;if(ok){sessionPage.current=page;sessionPassages.current.push(...ranges);}else timer=setTimeout(()=>void retarget(),200);};
     timer=setTimeout(()=>void retarget(),250);return()=>{canceled=true;clearTimeout(timer);};
   },[page,voice.phase,voice.mode,lesson]);
   async function resetSession(){
     if(resetPending.current)return;resetPending.current=true;setResetting(true);
     try{
-      const accepted=await voiceRef.current.resetMistakes();
+      const accepted=await withBetaStrict(()=>voiceRef.current.resetMistakes());
       if(accepted===false)return;
       audio.current?.pause();cancelHifzFeedback();
       liveMarks.current={};liveTips.current=new Set();liveAdded.current=new Set();liveOpener.current=null;seenAdded.current.clear();seenMarks.current.clear();setResult(null);setMarks({});setTips([]);setHighlight(null);setElsewhere(null);locationGeneration.current++;
@@ -132,14 +142,26 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       setConfirmReset(false);
     }finally{resetPending.current=false;setResetting(false);}
   }
-  useEffect(()=>{if(voice.phase==="active"&&voice.mode==="smart"){debugStart.current=performance.now();debugUpdates.current=[];sessionPassages.current=micStart.current??(currentRef.current?sessionRanges(currentRef.current):[]);micStart.current=null;}},[voice.phase,voice.mode]);
+  useEffect(()=>{if(voice.phase==="active"&&voice.mode==="smart"){debugStart.current=performance.now();debugUpdates.current=[];sessionPassages.current=micStart.current??(currentRef.current?sessionRanges(currentRef.current):[]);micStart.current=null;if(betaTake.current)betaTake.current.active=true;}},[voice.phase,voice.mode]);
   useEffect(()=>{
-    try{const saved=JSON.parse(localStorage.getItem("quran-v2:preferences")??"null");if(saved)setPrefs({...DEFAULTS,...saved,layout:lesson?"Framed mushaf":saved.layout??"Mushaf text"});setRecent(JSON.parse(localStorage.getItem("quran-v2:recent")??"[]"));setBookmarks(JSON.parse(localStorage.getItem("quran-v2:bookmarks")??"[]"));const p=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");setReciter(p.reciter??7);}catch{/* Defaults remain usable. */}
+    if(!beta||voice.phase!=="idle"||!betaTake.current?.active)return;
+    const take=betaTake.current;betaTake.current=null;
+    if(voice.recording&&result&&sessionPassages.current.length)beta.onTake({sessionId:take.sessionId,sittingId:take.sittingId,startedAt:take.startedAt,recording:voice.recording,result:structuredClone(result),passages:[...sessionPassages.current],updates:[...debugUpdates.current],duration:Math.max(0,Math.round((Date.now()-Date.parse(take.startedAt))/1000))});
+    if(betaExit.current){betaExit.current=false;back();}
+  },[voice.phase,voice.recording,result,beta,back]);
+  useEffect(()=>{
+    if(!beta)return;
+    const saveBeforeLeaving=()=>{if(voiceRef.current.phase==="active")void voiceRef.current.stop();};
+    window.addEventListener("pagehide",saveBeforeLeaving);
+    return()=>window.removeEventListener("pagehide",saveBeforeLeaving);
+  },[beta]);
+  useEffect(()=>{
+    try{const saved=JSON.parse(localStorage.getItem(beta?"tajweed:reader-preferences":"quran-v2:preferences")??"null");if(saved)setPrefs({...DEFAULTS,...saved,layout:lesson?"Framed mushaf":"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})});else if(beta)setPrefs(old=>({...old,level:"strict",strictHarakat:true}));setRecent(JSON.parse(localStorage.getItem("quran-v2:recent")??"[]"));setBookmarks(JSON.parse(localStorage.getItem("quran-v2:bookmarks")??"[]"));const p=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");setReciter(p.reciter??7);}catch{/* Defaults remain usable. */}
     const sync=()=>{setTheme(mushafThemeId(getPresetId()));setPhase(resolveVisualPhase("/app/quran"));};sync();
     window.addEventListener("adhkar:theme-change",sync);window.addEventListener("adhkar:visual-phase-change",sync);
     return()=>{window.removeEventListener("adhkar:theme-change",sync);window.removeEventListener("adhkar:visual-phase-change",sync);};
   },[]);
-  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next={...old,...p};localStorage.setItem("quran-v2:preferences",JSON.stringify(next));return next;});
+  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next={...old,...p,...(beta?{level:"strict" as const,strictHarakat:true}:{})};localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
   async function go(s:number,v=1,p?:number,retain=false){
     const navigation=++navigationGeneration.current;locationGeneration.current++;
     if(jumpTimer.current)clearTimeout(jumpTimer.current);setElsewhere(null);setSheet(null);setError("");
@@ -148,7 +170,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       const selected=data.verses.find(ayah=>ayah.chapter===s&&ayah.number===v)??data.verses[0];
       selectedReading.current=selected?.key??null;if(selected)setReadingKey(selected.key);
       pendingScroll.current={page:destination,key:selected?.words.find(w=>!w.end)?.key,top:0,landing:true};
-      if(retain){const ranges=continueRanges(data,loadedPage(sessionPage.current));sessionPassages.current.push(...ranges);if(await voiceRef.current.continueAt(ranges))sessionPage.current=destination;}
+      if(retain){const ranges=continueRanges(data,loadedPage(sessionPage.current));sessionPassages.current.push(...ranges);if(await withBetaStrict(()=>voiceRef.current.continueAt(ranges)))sessionPage.current=destination;}
     }catch{setError("Couldn’t open that passage. Please try again.");}
   }
   gotoRef.current=go;
@@ -251,14 +273,17 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const words=current?pageWords(current):[];
   const reveal=(ayah:boolean)=>{const pending=words.find(w=>!revealed.has(w.key));if(!pending)return;setRevealed(old=>{const next=new Set(old);for(const w of words)if(w.key===pending.key||(ayah&&w.verse===pending.verse))next.add(w.key);return next;});feedback("reveal");};
   const wordAction=useRef<(w:ReciteWord)=>void>(()=>{});
-  wordAction.current=w=>{if(lesson)lesson.onWord(w);else if(hidden)reveal(false);else{setChrome(v=>!v);setTabbar(chrome);}};
+  wordAction.current=w=>{if(lesson)lesson.onWord(w);else if(hidden)reveal(false);else{setChrome(v=>!v);if(!beta)setTabbar(chrome);}};
   const onReaderWord=useCallback((w:ReciteWord)=>wordAction.current(w),[]);
   const play=()=>{if(lesson){lesson.listen();return;}if(player.playing){quranPlayer.pause();return;}voice.cancel();if(first)void quranPlayer.select(reciter,first.chapter,name,true,first.key).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
   const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);if(w?.audio){const a=new Audio(w.audio);audio.current=a;void a.play().catch(()=>setError("Tap again to play this word."));}};
   const bookmark=()=>{if(!first)return;const r={s:first.chapter,v:first.number,page,name};setBookmarks(old=>{const next=old.some(b=>b.page===page)?old.filter(b=>b.page!==page):[r,...old];localStorage.setItem("quran-v2:bookmarks",JSON.stringify(next));return next;});toast("Bookmark updated");};
-  const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};liveTips.current=new Set();setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);const ranges=micRanges(viewed,pageAbove(viewed));micStart.current=ranges;void requestVoice("smart",ranges);}}};
+  const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};liveTips.current=new Set();setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);const ranges=micRanges(viewed,pageAbove(viewed));micStart.current=ranges;if(beta){const sessionId=crypto.randomUUID(),startedAt=new Date().toISOString();betaTake.current={sessionId,sittingId:beta.sittingId,startedAt,active:false};setBetaSessionId(sessionId);beta.onTakeStart({sessionId,sittingId:beta.sittingId,startedAt,passages:ranges});}void requestVoice("smart",ranges);}}};
+  const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
+  const dispute=beta?async(input:Omit<TajweedDispute,"sessionId">)=>{if(!betaSessionId)throw new Error("Start a recitation first.");await beta.onDispute({...input,sessionId:betaSessionId});}:undefined;
   return <Portal><MushafThemeProvider theme={theme} mode={phase} className={`q2-reader q2-theme-${theme} q2-phase-${phase} ${chrome?"q2-chrome-visible":""}`}><div ref={root}>
-    <header className="q2-topbar" inert={!chrome}><div className="q2-header-left"><Button variant="ghost" size="icon" aria-label="Back to Quran" onClick={()=>{voice.cancel();back();}}><ChevronLeft/></Button></div><Button variant="ghost" className="q2-location" onClick={()=>setSheet("navigation")}>{voice.phase==="active"&&voice.mode==="follow"?"Following the imam":<>{name}<small>Page {page} · Juz {first?.juz??1} · Hizb {hizb}</small></>}</Button><div className="q2-header-right"><Button variant="ghost" size="icon" aria-label="Search Quran" onClick={()=>setSheet("search")}><Search size={22}/></Button><Button variant="ghost" size="icon" aria-label="Reading appearance" onClick={()=>setSheet("settings")}>Aa</Button></div></header>
+    <header className="q2-topbar" inert={!chrome}><div className="q2-header-left"><Button variant="ghost" size="icon" aria-label={beta?"Back to Tajweed beta":"Back to Quran"} onClick={leaveReader}><ChevronLeft/></Button></div><Button variant="ghost" className="q2-location" onClick={()=>beta?leaveReader():setSheet("navigation")}>{voice.phase==="active"&&voice.mode==="follow"?"Following the imam":<>{name}<small>Page {page} · Juz {first?.juz??1} · Hizb {hizb}</small></>}</Button><div className="q2-header-right">{!beta&&<Button variant="ghost" size="icon" aria-label="Search Quran" onClick={()=>setSheet("search")}><Search size={22}/></Button>}<Button variant="ghost" size="icon" aria-label="Reading appearance" onClick={()=>setSheet("settings")}>Aa</Button></div></header>
+    {beta&&<Button variant="ghost" className="q2-beta-chip" onClick={beta.onEditProfile}>Beta · {beta.testerName}{beta.hasNewNotes&&<span aria-label="New teacher notes"/>}</Button>}
     {lesson&&<><div className="q2-lesson-pill">{lesson.pill}</div><div className="q2-lesson-tools">{lesson.tools}</div><SilenceMonitor stream={lesson.stream} onSilence={last=>lesson.onSilence?.(last)}/></>}
     <div className={`q2-scroll ${singlePage?"q2-paged":""}`} ref={scroll}
       onScroll={()=>{const p=viewingPage();if(p)visible(p,1);if((scroll.current?.scrollTop??Infinity)<250)void loadEarlier();}}
@@ -267,7 +292,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       onPointerDownCapture={e=>{if(turning.current)return;swiped.current=false;pointer.current={x:e.clientX,y:e.clientY,t:e.timeStamp};}}
       onPointerMove={e=>{const p=pointer.current;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dy)>10)selectedReading.current=null;if(!singlePage)return;if(!p.axis&&Math.hypot(dx,dy)>10)p.axis=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y";if(p.axis!=="x")return;swiped.current=true;e.currentTarget.setPointerCapture(e.pointerId);const atEnd=swipeDestination(page,dx,0)===page;pageTurn.current?.style.setProperty("--q2-drag",`${dx*(atEnd?.15:.65)}px`);}}
       onPointerCancel={()=>{pointer.current=null;pageTurn.current?.style.removeProperty("--q2-drag");}}
-      onPointerUpCapture={e=>{const p=pointer.current;pointer.current=null;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;pageTurn.current?.style.removeProperty("--q2-drag");if(singlePage&&swiped.current){e.stopPropagation();void turn(swipeDestination(page,dx,dy),dx);return;}if(!(e.target as HTMLElement).closest("button")&&Math.hypot(dx,dy)<10&&e.timeStamp-p.t<300){setChrome(v=>!v);setTabbar(chrome);}}}
+      onPointerUpCapture={e=>{const p=pointer.current;pointer.current=null;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;pageTurn.current?.style.removeProperty("--q2-drag");if(singlePage&&swiped.current){e.stopPropagation();void turn(swipeDestination(page,dx,dy),dx);return;}if(!(e.target as HTMLElement).closest("button")&&Math.hypot(dx,dy)<10&&e.timeStamp-p.t<300){setChrome(v=>!v);if(!beta)setTabbar(chrome);}}}
       onClickCapture={e=>{if(swiped.current){e.preventDefault();e.stopPropagation();swiped.current=false;}}}>
       <div key={singlePage?page:"scroll"} ref={pageTurn} className={`q2-page-turn ${singlePage&&turnDirection?`q2-turn-${turnDirection}`:""}`} onAnimationEnd={()=>setTurnDirection(null)}>
       {loaded?pages.map(n=><ReaderPage key={n} number={n} chapters={chapters} {...prefs} reciting={lesson?!!lesson.stream:false} marks={lesson?.marks??EMPTY_MARKS} hidden={(lesson?.hidden??false)||hidden} revealed={revealed} highlight={lesson?.highlight??null} peek={lesson?.peeked} lessonKeys={lesson?.keys} translations={translationMap} onVisible={lesson||singlePage?undefined:visible} onWord={onReaderWord}/>):<div className="q2-loading">Opening Quran…</div>}
@@ -279,17 +304,18 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       {elsewhere&&<section className="q2-elsewhere"><div>You’re reciting {chapters.find(c=>c.id===elsewhere.sura)?.name_simple} · ayah {elsewhere.aya}</div><Button size="sm" onClick={()=>void go(elsewhere.sura,elsewhere.aya,elsewhere.page,true)}>Go there</Button><Button variant="ghost" size="icon" aria-label="Dismiss recitation location" onClick={()=>{locationGeneration.current++;if(jumpTimer.current)clearTimeout(jumpTimer.current);setElsewhere(null);}}><X size={16}/></Button></section>}
       {error&&<p className="q2-notice" role="alert">{error}</p>}
       {voice.phase==="active"&&voice.mode==="follow"&&prefs.english&&first&&<p className="q2-english">{first.translation}</p>}
-      {(player.playing||player.loading)&&<div className="q2-player"><Button variant="ghost" size="icon" aria-label={player.playing?"Pause recitation":"Play recitation"} onClick={()=>quranPlayer.toggle()}>{player.playing?<Pause size={17}/>:<Play size={17}/>}</Button><Button variant="ghost" onClick={()=>setSheet("reciter")}>{reciterName(findReciter(player.reciterId))}</Button><Button variant="ghost" onClick={()=>quranPlayer.setRate(player.rate===1?1.25:player.rate===1.25?.75:1)}>{player.rate}×</Button><Button variant="ghost" size="icon" aria-label="Close player" onClick={()=>quranPlayer.stop()}><X size={16}/></Button></div>}
+      {!beta&&(player.playing||player.loading)&&<div className="q2-player"><Button variant="ghost" size="icon" aria-label={player.playing?"Pause recitation":"Play recitation"} onClick={()=>quranPlayer.toggle()}>{player.playing?<Pause size={17}/>:<Play size={17}/>}</Button><Button variant="ghost" onClick={()=>setSheet("reciter")}>{reciterName(findReciter(player.reciterId))}</Button><Button variant="ghost" onClick={()=>quranPlayer.setRate(player.rate===1?1.25:player.rate===1.25?.75:1)}>{player.rate}×</Button><Button variant="ghost" size="icon" aria-label="Close player" onClick={()=>quranPlayer.stop()}><X size={16}/></Button></div>}
       {voice.phase==="active"&&<><small className="q2-disclaimer">{voice.mode==="follow"?"Following only · no grading":AI_DISCLAIMER}{voice.mode==="smart"&&<span className="q2-disclaimer-hafs">Checks your recitation against Hafs 'an 'Asim.</span>}</small>{voice.mode==="follow"&&<Button variant="outline" onClick={()=>void voice.stop()}><Square size={13}/>Stop following</Button>}</>}
       {(hidden||lesson?.hidden)&&<div className="q2-reveal"><Button variant="outline" size="sm" onClick={()=>lesson?lesson.peek():reveal(false)}>Reveal word</Button><Button variant="outline" size="sm" onClick={()=>lesson?lesson.peek():reveal(true)}>Reveal ayah</Button></div>}
-      <nav className="q2-actionbar" aria-label="Reader actions"><Button variant="ghost" onClick={play}><Play size={22}/><small>Play</small></Button><Button variant="ghost" onClick={()=>{const layout=nextLayout(prefs.layout);change({layout});toast(layout);}}><LayoutGrid size={22}/><small>Layout</small></Button><Button className="q2-mic" aria-label={voice.phase==="active"?"Stop microphone":"Start smart microphone"} disabled={lesson?.busy||voice.phase==="loading"||voice.phase==="finishing"} onClick={mic}>{voice.phase==="active"?<VoiceBars stream={voice.stream}/>:lesson?.stream?<VoiceBars stream={lesson.stream}/>:<Mic size={32}/>}</Button><Button variant="ghost" onClick={()=>setHidden(v=>!v)}>{hidden?<Eye size={22}/>:<EyeOff size={22}/>}<small>{hidden?"Show":"Hide"}<br/>verses</small></Button><Button variant="ghost" aria-label="Mistakes" onClick={()=>setSheet("mistakes")}><span className="q2-badge-icon"><MessageSquareCheck size={22}/>{!!mistakeCount(result)&&<b>{mistakeCount(result)}</b>}</span><small>Mistakes</small></Button><Button variant="ghost" size="icon" aria-label="More reader actions" onClick={()=>setSheet("more")}><MoreHorizontal size={20}/></Button></nav>
+      <nav className={`q2-actionbar ${beta?"q2-beta-actions":""}`} aria-label="Reader actions">{beta?<><Button variant="ghost" onClick={()=>setSheet("settings")}><Settings2 size={21}/><small>Appearance</small></Button><Button className="q2-mic" aria-label={voice.phase==="active"?"Stop microphone":"Start smart microphone"} disabled={voice.phase==="loading"||voice.phase==="finishing"} onClick={mic}>{voice.phase==="active"?<VoiceBars stream={voice.stream}/>:<Mic size={32}/>}</Button><Button variant="ghost" aria-label="Mistakes" onClick={()=>setSheet("mistakes")}><span className="q2-badge-icon"><MessageSquareCheck size={22}/>{!!mistakeCount(result)&&<b>{mistakeCount(result)}</b>}</span><small>Mistakes</small></Button></>:<><Button variant="ghost" onClick={play}><Play size={22}/><small>Play</small></Button><Button variant="ghost" onClick={()=>{const layout=nextLayout(prefs.layout);change({layout});toast(layout);}}><LayoutGrid size={22}/><small>Layout</small></Button><Button className="q2-mic" aria-label={voice.phase==="active"?"Stop microphone":"Start smart microphone"} disabled={lesson?.busy||voice.phase==="loading"||voice.phase==="finishing"} onClick={mic}>{voice.phase==="active"?<VoiceBars stream={voice.stream}/>:lesson?.stream?<VoiceBars stream={lesson.stream}/>:<Mic size={32}/>}</Button><Button variant="ghost" onClick={()=>setHidden(v=>!v)}>{hidden?<Eye size={22}/>:<EyeOff size={22}/>}<small>{hidden?"Show":"Hide"}<br/>verses</small></Button><Button variant="ghost" aria-label="Mistakes" onClick={()=>setSheet("mistakes")}><span className="q2-badge-icon"><MessageSquareCheck size={22}/>{!!mistakeCount(result)&&<b>{mistakeCount(result)}</b>}</span><small>Mistakes</small></Button><Button variant="ghost" size="icon" aria-label="More reader actions" onClick={()=>setSheet("more")}><MoreHorizontal size={20}/></Button></>}</nav>
+      {beta&&beta.saveState!=="idle"&&<small className="q2-beta-saving" role="status">{beta.saveState==="saved"?"Saved ✓":beta.saveState==="queued"?"Saved on this device · will sync":"Saving…"}</small>}
     </div>
-    {tabbar&&chrome&&<div className="q2-tabs"><BottomNav/></div>}
-    <VoiceConsent phase={voice.phase} progress={voice.progress} error={voice.error} begin={()=>{unlockHifzFeedbackAudio();seenMarks.current.clear();void withRecitationAudioSession(()=>voice.begin());}} cancel={voice.cancel}/>
+    {tabbar&&chrome&&!beta&&<div className="q2-tabs"><BottomNav/></div>}
+    <VoiceConsent phase={voice.phase} progress={voice.progress} error={voice.error} begin={()=>{unlockHifzFeedbackAudio();seenMarks.current.clear();void withRecitationAudioSession(()=>withBetaStrict(()=>voice.begin()));}} cancel={voice.cancel}/>
     {sheet==="navigation"&&<ReaderNavigation chapters={chapters} recent={recent} bookmarks={bookmarks} go={(s,v,p)=>void go(s,v,p)} close={()=>setSheet(null)}/>}
-    {sheet==="settings"&&<ReaderSettings prefs={prefs} change={change} page={page} chapters={chapters} close={()=>setSheet(null)}/>}
+    {sheet==="settings"&&<ReaderSettings prefs={prefs} change={change} page={page} chapters={chapters} betaMode={!!beta} close={()=>setSheet(null)}/>}
     {sheet==="reciter"&&<ReaderReciters selected={reciter} select={id=>{setReciter(id);const existing=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");localStorage.setItem("adhkar:quran",JSON.stringify({...existing,reciter:id}));setSheet(null);}} close={()=>setSheet(null)}/>}
-    {sheet==="mistakes"&&<ReaderMistakes result={result} recording={voice.recording} tips={tips} chapters={chapters} correct={correct} highlight={setHighlight} passages={sessionPassages.current} updates={debugUpdates.current} reset={()=>setConfirmReset(true)} listening={voice.phase==="active"||voice.phase==="finishing"} stopMic={()=>void voice.stop()} close={()=>setSheet(null)}/>}
+    {sheet==="mistakes"&&<ReaderMistakes result={result} recording={voice.recording} tips={tips} chapters={chapters} correct={correct} highlight={setHighlight} passages={sessionPassages.current} updates={debugUpdates.current} reset={()=>setConfirmReset(true)} listening={voice.phase==="active"||voice.phase==="finishing"} stopMic={()=>void voice.stop()} dispute={dispute} close={()=>setSheet(null)}/>}
     {sheet==="search"&&<ReaderSheet title="Find an ayah" close={()=>setSheet(null)}><ReaderSearch chapters={chapters} go={go}/><Button onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("search");}}><Mic size={18}/>Recite anything</Button></ReaderSheet>}
     {sheet==="more"&&<ReaderSheet title="Reader" close={()=>setSheet(null)}><div className="q2-menu">{!lesson&&voice.phase==="active"&&<Button variant="ghost" onClick={()=>setConfirmReset(true)}><RotateCcw/>Reset mistakes</Button>}<Button variant="ghost" onClick={()=>setSheet("echo")}><Repeat/>Echo mode</Button><Button variant="ghost" onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("follow");}}><Mic/>Follow the imam</Button><Button variant="ghost" onClick={()=>setSheet("reciter")}><Play/>Reciter</Button><Button variant="ghost" onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("search");}}><Search/>Find an ayah</Button><Button variant="ghost" onClick={bookmark}><Bookmark/>Bookmark this page</Button><Button variant="ghost" onClick={()=>setSheet("navigation")}><Bookmark/>Bookmarks</Button></div></ReaderSheet>}
     {sheet==="echo"&&<EchoMode modern keys={current?.verses.map(v=>v.key)??[]} reciter={reciter} close={()=>setSheet(null)} highlight={(keys,h)=>{setHidden(h);setHighlight(keys[0]?`${keys[0]}:1`:null);}}/>}

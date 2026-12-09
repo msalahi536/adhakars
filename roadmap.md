@@ -1,4 +1,7 @@
 # Roadmap
+- [ ] Build public `/tajweed` tester consent, searchable surah selection and route-isolated Strict Mushaf recitation.
+- [ ] Add private tester/session/dispute storage, automatic offline-queued ZIP uploads, summaries and teacher-note readback.
+- [ ] Verify ownership boundaries, reader regressions, focused tests and phone/desktop flows; real microphone behavior may remain device-dependent.
 - [x] Restore Morning Adhkar at /app and the pre-dashboard navigation without resetting progress; phone view and Morning/Evening navigation verified, six adhkar tests pass.
 - [x] Replace navbar visuals with supplied icons/milky capsule using existing TanStack links; apply milky home glass and baseline prayer countdown. Spare height spreads across four gaps, with goals 22–23px above nav on 740/800/852px phones and desktop. All five tabs, real saved-location countdown, goal persistence, overlay and Midnight screenshots checked; three goal tests pass. Source artwork/numeric specifications differ, so universal 2px overlay matching is not claimed.
 - [x] Apply Home frost, exact 390px measurements, system sans, updated icons and dev-only reference overlay. At 390×800: prayer 175/71px, tiles 263/66px, verse 346/129px, goals 127px, navbar 58px; phone/desktop and Midnight checked, no scrolling, verse text fully contained, overlay loads only with ref=1, three goal tests and controls pass. Prior reference artwork differs from the numeric brief, so a universal 2px image match is not claimed.

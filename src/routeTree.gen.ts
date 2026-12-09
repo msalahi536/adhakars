@@ -17,6 +17,7 @@ import { Route as DownloadRouteImport } from './routes/download'
 import { Route as LockedsunnahsquranRouteImport } from './routes/lockedsunnahsquran'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SuggestionsRouteImport } from './routes/suggestions'
+import { Route as TajweedRouteImport } from './routes/tajweed'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiWidgetsRouteImport } from './routes/api/widgets'
 import { Route as AppIndexRouteImport } from './routes/app.index'
@@ -54,6 +55,7 @@ import { Route as AppHifzReciteRouteImport } from './routes/app.hifz.recite'
 import { Route as AppHifzSleepRouteImport } from './routes/app.hifz.sleep'
 import { Route as AppHifzWeakSpotsRouteImport } from './routes/app.hifz.weak-spots'
 import { Route as AppMoreZakatRouteImport } from './routes/app.more_.zakat'
+import { Route as ApiPublicTajweedUploadRouteImport } from './routes/api/public/tajweed/upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -93,6 +95,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const SuggestionsRoute = SuggestionsRouteImport.update({
   id: '/suggestions',
   path: '/suggestions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TajweedRoute = TajweedRouteImport.update({
+  id: '/tajweed',
+  path: '/tajweed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -280,6 +287,11 @@ const AppMoreZakatRoute = AppMoreZakatRouteImport.update({
   path: '/more/zakat',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicTajweedUploadRoute = ApiPublicTajweedUploadRouteImport.update({
+  id: '/api/public/tajweed/upload',
+  path: '/api/public/tajweed/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -290,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/lockedsunnahsquran': typeof LockedsunnahsquranRoute
   '/privacy': typeof PrivacyRoute
   '/suggestions': typeof SuggestionsRoute
+  '/tajweed': typeof TajweedRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
   '/app/about': typeof AppAboutRoute
@@ -327,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/app/hifz/sleep': typeof AppHifzSleepRoute
   '/app/hifz/weak-spots': typeof AppHifzWeakSpotsRoute
   '/app/more/zakat': typeof AppMoreZakatRoute
+  '/api/public/tajweed/upload': typeof ApiPublicTajweedUploadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -336,6 +350,7 @@ export interface FileRoutesByTo {
   '/lockedsunnahsquran': typeof LockedsunnahsquranRoute
   '/privacy': typeof PrivacyRoute
   '/suggestions': typeof SuggestionsRoute
+  '/tajweed': typeof TajweedRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
   '/app/about': typeof AppAboutRoute
@@ -373,6 +388,7 @@ export interface FileRoutesByTo {
   '/app/hifz/sleep': typeof AppHifzSleepRoute
   '/app/hifz/weak-spots': typeof AppHifzWeakSpotsRoute
   '/app/more/zakat': typeof AppMoreZakatRoute
+  '/api/public/tajweed/upload': typeof ApiPublicTajweedUploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -384,6 +400,7 @@ export interface FileRoutesById {
   '/lockedsunnahsquran': typeof LockedsunnahsquranRoute
   '/privacy': typeof PrivacyRoute
   '/suggestions': typeof SuggestionsRoute
+  '/tajweed': typeof TajweedRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
   '/app/about': typeof AppAboutRoute
@@ -421,6 +438,7 @@ export interface FileRoutesById {
   '/app/hifz/sleep': typeof AppHifzSleepRoute
   '/app/hifz/weak-spots': typeof AppHifzWeakSpotsRoute
   '/app/more_/zakat': typeof AppMoreZakatRoute
+  '/api/public/tajweed/upload': typeof ApiPublicTajweedUploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -433,6 +451,7 @@ export interface FileRouteTypes {
     | '/lockedsunnahsquran'
     | '/privacy'
     | '/suggestions'
+    | '/tajweed'
     | '/terms'
     | '/api/widgets'
     | '/app/about'
@@ -470,6 +489,7 @@ export interface FileRouteTypes {
     | '/app/hifz/sleep'
     | '/app/hifz/weak-spots'
     | '/app/more/zakat'
+    | '/api/public/tajweed/upload'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -479,6 +499,7 @@ export interface FileRouteTypes {
     | '/lockedsunnahsquran'
     | '/privacy'
     | '/suggestions'
+    | '/tajweed'
     | '/terms'
     | '/api/widgets'
     | '/app/about'
@@ -516,6 +537,7 @@ export interface FileRouteTypes {
     | '/app/hifz/sleep'
     | '/app/hifz/weak-spots'
     | '/app/more/zakat'
+    | '/api/public/tajweed/upload'
   id:
     | '__root__'
     | '/'
@@ -526,6 +548,7 @@ export interface FileRouteTypes {
     | '/lockedsunnahsquran'
     | '/privacy'
     | '/suggestions'
+    | '/tajweed'
     | '/terms'
     | '/api/widgets'
     | '/app/about'
@@ -563,6 +586,7 @@ export interface FileRouteTypes {
     | '/app/hifz/sleep'
     | '/app/hifz/weak-spots'
     | '/app/more_/zakat'
+    | '/api/public/tajweed/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -574,8 +598,10 @@ export interface RootRouteChildren {
   LockedsunnahsquranRoute: typeof LockedsunnahsquranRoute
   PrivacyRoute: typeof PrivacyRoute
   SuggestionsRoute: typeof SuggestionsRoute
+  TajweedRoute: typeof TajweedRoute
   TermsRoute: typeof TermsRoute
   ApiWidgetsRoute: typeof ApiWidgetsRoute
+  ApiPublicTajweedUploadRoute: typeof ApiPublicTajweedUploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -634,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/suggestions'
       fullPath: '/suggestions'
       preLoaderRoute: typeof SuggestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tajweed': {
+      id: '/tajweed'
+      path: '/tajweed'
+      fullPath: '/tajweed'
+      preLoaderRoute: typeof TajweedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -895,6 +928,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreZakatRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/tajweed/upload': {
+      id: '/api/public/tajweed/upload'
+      path: '/api/public/tajweed/upload'
+      fullPath: '/api/public/tajweed/upload'
+      preLoaderRoute: typeof ApiPublicTajweedUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1004,8 +1044,10 @@ const rootRouteChildren: RootRouteChildren = {
   LockedsunnahsquranRoute: LockedsunnahsquranRoute,
   PrivacyRoute: PrivacyRoute,
   SuggestionsRoute: SuggestionsRoute,
+  TajweedRoute: TajweedRoute,
   TermsRoute: TermsRoute,
   ApiWidgetsRoute: ApiWidgetsRoute,
+  ApiPublicTajweedUploadRoute: ApiPublicTajweedUploadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

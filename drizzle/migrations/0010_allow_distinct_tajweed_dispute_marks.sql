@@ -1,0 +1,2 @@
+ALTER TABLE public.beta_disputes DROP CONSTRAINT beta_disputes_session_id_word_key_key;
+ALTER TABLE public.beta_disputes ADD CONSTRAINT beta_disputes_session_word_mark_unique UNIQUE (session_id, word_key, mark);
