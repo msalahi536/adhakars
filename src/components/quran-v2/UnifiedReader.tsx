@@ -30,7 +30,7 @@ import {paintLiveWords} from "./live-marks";
 import {MaddMeter} from "./MaddMeter";
 import {addedWordKeys,mistakeCount} from "@/components/recite/ai-feedback";
 import type {TajweedDispute,TajweedReaderBridge} from "@/lib/tajweed-beta";
-import {cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
+import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
 const wordPages=new Map<string,Promise<number>>();
@@ -174,6 +174,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   useEffect(()=>{if(initialPage){setPage(initialPage);setPageWindow(openingWindow(initialPage));pendingScroll.current={page:initialPage,top:0,landing:true};setLoaded(true);}else void go(chapterId,verse);},[chapterId,verse,initialPage]);
   const started=useRef(false);
   useEffect(()=>{if(loaded&&current&&initialMode&&!started.current){started.current=true;void requestVoice(initialMode,pageRanges(current));}},[loaded,current,initialMode]);
+  useEffect(()=>{autoSaveMushaf();},[]);
   useEffect(()=>()=>{if(jumpTimer.current)clearTimeout(jumpTimer.current);audio.current?.pause();cancelHifzFeedback();},[]);
   useEffect(()=>{
     if(!result||!current)return;let alive=true;

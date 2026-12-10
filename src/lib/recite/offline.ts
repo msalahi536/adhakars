@@ -249,3 +249,22 @@ export function downloadMushaf(onProgress?: (p: OfflineProgress) => void, signal
   return running;
 }
 export function mushafDownloading(): boolean { return running !== null; }
+
+let autoStarted = false;
+/**
+ * Default behaviour, no button: shortly after the reader opens, quietly save the rest of the mushaf
+ * (2 pages at a time so reading stays fast). Skipped on Data Saver; unfinished pages resume next time.
+ */
+export function autoSaveMushaf(delayMs = 4000): void {
+  if (autoStarted) return;
+  autoStarted = true;
+  setTimeout(() => {
+    void (async () => {
+      try {
+        const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+        if (conn?.saveData || await mushafDownloaded()) return;
+        await downloadMushaf(undefined, undefined, 2);
+      } catch { /* best effort; next app open tries again */ }
+    })();
+  }, delayMs);
+}
