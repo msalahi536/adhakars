@@ -35,6 +35,8 @@ import {noteTajweedResult,startTajweedSession} from "@/lib/home/tajweed-day";
 import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import {useDesignV2} from "@/components/design-v2/design-gate";
 import { recordRecitation } from "@/lib/recite/mistake-log";
+import { isMarkedForReview, markVerseForReview, verseBox, verseKeyOf, verseShareText } from "@/lib/recite/verse-actions";
+import { DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
 import { creditHifzReview } from "@/lib/recite/hifz-credit";
 import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
 import {withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
@@ -65,6 +67,8 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   // the new design opens one page per screen until the reader picks a mode themselves
   const prefs=useMemo(()=>design&&!savedPrefs.pagingChosen?{...savedPrefs,paging:"swipe" as const}:savedPrefs,[design,savedPrefs]);
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
+  // long-press verse bar (design reader): the pressed ayah, where it sits, and the tafsir sheet
+  const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
   const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|"mistakes"|null>(null);
   const [dvPractice,setDvPractice]=useState<{page:number;generation:number}|null>(null);
   const dvQariGeneration=useRef(0);
@@ -294,7 +298,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const wordAction=useRef<(w:ReciteWord)=>void>(()=>{});
   wordAction.current=w=>{if(lesson)lesson.onWord(w);else if(hidden)reveal(false);else{setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}};
   const onReaderWord=useCallback((w:ReciteWord)=>wordAction.current(w),[]);
-  const play=()=>{if(lesson){lesson.listen();return;}if(player.playing){quranPlayer.pause();return;}voice.cancel();if(first)void quranPlayer.select(reciter,first.chapter,name,true,first.key).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
+  const play=()=>{if(lesson){lesson.listen();return;}if(player.playing){quranPlayer.pause();quranPlayer.repeatVerse(null);setLoopVerse(null);return;}voice.cancel();if(first)void quranPlayer.select(reciter,first.chapter,name,true,first.key).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
   const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);if(w?.audio){const a=new Audio(w.audio);audio.current=a;void a.play().catch(()=>setError("Tap again to play this word."));}};
   const bookmark=()=>{if(!first)return;const r={s:first.chapter,v:first.number,page,name};setBookmarks(old=>{const next=old.some(b=>b.page===page)?old.filter(b=>b.page!==page):[r,...old];localStorage.setItem("quran-v2:bookmarks",JSON.stringify(next));return next;});toast("Bookmark updated");};
   const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};liveTips.current=new Set();setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);const ranges=micRanges(viewed,pageAbove(viewed));micStart.current=ranges;if(beta){const sessionId=crypto.randomUUID(),startedAt=new Date().toISOString();betaTake.current={sessionId,sittingId:beta.sittingId,startedAt,active:false};setBetaSessionId(sessionId);beta.onTakeStart({sessionId,sittingId:beta.sittingId,startedAt,passages:ranges});}void requestVoice("smart",ranges);}}};
@@ -328,6 +332,25 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   }
   const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
   const prevPhase=useRef(voice.phase);
+  // Long press (~0.45 s, finger still) on a word opens the verse bar for its ayah; the tap that ends it is swallowed.
+  useEffect(()=>{const el=root.current;if(!el||!design||lesson)return;let timer:ReturnType<typeof setTimeout>|null=null,start:{x:number;y:number}|null=null,fired=false;
+    const clear=()=>{if(timer)clearTimeout(timer);timer=null;start=null;};
+    const open=(target:HTMLElement,x:number)=>{const word=target.closest<HTMLElement>("[data-q2-word]");const pageEl=target.closest<HTMLElement>("[data-q2-page]");if(!word?.dataset.q2Word)return false;const verse=verseKeyOf(word.dataset.q2Word);const pg=Number(pageEl?.dataset.q2Page)||page;const box=verseBox(el,verse,pg);if(!box)return false;fired=true;navigator.vibrate?.(8);setVerseMenu({verse,page:pg,anchor:box,at:x});return true;};
+    const down=(e:PointerEvent)=>{fired=false;if(e.button!==0||!(e.target as HTMLElement).closest("[data-q2-word]"))return;start={x:e.clientX,y:e.clientY};const t=e.target as HTMLElement,x=e.clientX;timer=setTimeout(()=>{timer=null;open(t,x);},450);};
+    const move=(e:PointerEvent)=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)clear();};
+    const swallow=(e:Event)=>{if(fired){e.preventDefault();e.stopPropagation();fired=false;}};
+    const up=(e:PointerEvent)=>{clear();if(fired)e.stopPropagation();};
+    const context=(e:MouseEvent)=>{const t=e.target as HTMLElement;if(t.closest("[data-q2-word]")){e.preventDefault();clear();open(t,e.clientX);}};
+    el.addEventListener("pointerdown",down,true);el.addEventListener("pointermove",move,true);el.addEventListener("pointerup",up,true);el.addEventListener("pointercancel",clear,true);el.addEventListener("click",swallow,true);el.addEventListener("contextmenu",context,true);
+    return()=>{clear();el.removeEventListener("pointerdown",down,true);el.removeEventListener("pointermove",move,true);el.removeEventListener("pointerup",up,true);el.removeEventListener("pointercancel",clear,true);el.removeEventListener("click",swallow,true);el.removeEventListener("contextmenu",context,true);};
+  },[design,lesson,page]);
+  // the pressed ayah glows while its bar is open
+  useEffect(()=>{if(!verseMenu||!root.current)return;const els=[...root.current.querySelectorAll<HTMLElement>(`[data-q2-page="${verseMenu.page}"] [data-q2-word^="${verseMenu.verse}:"]`)];els.forEach(e=>e.classList.add("dv-verse-picked"));return()=>els.forEach(e=>e.classList.remove("dv-verse-picked"));},[verseMenu]);
+  const surahTitle=(sura:number)=>sura===1?"Al-Fātiḥah":chapters.find(c=>c.id===sura)?.name_simple??"Surah";
+  const playVerse=(verse:string,loop:boolean)=>{voice.cancel();const sura=Number(verse.split(":")[0]);quranPlayer.repeatVerse(loop?verse:null);setLoopVerse(loop?verse:null);
+    if(player.chapter===sura&&player.audio)quranPlayer.play(verse);else void quranPlayer.select(reciter,sura,surahTitle(sura),true,verse).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
+  const verseBookmarked=(verse:string)=>{const [s0,v0]=verse.split(":").map(Number);return bookmarks.some(b=>b.s===s0&&b.v===v0);};
+  const toggleVerseBookmark=(verse:string,pg:number)=>{const [s0,v0]=verse.split(":").map(Number);setBookmarks(old=>{const has=old.some(b=>b.s===s0&&b.v===v0);const next=has?old.filter(b=>!(b.s===s0&&b.v===v0)):[{s:s0!,v:v0!,page:pg,name:surahTitle(s0!)},...old];try{localStorage.setItem("quran-v2:bookmarks",JSON.stringify(next));}catch{/* storage blocked */}toast(has?"Bookmark removed":`Saved ${verse}`);return next;});};
   useEffect(()=>{const was=prevPhase.current;prevPhase.current=voice.phase;if(design&&voice.mode==="smart"&&(was==="active"||was==="finishing")&&voice.phase!=="active"&&voice.phase!=="finishing"&&result?.words.some(w=>w.status==="correct"||w.status==="wrong"||w.status==="skipped")){
     // keep what was missed (and drop what was fixed) on the device; a recitation from memory reviews covered hifz pages
     recordRecitation(result);setHifzCredit([]);void creditHifzReview(result,hidden).then(setHifzCredit).catch(()=>{});
@@ -368,6 +391,16 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} hidden={hidden} setHidden={setHidden} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="mistakes"&&<DvMistakesSheet chapters={chapters} jump={key=>void dvMistakeJump(key,false)} practise={key=>void dvMistakeJump(key,true)} qari={key=>void dvMistakeQari(key)} close={()=>{dvQariGeneration.current++;audio.current?.pause();setDvSheet(null);}}/>}
     {design&&dvSheet==="mic"&&<DvMicActions sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
+    {design&&verseMenu&&<DvVerseBar verse={verseMenu.verse} anchor={verseMenu.anchor} at={verseMenu.at} bookmarked={verseBookmarked(verseMenu.verse)} reviewing={isMarkedForReview(verseMenu.verse)} repeating={loopVerse===verseMenu.verse&&player.playing} close={()=>setVerseMenu(null)} actions={{
+      play:()=>{playVerse(verseMenu.verse,false);setVerseMenu(null);},
+      repeat:()=>{if(loopVerse===verseMenu.verse){quranPlayer.repeatVerse(null);setLoopVerse(null);toast("Repeat off");}else{playVerse(verseMenu.verse,true);toast(`Repeating ${verseMenu.verse}`);}setVerseMenu(null);},
+      recite:()=>{setVerseMenu(null);if(voice.phase!=="active")mic();},
+      tafsir:()=>{setTafsirFor(verseMenu.verse);setVerseMenu(null);},
+      bookmark:()=>{toggleVerseBookmark(verseMenu.verse,verseMenu.page);setVerseMenu(null);},
+      review:()=>{toast(markVerseForReview(verseMenu.verse,verseMenu.page)?`${verseMenu.verse} will come back in your hifz review`:"Start a hifz plan to review marked ayat");setVerseMenu(null);},
+      copy:()=>{const {verse,page:pg}=verseMenu;setVerseMenu(null);void verseShareText(verse,pg,surahTitle(Number(verse.split(":")[0])),translationMap[verse]).then(t=>navigator.clipboard.writeText(t)).then(()=>toast("Copied"),()=>toast("Couldn’t copy"));},
+    }}/>}
+    {design&&tafsirFor&&<DvTafsirSheet verse={tafsirFor} title={surahTitle(Number(tafsirFor.split(":")[0]))} translation={translationMap[tafsirFor]} close={()=>setTafsirFor(null)}/>}
     {design&&dvSheet==="summary"&&result&&<DvSummarySheet credited={hifzCredit.length} result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={correct} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}
     <VoiceConsent phase={voice.phase} progress={voice.progress} error={voice.error} begin={()=>{unlockHifzFeedbackAudio();seenMarks.current.clear();void withRecitationAudioSession(()=>withBetaStrict(()=>voice.begin()));}} cancel={voice.cancel}/>
