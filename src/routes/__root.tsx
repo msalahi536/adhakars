@@ -14,6 +14,7 @@ import {
 
 import { Toaster } from "@/components/ui/sonner";
 import { RecitationPopup } from "@/components/RecitationPopup";
+import { DesignPreviewLink } from "@/components/design-v2/design-gate";
 import appCss from "../styles.css?url";
 import homeIcon from "@/assets/home-icon-192.png.asset.json";
 
@@ -233,6 +234,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DesignPreviewLink />
       <Outlet />
       <RecitationPopup />
       <Toaster position="top-center" />

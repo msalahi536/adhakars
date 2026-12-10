@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AdhkarPage } from "@/components/AdhkarPage";
 import { morningAdhkar } from "@/data/adhkar";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewHome } from "@/components/design-v2/NewHome";
 
 export const Route = createFileRoute("/app/")({
   head: () => ({
@@ -17,6 +19,8 @@ export const Route = createFileRoute("/app/")({
 });
 
 function Morning() {
+  const design = useDesignV2();
+  if (design.enabled) return <NewHome />;
   return (
     <AdhkarPage
       storageKey="morning"

@@ -22,8 +22,9 @@ import { QuranVoice } from "@/components/quran-voice/QuranVoice";
 import { useQuranV2 } from "@/lib/quran-v2";
 import { UnifiedReader } from "@/components/quran-v2/UnifiedReader";
 import { completedReading } from "@/components/quran-v2/reader-rules";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
 
-type Search = { s?: number; v?: number; view?: "reciters"; tab?: "all"; voice?: "follow" | "search" | "mushaf"; page?: number };
+type Search = { s?: number; v?: number; view?: "reciters"; tab?: "all"; voice?: "follow" | "search" | "mushaf" | "smart"; page?: number };
 
 export const Route = createFileRoute("/app/quran")({
   validateSearch: (q: Record<string, unknown>): Search => {
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/app/quran")({
     if (q.view === "reciters") out.view = "reciters";
     if (q.tab === "all") out.tab = "all";
     if (q.voice === "follow" || q.voice === "search" || q.voice === "mushaf") out.voice = q.voice;
+    if (q.voice === "smart") out.voice = "smart";
     const page = Number(q.page);
     if (Number.isInteger(page) && page >= 1 && page <= 604) out.page = page;
     return out;
@@ -96,10 +98,11 @@ function QuranPage() {
   const { s, v, view, tab, voice, page } = Route.useSearch();
   const beta = useHifzBeta();
   const v2 = useQuranV2();
+  const design = useDesignV2();
   const navigate = useNavigate();
-  useEffect(() => { if (voice && beta.checked && !beta.enabled && !v2.enabled) void navigate({to:"/app/quran",search:{},replace:true}); }, [voice,beta.checked,beta.enabled,v2.enabled,navigate]);
-  if (v2.enabled && view !== "reciters" && (s || voice)) return <UnifiedReader key={`${s??1}:${v??1}:${voice??"read"}`} chapterId={s??1} verse={v} initialPage={page} initialMode={voice==="follow"?"follow":voice==="search"?"search":undefined} back={()=>void navigate({to:"/app/quran",search:{}})}/>;
-  if (voice) return beta.enabled ? <QuranVoice key={`${voice}:${page??1}`} mode={voice} initialPage={page} /> : null;
+  useEffect(() => { if (voice && beta.checked && v2.checked && design.checked && !beta.enabled && !v2.enabled && !design.enabled) void navigate({to:"/app/quran",search:{},replace:true}); }, [voice,beta.checked,beta.enabled,v2.checked,v2.enabled,design.checked,design.enabled,navigate]);
+  if ((v2.enabled || design.enabled) && view !== "reciters" && (s || voice)) return <UnifiedReader key={`${s??1}:${v??1}:${voice??"read"}`} chapterId={s??1} verse={v} initialPage={page} initialMode={voice==="follow"?"follow":voice==="search"?"search":voice==="smart"?"smart":undefined} back={()=>void navigate({to:"/app/quran",search:{}})}/>;
+  if (voice) return beta.enabled && voice !== "smart" ? <QuranVoice key={`${voice}:${page??1}`} mode={voice} initialPage={page} /> : null;
   if (view === "reciters") return <ReciterPicker back={s} tab={tab} />;
   return s ? <Reader key={`${s}:${v ?? ""}`} chapterId={s} verse={v} /> : <Home v2={v2.enabled} />;
 }

@@ -5900,3 +5900,39 @@ html[data-visual-phase="evening"] {
   --bn-shadow: 0 8px 28px color-mix(in oklab,var(--bn-shade) 38%,transparent),inset 0 1px 0 color-mix(in oklab,var(--nav-active) 38%,transparent),inset 0 -1px 0 color-mix(in oklab,var(--nav-active) 18%,transparent),inset 1px 0 0 color-mix(in oklab,var(--nav-active) 16%,transparent),inset -1px 0 0 color-mix(in oklab,var(--nav-active) 16%,transparent);
   --bn-pill-shadow: 0 2px 12px color-mix(in oklab,var(--nav-active) 7%,transparent),inset 0 1px 0 color-mix(in oklab,var(--nav-active) 26%,transparent),inset 0 -1px 2px color-mix(in oklab,var(--bn-shade) 12%,transparent);
 }
+
+/* Isolated experimental Home semantic palette; no changes to public themes. */
+:root {
+  --new-home-ink: oklch(0.18 0.015 250);
+  --new-home-caption: oklch(0.38 0.015 250);
+  --new-home-muted: oklch(0.65 0.02 230);
+  --new-home-nav-muted: oklch(0.48 0.006 250);
+  --new-home-card: oklch(1 0 0 / .95);
+  --new-home-glass: oklch(1 0 0 / .45);
+  --new-home-edge: oklch(0.88 0.009 240 / .22);
+  --new-home-track: oklch(0.92 0 0);
+  --new-home-sage: oklch(0.64 0.043 168);
+  --new-home-amber: oklch(0.77 0.112 70);
+  --new-home-purple: oklch(0.62 0.112 300);
+  --new-home-pink: oklch(0.69 0.112 5);
+  --new-home-active: oklch(0.18 0.01 250);
+  --new-home-active-ink: oklch(0.99 0 0);
+  --new-home-shadow: 0 3px 7px oklch(0.4 0.015 230 / .08), 0 1px 2px oklch(0.4 0.015 230 / .03);
+}
+html.dark, [data-theme="dark"] {
+  --new-home-ink: oklch(0.95 0.01 245);
+  --new-home-caption: oklch(0.78 0.015 245);
+  --new-home-muted: oklch(0.66 0.025 245);
+  --new-home-nav-muted: oklch(0.76 0.01 245);
+  --new-home-card: oklch(0.25 0.025 250 / .96);
+  --new-home-glass: oklch(0.32 0.02 250 / .55);
+  --new-home-edge: oklch(0.6 0.02 250 / .12);
+  --new-home-track: oklch(0.34 0.02 250);
+  --new-home-sage: oklch(0.75 0.055 168);
+  --new-home-amber: oklch(0.8 0.105 70);
+  --new-home-purple: oklch(0.76 0.1 300);
+  --new-home-pink: oklch(0.78 0.1 5);
+  --new-home-active: oklch(0.94 0.005 250);
+  --new-home-active-ink: oklch(0.2 0.02 250);
+  --new-home-shadow: 0 3px 10px oklch(0.1 0.015 250 / .28);
+}

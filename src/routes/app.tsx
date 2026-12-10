@@ -3,6 +3,8 @@ import { QuranMiniPlayer } from "@/components/QuranMiniPlayer";
 import { RecitationMiniPlayer } from "@/components/RecitationMiniPlayer";
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import "@/components/design-v2/new-home.css";
 import { SettingsButton } from "@/components/SettingsButton";
 const WhatsNewDialog = lazy(() => import("@/components/WhatsNewDialog").then((m) => ({ default: m.WhatsNewDialog })));
 import { AdhanEnabledNotice } from "@/components/AdhanEnabledNotice";
@@ -71,6 +73,8 @@ function AppLayout() {
   const [ready, setReady] = useState(false);
   const [personalBackgrounds, setPersonalBackgrounds] = useState<Partial<Record<VisualPhase, string>>>({});
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const design = useDesignV2();
+  const newHome = design.enabled && (pathname === "/app" || pathname === "/app/");
   
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
@@ -348,7 +352,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
+    <div className={`app-shell ${newHome ? "is-design-v2" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
       <div
         className="app-background app-background-morning"
         style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}
@@ -360,12 +364,10 @@ function AppLayout() {
         aria-hidden="true"
       />
       <div className="app-content-frame">
-        {showSettings && <SettingsButton />}
+        {showSettings && !newHome && <SettingsButton />}
         <Outlet />
       </div>
-      <QuranMiniPlayer />
-      <RecitationMiniPlayer />
-      <BottomNav />
+      {!newHome && <><QuranMiniPlayer /><RecitationMiniPlayer /><BottomNav /></>}
       <AdhanPlayer
         visible={adhan.visible}
         prayer={adhan.prayer}
