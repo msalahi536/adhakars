@@ -9,11 +9,26 @@ import type { Chapter } from "@/lib/quran";
 import type { Marks, RecitePage, ReciteWord } from "@/lib/recite/model";
 import { currentRecitationWord, mushafRows, type ReaderLayout } from "./reader-rules";
 import { liveWordState } from "./live-marks";
+/** New-design fit: one size per screen size (same frame on every page), shrunk only if a line would overflow. */
+function fitDv(el:HTMLElement,number:number){
+  const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];if(!lines.length)return;
+  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+  const slot=h/15;const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
+  const natural=(l:HTMLElement)=>[...l.children].reduce((t,c)=>{const st=getComputedStyle(c);return t+(c as HTMLElement).getBoundingClientRect().width+parseFloat(st.marginLeft)+parseFloat(st.marginRight);},0);
+  const inner=(l:HTMLElement)=>{const st=getComputedStyle(l);return l.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);};
+  const fits=()=>lines.every(l=>natural(l)<=inner(l)-0.5);
+  // one size per screen size: the narrowest Madani page measured fits at ~0.0597 × the line width
+  const lineWidth=inner(lines[0]!);const regular=Math.min(lineWidth*.0595,slot*.72);
+  const size=number<=2?regular*.95:regular;
+  apply(size);
+  if(!fits()){let lo=8,hi=size;for(let i=0;i<12;i++){const mid=(lo+hi)/2;apply(mid);if(fits())lo=mid;else hi=mid;}apply(lo);}
+  for(const l of lines)l.toggleAttribute("data-dv-short",natural(l)<inner(l)*.82);
+}
 const BASMALA_WORDS=["بِسْمِ","اللَّهِ","الرَّحْمَٰنِ","الرَّحِيمِ"];
 
-export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks,hidden,revealed,highlight,size,tajweed,arabic,translit,translation,translitSize,translationSize,onVisible,onWord,preview=false,translations,peek=false,lessonKeys,reciting=false}: {
+export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks,hidden,revealed,highlight,size,tajweed,arabic,translit,translation,translitSize,translationSize,onVisible,onWord,preview=false,translations,peek=false,lessonKeys,reciting=false,dv=false}: {
   number:number;chapters:Chapter[];layout:ReaderLayout;marks:Marks;hidden:boolean;revealed:Set<string>;highlight:string|null;size:number;tajweed:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;
-  onVisible?:(page:RecitePage,ratio:number)=>void;onWord?:(word:ReciteWord)=>void;preview?:boolean;translations?:Record<string,string>;peek?:boolean;lessonKeys?:Set<string>;reciting?:boolean;
+  onVisible?:(page:RecitePage,ratio:number)=>void;onWord?:(word:ReciteWord)=>void;preview?:boolean;translations?:Record<string,string>;peek?:boolean;lessonKeys?:Set<string>;reciting?:boolean;dv?:boolean;
 }) {
   const query=useQuery(recitePageOptions(number));
   const [font,setFont]=useState<string|null>(null);
@@ -37,7 +52,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   },[query.data,onVisible,preview]);
   useLayoutEffect(()=>{
     const el=body.current;if(!el||(!font&&!failed)||layout==="Translation")return;
-    const fit=()=>{
+    const fit=dv?()=>fitDv(el,number):()=>{
       const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];let lo=1,hi=(number<=2?56:38)*(size/26);
       const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
       for(let i=0;i<15;i++){const mid=(lo+hi)/2;apply(mid);if(lines.every(l=>l.scrollWidth<=l.clientWidth+1))lo=mid;else hi=mid;}apply(lo);
@@ -51,7 +66,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     if(w.end)return <span key={w.key} className="q2-marker">{number<=2&&layout!=="Translation"?<span className="q2-opening-marker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 26 6 33 7 34 14 38 20 34 26 33 33 26 34 20 38 14 34 7 33 6 26 2 20 6 14 7 7 14 6Z"/><circle cx="20" cy="20" r="14"/></svg><span>{toArabicDigits(w.verse.split(":")[1])}</span></span>:<AyahMarker number={Number(w.verse.split(":")[1])} size={19}/>}</span>;
     const state=marks[w.key];const feedback=liveWordState(state,false,revealed.has(w.key));const shown=peek||!hidden||(lessonKeys&&!lessonKeys.has(w.key))||feedback.visible;
     const group=tajweed&&w.tajweed?parseTajweed(w.tajweed).find(s=>s.group)?.group:undefined;
-    return <Button variant="ghost" key={w.key} className={`q2-word ${shown?"":"q2-concealed"} ${lessonKeys?.has(w.key)&&feedback.highlightable?"q2-lesson-word":""} ${feedback.mistake?"q2-wrong":""} ${feedback.recited?"q2-recited":""} ${currentWord===w.key?"q2-current":""} ${feedback.highlightable&&highlight===w.key?"q2-highlight":""} ${group?`rc-qcf-tj-${group}`:""}`} data-q2-word={w.key} data-q2-hidden={hidden&&!peek&&(!lessonKeys||lessonKeys.has(w.key))} data-q2-revealed={revealed.has(w.key)} aria-label={`Word ${w.key}`} onPointerDown={e=>{if(hidden){const el=e.currentTarget;el.setAttribute("data-peek","pending");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="pending")el.setAttribute("data-peek","on");},400);}}} onPointerUp={e=>{e.stopPropagation();e.currentTarget.removeAttribute("data-peek");}} onPointerCancel={e=>e.currentTarget.removeAttribute("data-peek")} onClick={e=>{e.stopPropagation();onWord?.(w);}}>
+    return <Button variant="ghost" key={w.key} className={`q2-word ${shown?"":"q2-concealed"} ${lessonKeys?.has(w.key)&&feedback.highlightable?"q2-lesson-word":""} ${feedback.mistake?"q2-wrong":""} ${feedback.recited?"q2-recited":""} ${currentWord===w.key?"q2-current":""} ${feedback.highlightable&&highlight===w.key?"q2-highlight":""} ${group?`rc-qcf-tj-${group}`:""}`} data-q2-word={w.key} data-q2-hidden={hidden&&!peek&&(!lessonKeys||lessonKeys.has(w.key))} data-q2-revealed={revealed.has(w.key)} aria-label={`Word ${w.key}`} onPointerDown={e=>{if(hidden){const el=e.currentTarget;el.setAttribute("data-peek","pending");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="pending")el.setAttribute("data-peek","on");},400);}}} onPointerUp={e=>{e.stopPropagation();e.currentTarget.removeAttribute("data-peek");}} onPointerCancel={e=>e.currentTarget.removeAttribute("data-peek")} onClick={e=>{e.stopPropagation();if(dv&&!shown){const el=e.currentTarget;el.setAttribute("data-peek","on");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="on")el.removeAttribute("data-peek");},2000);return;}onWord?.(w);}}>
       <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:font?w.glyph:w.text}</span>
       {layout==="Translation"&&meaningFor&&<span className="q2-word-meaning">{meaningFor(w.text)??""}</span>}
     </Button>;
@@ -73,11 +88,11 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
       return <div className="q2-line" key={row.line} dir="rtl">{row.words.map(word)}</div>;
     })}
   </div>;
-  return <article ref={root} className={`q2-page ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""}`} data-q2-page={number}>
+  return <article ref={root} className={`q2-page ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""} ${dv?"dv-page":""}`} data-q2-page={number}>
     {query.isError?<div className="q2-loading"><p>Couldn’t load this page.</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry page</Button></div>:!page||(!font&&!failed&&layout!=="Translation")?<div className="q2-loading" role="status">Loading mushaf…</div>:<>
       {failed&&!font&&layout!=="Translation"&&<div className="mx-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-center text-[11px] text-muted-foreground" role="status"><span>Mushaf font unavailable; showing Quran.com text.</span><Button variant="outline" size="sm" onClick={()=>setRetry(n=>n+1)}>Retry font</Button></div>}
-      {layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
+      {dv&&layout!=="Translation"?<div className="dv-page-frame"><span className="dv-page-corner dv-corner-juz">Juz {page.verses[0]?.juz??""}</span><span className="dv-page-corner dv-corner-surah" lang="ar" dir="rtl">{chapters.find(c=>c.id===page.verses[0]?.chapter)?.name_arabic??""}</span>{content}</div>:layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
     </>}
-    <footer className="q2-page-divider">{number}</footer>
+    {dv?<footer className="dv-page-number"><span>{number}</span></footer>:<footer className="q2-page-divider">{number}</footer>}
   </article>;
 });
