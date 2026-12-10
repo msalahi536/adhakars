@@ -9,6 +9,7 @@ import type { Chapter } from "@/lib/quran";
 import type { Marks, RecitePage, ReciteWord } from "@/lib/recite/model";
 import { currentRecitationWord, mushafRows, type ReaderLayout } from "./reader-rules";
 import { liveWordState } from "./live-marks";
+import { SurahBanner } from "./SurahBanner";
 /** New-design fit: one size per screen size (same frame on every page), shrunk only if a line would overflow. */
 function fitDv(el:HTMLElement,number:number){
   const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];if(!lines.length)return;
@@ -61,7 +62,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   },[font,failed,query.data,layout,size]);
   const page=query.data;
   const currentWord=currentRecitationWord(page?.verses.flatMap(v=>v.words)??[],marks,reciting);
-  const surahStrip=(chapter:number)=><div className="q2-opening-cartouche" dir="rtl"><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 23C18 18 17 2 39 2H321C343 2 342 18 358 23 342 28 343 44 321 44H39C17 44 18 28 2 23Z"/><path className="q2-cartouche-inner" d="M52 23C68 23 64 4 86 4H274C296 4 292 23 308 23 292 23 296 42 274 42H86C64 42 68 23 52 23Z"/>{[39,321].map(x=><g key={x} transform={`translate(${x} 23)`}><path d="M0-14C-9-14-9-5 0 0 9-5 9-14 0-14ZM0 14C9 14 9 5 0 0-9 5-9 14 0 14ZM-14 0C-14 9-5 9 0 0-5-9-14-9-14 0ZM14 0C14-9 5-9 0 0 5 9 14 9 14 0M-12-12 12 12M12-12-12 12"/><circle r="2.5"/></g>)}</svg><span>سُورَةُ {chapters.find(c=>c.id===chapter)?.name_arabic??""}</span></div>;
+  const surahStrip=(chapter:number)=>dv&&layout!=="Translation"?<SurahBanner className="dv-surah-banner" name={chapters.find(c=>c.id===chapter)?.name_arabic??""}/>:<div className="q2-opening-cartouche" dir="rtl"><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 23C18 18 17 2 39 2H321C343 2 342 18 358 23 342 28 343 44 321 44H39C17 44 18 28 2 23Z"/><path className="q2-cartouche-inner" d="M52 23C68 23 64 4 86 4H274C296 4 292 23 308 23 292 23 296 42 274 42H86C64 42 68 23 52 23Z"/>{[39,321].map(x=><g key={x} transform={`translate(${x} 23)`}><path d="M0-14C-9-14-9-5 0 0 9-5 9-14 0-14ZM0 14C9 14 9 5 0 0-9 5-9 14 0 14ZM-14 0C-14 9-5 9 0 0-5-9-14-9-14 0ZM14 0C14-9 5-9 0 0 5 9 14 9 14 0M-12-12 12 12M12-12-12 12"/><circle r="2.5"/></g>)}</svg><span>سُورَةُ {chapters.find(c=>c.id===chapter)?.name_arabic??""}</span></div>;
   const word=(w:ReciteWord):ReactNode=>{
     if(w.end)return <span key={w.key} className="q2-marker">{number<=2&&layout!=="Translation"?<span className="q2-opening-marker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 26 6 33 7 34 14 38 20 34 26 33 33 26 34 20 38 14 34 7 33 6 26 2 20 6 14 7 7 14 6Z"/><circle cx="20" cy="20" r="14"/></svg><span>{toArabicDigits(w.verse.split(":")[1])}</span></span>:<AyahMarker number={Number(w.verse.split(":")[1])} size={19}/>}</span>;
     const state=marks[w.key];const feedback=liveWordState(state,false,revealed.has(w.key));const shown=peek||!hidden||(lessonKeys&&!lessonKeys.has(w.key))||feedback.visible;

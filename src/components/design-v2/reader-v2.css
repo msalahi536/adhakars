@@ -214,3 +214,9 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-goto .q2-nav-row small { color: #6b7280; }
 .dv-goto .q2-number { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: #6b7280; background: #eef2f6; border-radius: 8px; font-size: 11.5px; font-weight: 600; }
 .dv-goto .q2-nav-row svg, .dv-goto .q2-juz-heading svg { color: #9aa3ae; }
+
+/* SurahBanner: one line slot, full frame inner width (shrinks only if the slot is too short) */
+.dv-reader .dv-page .q2-cartouche { display: flex; align-items: center; justify-content: center; padding: 0; overflow: visible; }
+.dv-reader .dv-page .q2-cartouche { container-type: size; }
+.dv-reader .dv-page .q2-cartouche .dv-surah-banner { width: min(100%, calc(100cqh * 2576 / 365)); }
+.dv-reader .dv-page.q2-opening .dv-surah-banner { width: 100%; margin: 0 auto 10px; flex: none; }
