@@ -410,3 +410,6 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-reader .dv-verse-bar { background: rgba(255, 252, 246, 0.95); }
 .dv-reader.dv-mushaf-white .dv-verse-bar { background: rgba(255, 255, 255, 0.96); }
 .dv-reader.dv-mushaf-night .dv-verse-bar { background: rgba(36, 38, 44, 0.95); }
+/* tapping the page while reciting hides the whole bar, mic included (recording keeps going) */
+.dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }
+.dv-reader:not(.q2-chrome-visible) .dv-reader-bar * { pointer-events: none; }
