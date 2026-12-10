@@ -325,7 +325,11 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-reader .dv-page.q2-opening .dv-surah-banner { margin: 0 0 14px; }
 .dv-reader .dv-page.q2-opening .q2-basmala { margin-bottom: 0; }
 /* The basmala row is set in Uthmanic Hafs at the page's text size in both styles */
-.dv-reader .dv-page .q2-basmala { font-family: "UthmanicHafs", var(--font-arabic); font-size: var(--q2-glyph-size, 20px); gap: .3em; }
+.dv-reader .dv-page .q2-basmala { font-family: "UthmanicHafs", var(--font-arabic); font-size: var(--q2-glyph-size, 20px); gap: .1em; }
 .dv-reader .dv-page.q2-opening .q2-basmala { font-size: var(--q2-glyph-size, 22px); line-height: 1.6; }
 /* live recitation marks outrank the per-letter tajweed colours too */
 .dv-reader .dv-page .q2-word:is(.q2-wrong, .q2-skipped, .q2-recited, .q2-current, .q2-tip) span span { color: inherit !important; }
+
+/* The build's CSS minifier drops `translate` from the sheet rules above, so the dialog kept its
+   centring -50% and the bottom sheets rose off the top of the phone. Tailwind's own variable is kept. */
+.dv-sheet, .dv-goto { --tw-translate-y: 0px !important; }

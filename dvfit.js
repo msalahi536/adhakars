@@ -21,7 +21,7 @@
     dvSmoothSize: () => dvSmoothSize,
     fitDvPage: () => fitDvPage
   });
-  var DV_SMOOTH_EM = 18.6;
+  var DV_SMOOTH_EM = 19;
   var MAX_TIGHTEN_EM = 0.08;
   var extent = (l) => {
     const kids = [...l.querySelectorAll(".q2-word,.q2-marker,.dv-ayah-mark,.q2-opening-marker")];
@@ -69,11 +69,18 @@
       let natural = extent(l);
       const inner = l.clientWidth;
       if (smooth && natural > inner + 0.5) {
+        const own = Math.max(0.95, inner / natural * 0.998);
+        l.style.setProperty("--q2-glyph-size", `${size * own}px`);
+        natural = extent(l);
         const gaps = l.querySelectorAll(".q2-word,.dv-ayah-mark").length - 1;
-        if (gaps > 0) {
-          const tighten = Math.min(MAX_TIGHTEN_EM, (natural - inner) / gaps / size + 0.005);
+        if (natural > inner + 0.5 && gaps > 0) {
+          const tighten = Math.min(MAX_TIGHTEN_EM, (natural - inner) / gaps / (size * own) + 0.005);
           l.style.setProperty("word-spacing", `${-tighten}em`);
           natural = extent(l);
+        }
+        if (natural > inner + 0.5) {
+          l.style.setProperty("--q2-glyph-size", `${size * own * inner / natural * 0.995}px`);
+          natural = inner;
         }
       }
       if (natural > inner + 0.5) {
