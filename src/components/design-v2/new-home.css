@@ -216,7 +216,7 @@
 .nh-pink .nh-value { top: calc(122 * var(--nh-unit)); display: flex; align-items: baseline; gap: calc(4 * var(--nh-unit)); }
 .nh-pink .nh-value small { font-size: calc(18.5 * var(--nh-unit)); }
 .nh-pink .nh-caption { top: calc(154 * var(--nh-unit)); width: calc(137 * var(--nh-unit)); white-space: nowrap; }
-.nh-line { position: absolute; top: calc(127.25 * var(--nh-unit)); right: calc(14 * var(--nh-unit)); width: calc(64 * var(--nh-unit)); height: calc(40 * var(--nh-unit)); }
+.nh-line { position: absolute; top: calc(106 * var(--nh-unit)); right: calc(14 * var(--nh-unit)); width: calc(64 * var(--nh-unit)); height: calc(40 * var(--nh-unit)); }
 .nh-streak { white-space: nowrap; }
 
 .nh-dock {
@@ -281,7 +281,7 @@
   border-radius: 50%;
   color: var(--new-home-mic-ink);
 }
-.nh-mic svg { width: calc(24 * var(--nh-unit)); height: calc(24 * var(--nh-unit)); stroke-width: 1.7; }
+.nh-mic svg { width: calc(30 * var(--nh-unit)); height: calc(30 * var(--nh-unit)); stroke-width: 1.5; }
 .new-home button { cursor: pointer; }
 .new-home :focus-visible { outline: 2px solid var(--new-home-sage); outline-offset: 4px; }
 
