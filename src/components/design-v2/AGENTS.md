@@ -15,3 +15,5 @@
 - The mini player's hydrated body portal stays above the body-portaled reader but below reader dialogs; keeping React ownership in AppLayout preserves it across navigation.
 - Hidden playback loads through a cancellable adapter without autoplay, then starts only the current request; stop invalidates pending work without editing the protected player.
 - Verse destinations omit initialPage so the existing reader lands on the verse; only page-grid actions pass explicit page navigation, avoiding shared-page surah mislandings.
+
+- The skinny shared mini player reserves its content plus progress height in collection clearance and clips only its own artwork/progress inside its corners; real portraits resolve locally first, then through the existing Quran portrait source before initials.

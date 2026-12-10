@@ -5946,24 +5946,37 @@ html[data-visual-phase="evening"] {
 :root {
   --qh-secondary: #6b7280;
   --qh-card-shadow: 0 0 0 .5px rgb(15 23 42 / .06), 0 1px 1px rgb(15 23 42 / .08), 0 6px 14px -4px rgb(15 23 42 / .12);
+  --qh-resume-bg: #f1f4f8;
+  --qh-resume-pressed: #e8edf3;
+  --qh-resume-shadow: inset 0 0 0 1px rgb(15 23 42 / .05), 0 1px 2px rgb(15 23 42 / .06);
+  --qh-chip-shadow: 0 2px 6px rgb(22 32 44 / .18);
+  --qh-mini-edge: rgb(15 23 42 / .06);
+  --qh-mini-shadow: 0 1px 1px rgb(15 23 42 / .06), 0 6px 16px -4px rgb(15 23 42 / .14);
+  --qh-mini-track: #e3e7eb;
+  --qh-mini-sage: #8cac9f;
+  --qh-mini-slate: #7f92a9;
   --qh-hub-pill: #eef2f6;
-  --qh-hub-chip: #e7ecf1;
+  --qh-hub-chip: #e0e8ef;
   --qh-hub-divider: #eef1f4;
   --qh-pill: #f1f4f7;
   --qh-chip: #e9eef3;
-  --qh-search: rgb(255 255 255 / .85);
-  --qh-search-edge: rgb(17 24 39 / .10);
+  --qh-search: #ffffff;
+  --qh-search-edge: #cdd3d9;
   --qh-divider: #e6e8eb;
-  --qh-mini: rgb(255 255 255 / .92);
+  --qh-mini: rgb(249 251 252 / .96);
 }
 html.dark, [data-theme="dark"] {
   --qh-secondary: #b7c0cb;
+  --qh-resume-bg: #343d49;
+  --qh-resume-pressed: #3b4654;
+  --qh-mini-edge: rgb(255 255 255 / .06);
+  --qh-mini-track: #3b444f;
   --qh-hub-pill: #343d49;
   --qh-hub-chip: #343d49;
   --qh-hub-divider: #3b444f;
   --qh-pill: #343d49;
   --qh-chip: #343d49;
-  --qh-search: rgb(36 43 52 / .85);
+  --qh-search: #242b34;
   --qh-search-edge: rgb(255 255 255 / .12);
   --qh-divider: #3b444f;
   --qh-mini: rgb(36 43 52 / .96);
