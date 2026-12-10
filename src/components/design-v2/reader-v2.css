@@ -311,3 +311,21 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-reader .q2-scroll:not(.q2-paged) .dv-page-number::before, .dv-reader .q2-scroll:not(.q2-paged) .dv-page-number::after { content: ""; flex: 1; height: 1px; background: var(--dv-gap-line); }
 .dv-reader .q2-paged .q2-page.dv-page { padding-top: 12px; }
 .dv-reader .dv-page.q2-opening .dv-run { text-align: center !important; text-align-last: center !important; }
+
+/* ---- mushaf pass 2 (dv-fit.ts) ---- */
+/* Printed: QPC page-font words carry no spaces, so a full line spreads its words edge to edge;
+   a surah's last line (and the opening pages) sits centred with natural gaps. */
+.dv-style-printed .dv-page .dv-run { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.dv-style-printed .dv-page .q2-line[data-dv-short] .dv-run,
+.dv-style-printed .dv-page .q2-page-body[data-dv-fitting] .dv-run { justify-content: center; gap: .22em; }
+/* Printed end-of-ayah: the page font's own ornament, in the theme's muted gold */
+.dv-ayah-mark.dv-glyph-mark { font-family: inherit; }
+/* Opening pages (Al-Fatihah, Al-Baqarah 1–5): larger centred lines spread down the page */
+.dv-reader .dv-page.q2-opening .q2-line { padding: .62em 0; }
+.dv-reader .dv-page.q2-opening .dv-surah-banner { margin: 0 0 14px; }
+.dv-reader .dv-page.q2-opening .q2-basmala { margin-bottom: 0; }
+/* The basmala row is set in Uthmanic Hafs at the page's text size in both styles */
+.dv-reader .dv-page .q2-basmala { font-family: "UthmanicHafs", var(--font-arabic); font-size: var(--q2-glyph-size, 20px); gap: .3em; }
+.dv-reader .dv-page.q2-opening .q2-basmala { font-size: var(--q2-glyph-size, 22px); line-height: 1.6; }
+/* live recitation marks outrank the per-letter tajweed colours too */
+.dv-reader .dv-page .q2-word:is(.q2-wrong, .q2-skipped, .q2-recited, .q2-current, .q2-tip) span span { color: inherit !important; }

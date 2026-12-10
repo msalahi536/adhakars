@@ -2,7 +2,7 @@
 export const RECITE_KEY = "quran-recitation:v1";
 export const WORD_STATES = ["pending", "in_progress", "correct", "wrong", "skipped", "unsure"] as const;
 export type WordState = (typeof WORD_STATES)[number];
-export type ReciteWord = { key: string; verse: string; position: number; line: number; page: number; text: string; glyph: string; tajweed?: string; end: boolean; audio: string | null; translation: string; transliteration: string };
+export type ReciteWord = { key: string; verse: string; position: number; line: number; page: number; text: string; /** KFGQPC Uthmanic Hafs text (`text_qpc_hafs`); older device copies lack it. */ qpc?: string; glyph: string; tajweed?: string; end: boolean; audio: string | null; translation: string; transliteration: string };
 export type ReciteVerse = { key: string; number: number; chapter: number; juz: number; words: ReciteWord[]; translation: string };
 export type RecitePage = { page: number; verses: ReciteVerse[] };
 export type Marks = Record<string, WordState>;

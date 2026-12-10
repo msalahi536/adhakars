@@ -18,7 +18,7 @@ export async function fetchRecitePage(page: number): Promise<RecitePage> {
       translation: stripTags(v.translations?.[0]?.text ?? ""),
       words: v.words.filter((w) => w.page_number === page).map((w) => ({
         key: `${v.verse_key}:${w.position}`, verse: v.verse_key, position: w.position, page: w.page_number, line: w.line_number,
-        text: w.text_uthmani, glyph: w.code_v2, tajweed: w.text_uthmani_tajweed, end: w.char_type_name === "end",
+        text: w.text_uthmani, qpc: w.text_qpc_hafs, glyph: w.code_v2, tajweed: w.text_uthmani_tajweed, end: w.char_type_name === "end",
         audio: w.audio_url ? `https://audio.qurancdn.com/${w.audio_url}` : null,
         translation: stripTags(w.translation?.text ?? ""), transliteration: w.transliteration?.text ?? "",
       })),
