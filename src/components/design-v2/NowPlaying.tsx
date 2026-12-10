@@ -4,7 +4,7 @@ import { Bookmark, Brackets, ChevronDown, Clock, ListMusic, MoreHorizontal, Repe
 import { toast } from "sonner";
 import { HomeSky } from "@/components/home/HomeSky";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { ReaderReciters } from "@/components/quran-v2/ReaderSheets";
+import { ReciterPicker } from "./ReciterPicker";
 import { findReciter, getChapters, getVerses, reciterName } from "@/lib/quran";
 import { quranPlayer, useQuranPlayer } from "@/lib/quran-player";
 import { playHubSurah } from "./quran-hub-data";
@@ -101,7 +101,7 @@ export function NowPlaying({ open, close }: { open: boolean; close: () => void }
       </div>
     </div>
     {follow && <FollowAlong close={() => setFollow(false)} closePlayer={close}/>}
-    {sheet === "reciter" && <ReaderReciters selected={p.reciterId} select={id => void selectReciter(id)} close={() => setSheet(null)}/>}
+    {sheet === "reciter" && <ReciterPicker selected={p.reciterId} busy={changing} select={id => void selectReciter(id)} close={() => setSheet(null)}/>}
     <Dialog open={sheet !== null && sheet !== "reciter"} onOpenChange={value => { if (!value) setSheet(null); }}><DialogContent className="dl-sheet" aria-describedby={undefined}><DialogTitle>{sheet === "menu" ? "Listening options" : sheet === "sleep" ? "Sleep timer" : sheet === "range" ? "Loop ayah range" : "Playing next"}</DialogTitle>
       {sheet === "menu" && <><button onClick={() => setSheet("reciter")}>Change reciter</button><button onClick={() => setSheet("queue")}>Up next</button><button onClick={() => void share()}>Share</button></>}
       {sheet === "sleep" && <>{[5, 10, 15, 30].map(minutes => <button key={minutes} onClick={() => { quranPlayer.setSleep(minutes); setSheet(null); }}>{minutes} min</button>)}<button onClick={() => { quranPlayer.setSleep("surah"); setSheet(null); }}>End of surah {p.sleep === "surah" && <Check size={18}/>}</button><button onClick={() => { quranPlayer.setSleep(null); setSheet(null); }}>Off</button></>}
