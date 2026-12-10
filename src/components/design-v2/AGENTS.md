@@ -27,6 +27,6 @@
 - Home and the Quran Hub are positioned in screen coordinates: the shell drops its safe-area top padding for them and their headers sit at max(78pt, safe-area + 14px), so phones don't get the status-bar inset twice.
 
 - New-design saved Mistakes reuse the device log and normal mic consent; Qari resolves each word’s page, and the session pill stays independent, so history never rewrites current-session feedback.
-- "You" in the after-reciting sheet plays through `lib/hifz-ai/word-clip.ts` (decoded PCM, sample-exact cut with 6 ms fades); never seek an <audio> element for single words. Skipped words have no "You" clip.
+- "You" in the after-reciting sheet plays through `lib/hifz-ai/word-clip.ts`: each mistake word is cut from the decoded recording into its own WAV when the sheet opens and played with a plain <audio> (Web Audio is muted by the iPhone silent switch); never seek the full recording for single words. Skipped words have no "You" clip.
 - Long press (0.45 s) on a mushaf word opens `VerseActions.tsx`'s verse bar above the ayah (Play, Repeat (verse loop via quranPlayer.repeatVerse), Recite, Tafsir, Save, Review (hifz weak spot), Copy); its engine helpers live in `lib/recite/verse-actions.ts`.
 - While reciting, the bar stays with the mic as the live recording button; tapping the page hides the whole bar (mic included) and recording continues.

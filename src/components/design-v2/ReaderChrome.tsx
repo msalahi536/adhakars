@@ -166,7 +166,7 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   // exact single-word clips from the decoded recording (lib/hifz-ai/word-clip); decoding starts now
   const player = useMemo(() => createWordClipPlayer(recording, result), [recording, result]);
-  useEffect(() => { player.prepare(); return () => player.dispose(); }, [player]);
+  useEffect(() => { player.prepare(mistakeRows(result).map(m => ({ key: m.key, span: m.added ? ADDED_CLIP : undefined }))); return () => player.dispose(); }, [player, result]);
   const you = (key: string, added: boolean) => {
     const id = added ? `${key}+` : key;
     if (playingKey === id) { player.stop(); setPlayingKey(null); return; }

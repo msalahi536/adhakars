@@ -22,3 +22,16 @@ test("mistake rows list wrong, skipped and added words in reading order", async 
   const r = { ...result, extras: [{ atKey: "1:1:1", heard: "x", kind: "extra" }, { atKey: "1:1:1", heard: "x", kind: "extra" }] } as unknown as CheckResult;
   expect(mistakeRows(r).map(m => `${m.key}${m.added ? "+" : ""}`)).toEqual(["1:1:1+", "1:1:2", "1:1:3"]);
 });
+
+test("slices exact samples with fades and encodes a 16-bit mono WAV", async () => {
+  const { sliceSamples, encodeWav } = await import("./word-clip");
+  const rate = 1000, ch = new Float32Array(2000).fill(0.5);
+  const buf = { sampleRate: rate, numberOfChannels: 1, length: ch.length, getChannelData: () => ch };
+  const s = sliceSamples(buf, 0.5, 0.75);
+  expect(s.length).toBe(250);
+  expect(s[0]).toBe(0);
+  expect(s[125]).toBeCloseTo(0.5);
+  const wav = encodeWav(s, rate);
+  expect(wav.size).toBe(44 + 250 * 2);
+  expect(wav.type).toBe("audio/wav");
+});
