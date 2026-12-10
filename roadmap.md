@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Move the hidden dock into the shared app layout; add route-driven sliding/widening tabs, reduced-motion support, and verify navigation/back/deep links without changing the public navbar.
 - [x] Match hidden Home greeting/score/subtitle typography and positions at 390px; verify loaded Mulish on all text, proportional phone/desktop sizing, 200px fan with 4px right clearance, 28px card gap and dark readability. Shared Home files unchanged.
 - [x] Finalize the fan’s second alignment target (owner chose original proportions): awaiting the owner’s choice between original proportions (currently used, Makhraj aligns with the digits) and vertically stretching the fan to reach the subtitle baseline too.
 - [x] Verify hidden Home shared TajweedFan, loaded Mulish, soft glass, gauge and navigation: phone/desktop no-overflow, light/dark, real empty score and public Morning checked; five demo tests pass and review clean. Shared home modules and progress logic unchanged. Nothing published.

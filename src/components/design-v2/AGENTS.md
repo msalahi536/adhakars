@@ -7,3 +7,4 @@
 - Reuse TajweedFan unchanged inside a size/position wrapper and scope Mulish to the experimental Home, so shared dashboard rendering and fonts stay intact.
 - Home demo fixtures are display-only and gated by home_demo after hydration; reader actions use actual saved history, so sample data never enters progress writers.
 - Settings and URL demo controls share one device-flag writer and change event so the visible switch and Home always agree.
+- AppLayout owns NewDock across the four experimental tabs; route-derived selection and one transform-animated pill preserve motion through navigation without changing the legacy dock.

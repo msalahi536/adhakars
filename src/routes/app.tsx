@@ -4,6 +4,8 @@ import { RecitationMiniPlayer } from "@/components/RecitationMiniPlayer";
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewDock } from "@/components/design-v2/NewDock";
+import { dockTab } from "@/components/design-v2/dock-rules";
 import "@/components/design-v2/new-home.css";
 import { SettingsButton } from "@/components/SettingsButton";
 const WhatsNewDialog = lazy(() => import("@/components/WhatsNewDialog").then((m) => ({ default: m.WhatsNewDialog })));
@@ -75,6 +77,7 @@ function AppLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const design = useDesignV2();
   const newHome = design.enabled && (pathname === "/app" || pathname === "/app/");
+  const newDock = design.enabled && dockTab(pathname) !== null;
   
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
@@ -367,7 +370,8 @@ function AppLayout() {
         {showSettings && !newHome && <SettingsButton />}
         <Outlet />
       </div>
-      {!newHome && <><QuranMiniPlayer /><RecitationMiniPlayer /><BottomNav /></>}
+      {!newHome && <><QuranMiniPlayer /><RecitationMiniPlayer /></>}
+      {newDock ? <NewDock /> : <BottomNav />}
       <AdhanPlayer
         visible={adhan.visible}
         prayer={adhan.prayer}

@@ -1,0 +1,23 @@
+import { expect, test } from "bun:test";
+import { ACTIVE_SLOT, INACTIVE_SLOT, DOCK_TABS, dockTab, dockOffset } from "./dock-rules";
+
+test("each destination owns its selected tab, including trailing-slash deep links", () => {
+  DOCK_TABS.forEach((tab, index) => {
+    expect(dockTab(tab.to)).toBe(index);
+    expect(dockTab(`${tab.to}/`)).toBe(index);
+  });
+  expect(dockTab("/app/morning")).toBeNull();
+  expect(dockTab("/app/settings")).toBeNull();
+});
+test("the active slot is 87px and the others evenly fill the same bar without overlap", () => {
+  expect(ACTIVE_SLOT).toBe(87);
+  expect(ACTIVE_SLOT + INACTIVE_SLOT * 3 + 10).toBe(279);
+  DOCK_TABS.forEach((_, active) => {
+    let offset = 0;
+    DOCK_TABS.forEach((__, index) => {
+      if (index === active) expect(dockOffset(active)).toBeCloseTo(offset);
+      offset += index === active ? ACTIVE_SLOT : INACTIVE_SLOT;
+    });
+    expect(offset).toBeCloseTo(269);
+  });
+});

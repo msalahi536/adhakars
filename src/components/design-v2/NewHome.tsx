@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Home, Mic, Bell, Repeat2 } from "lucide-react";
+import { BookOpen, Bell, Repeat2 } from "lucide-react";
+import { MosqueIcon } from "./dock-icons";
 import { useHomeDemo } from "./design-gate";
 import { DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
 import { HomeSky } from "@/components/home/HomeSky";
@@ -13,12 +14,6 @@ import { loadState, type HifzState } from "@/lib/hifz";
 import { readTajweedProfile } from "@/lib/tajweed-beta";
 import { supabase } from "@/integrations/supabase/client";
 
-export function MosqueIcon({ size = 22, strokeWidth = 1.6 }: { size?: number; strokeWidth?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21v-7a7 7 0 0 1 14 0v7M10 21v-5a2 2 0 0 1 4 0v5M12 7V5M14 2a2.5 2.5 0 1 1-3-1.5A2 2 0 0 0 14 2Z"/></svg>;
-}
-function MoreIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;
-}
 function AdhkarIcon({ evening }: { evening: boolean }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 18h20M6 16a6 6 0 0 1 12 0M12 2v3M3 7l2 2M21 7l-2 2M2 13h2M20 13h2"/><path d={evening ? "M10 5l2 2 2-2" : "M10 7l2-2 2 2"}/></svg>;
 }
@@ -84,6 +79,5 @@ export function NewHome() {
       <Card title="Hifz Review" icon={<Repeat2 size={22} strokeWidth={1.6}/>} tone="purple" onClick={() => void navigate({ to: "/app/hifz" })}><span className="nh-value">{review ? <>{review.duePages}<small> pages</small></> : "Start"}</span><span className="nh-caption" aria-label={review ? hifzCaption(review.streak) : undefined}>{review ? <>due today{review.streak > 0 && <> · <br/><span className="nh-streak">{review.streak}-day streak</span></>}</> : <>Begin your<br/>hifz plan</>}</span><Bars days={review?.lastDays ?? [0,0,0,0,0]}/></Card>
       <Card title={adhkar.title} icon={<AdhkarIcon evening={adhkar.kind === "evening"}/>} tone="pink" onClick={() => void navigate({ to: adhkar.route === "/app" ? "/app/morning" : adhkar.route })}><span className="nh-value">{adhkar.done}<small> / {adhkar.total}</small></span><span className="nh-caption">{adhkar.hint}</span><RisingLine/></Card>
     </section>
-    <footer className="nh-dock"><nav aria-label="New design navigation"><Link to="/app" className="is-active" aria-current="page"><Home size={23} strokeWidth={1.5}/><span>Home</span></Link><Link to="/app/quran" search={{}}><BookOpen size={23} strokeWidth={1.5}/><span>Quran</span></Link><Link to="/app/salah"><MosqueIcon size={24} strokeWidth={1.5}/><span>Salah</span></Link><Link to="/app/more"><MoreIcon/><span>More</span></Link></nav><button className="nh-mic" onClick={() => openReader(true)} aria-label="Start Smart recite"><Mic size={30} strokeWidth={1.5}/></button></footer>
   </main></>;
 }
