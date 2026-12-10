@@ -266,3 +266,14 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-reader .dv-page .q2-word.q2-wrong, .dv-reader .dv-page .q2-word.q2-skipped { color: var(--q2-error) !important; }
 .dv-reader .dv-page .q2-word.q2-recited, .dv-reader .dv-page .q2-word.q2-current { color: var(--q2-live-ink) !important; }
 .dv-reader .dv-page .q2-word.q2-tip { color: var(--q2-tip) !important; }
+
+/* Night tajweed: same hues as the standard palette, lighter and softer for the dark page. */
+.dv-reader.dv-mushaf-night {
+  --tj-necessary: oklch(0.66 0.15 25);
+  --tj-obligatory: oklch(0.72 0.17 27);
+  --tj-permissible: oklch(0.78 0.14 55);
+  --tj-normal: oklch(0.82 0.11 85);
+  --tj-ghunnah: oklch(0.76 0.13 145);
+  --tj-qalqalah: oklch(0.76 0.11 235);
+  --tj-silent: oklch(0.58 0 0);
+}
