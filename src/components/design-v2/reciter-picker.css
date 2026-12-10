@@ -30,3 +30,27 @@
 .rp-row.is-selected strong { color: #16202c; }
 .rp-list[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
 .rp-empty { padding: 40px 10px; text-align: center; color: #64748b; font-size: 14px; }
+
+/* rows hold two buttons: pick the reciter, or hear their Al-Fatihah */
+.rp-row { display: flex; align-items: center; gap: 4px; padding: 0 12px 0 0; cursor: default; }
+.rp-pick { flex: 1; min-width: 0; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; min-height: 62px; padding: 9px 6px 9px 14px; border: 0; background: none; text-align: left; color: inherit; cursor: pointer; border-radius: 12px; }
+.rp-pick:active { background: rgba(22, 32, 44, 0.05); }
+.rp-pick:focus-visible { outline: 2px solid #466d91; outline-offset: -2px; }
+.rp-row:active { background: none; }
+.rp-preview {
+  --p: 0; position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; color: #16202c; background: rgba(22, 32, 44, 0.06);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.rp-preview:active { transform: scale(0.92); }
+.rp-preview .rp-play { margin-left: 2px; }
+/* playing: a thin ring fills around the button as the opening ayat play */
+.rp-preview.is-on { background: #16202c; color: #fff; }
+.rp-preview.is-on::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(#16202c calc(var(--p) * 360deg), rgba(22, 32, 44, 0.12) 0);
+  -webkit-mask: radial-gradient(circle, transparent 18.5px, #000 19px); mask: radial-gradient(circle, transparent 18.5px, #000 19px);
+}
+.rp-preview:focus-visible { outline: 2px solid #466d91; outline-offset: 3px; }
+.rp-spin { animation: rp-spin 0.9s linear infinite; }
+@keyframes rp-spin { to { rotate: 360deg; } }
