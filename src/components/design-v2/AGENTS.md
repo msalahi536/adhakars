@@ -17,3 +17,5 @@
 - Verse destinations omit initialPage so the existing reader lands on the verse; only page-grid actions pass explicit page navigation, avoiding shared-page surah mislandings.
 
 - The skinny shared mini player reserves its content plus progress height in collection clearance and clips only its own artwork/progress inside its corners; real portraits resolve locally first, then through the existing Quran portrait source before initials.
+
+- Home and Quran Hub use one PageHeader for identical title, subtitle and profile-Settings geometry; shared content width tokens also align the body-portaled mini player with the collection container, so future design pages reuse the same measurements.

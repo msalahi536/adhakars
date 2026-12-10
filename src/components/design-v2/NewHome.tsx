@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bell, Repeat2 } from "lucide-react";
+import { BookOpen, Repeat2 } from "lucide-react";
+import { PageHeader } from "./PageHeader";
 import { MosqueIcon } from "./dock-icons";
 import { useHomeDemo } from "./design-gate";
 import { DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
@@ -11,8 +12,6 @@ import { adhkarToday, continueReading, countdown, hifzToday, nextSalah, useTajwe
 import { reciteChaptersOptions } from "@/lib/recite/data";
 import { quranIndexOptions } from "@/lib/hifz/program";
 import { loadState, type HifzState } from "@/lib/hifz";
-import { readTajweedProfile } from "@/lib/tajweed-beta";
-import { supabase } from "@/integrations/supabase/client";
 
 function AdhkarIcon({ evening }: { evening: boolean }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 18h20M6 16a6 6 0 0 1 12 0M12 2v3M3 7l2 2M21 7l-2 2M2 13h2M20 13h2"/><path d={evening ? "M10 5l2 2 2-2" : "M10 7l2-2 2 2"}/></svg>;
@@ -40,7 +39,6 @@ export function NewHome() {
   const [hifzState, setHifzState] = useState<HifzState | null>(null);
   const index = useQuery({ ...quranIndexOptions, enabled: hifzState !== null }).data;
   const [salah, setSalah] = useState<NextSalah | null>(null);
-  const [name, setName] = useState("");
   const [updated, setUpdated] = useState(0);
   useEffect(() => {
     let alive = true, generation = 0;
@@ -52,12 +50,6 @@ export function NewHome() {
     const visible = () => { if (document.visibilityState === "visible") refresh(); };
     refresh(); const timer = window.setInterval(refresh, 60000);
     window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", visible);
-    const profile = readTajweedProfile();
-    if (profile) setName(profile.name.trim().split(/\s+/)[0] ?? "");
-    void supabase.auth.getUser().then(({ data }) => {
-      const full = data.user?.user_metadata?.["full_name"] ?? data.user?.user_metadata?.["name"];
-      if (alive && typeof full === "string" && full.trim()) setName(full.trim().split(/\s+/)[0] ?? "");
-    });
     return () => { alive = false; clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", visible); };
   }, []);
   const realSpot = continueReading(chapters);
@@ -71,7 +63,7 @@ export function NewHome() {
   const openReader = (smart = false) => void navigate({ to: "/app/quran", search: { s: realSpot?.surah ?? 1, v: realSpot?.ayah ?? 1, ...(smart ? { voice: "smart" as const } : {}) } });
   return <><HomeSky /><main className="new-home" data-testid="new-home" data-refresh={updated}>
     {demo && <span className="nh-demo-pill">Demo data</span>}
-    <header className="nh-header"><h1>Assalamu alaikum{(demo || name) && <><br/>{demo ? "Ahmed" : name}</>}</h1><Link to="/app/settings" hash="reminders" aria-label="Notifications and reminders" className="nh-settings"><Bell size={21} strokeWidth={1.5}/></Link></header>
+    <PageHeader title="Assalamu alaikum" showName/>
     <button className="nh-hero" onClick={() => openReader(true)} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong className={today.accuracy === null ? "nh-score-empty" : ""}>{today.accuracy ?? "—"}<small>%</small></strong><span>{today.accuracy === null ? "Recite to see today's tajweed score" : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><span className="nh-fan-wrap"><TajweedFan rules={today.rules}/></span></button>
     <section className="nh-grid" aria-label="Your day">
       <Card title="Continue" icon={<BookOpen size={22} strokeWidth={1.6}/>} tone="sage" onClick={() => openReader()}><span className="nh-hint">{spot ? `Page ${spot.page}` : ""}</span><span className="nh-value">{spot ? <>{spot.percent ?? "—"}<small>%</small></> : "Start"}</span><span className="nh-caption">{spot ? `${spot.name} · Ayah ${spot.ayah}` : "Open the Quran"}</span><Gauge value={spot?.percent ?? 0}/></Card>

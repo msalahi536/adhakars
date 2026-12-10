@@ -5903,6 +5903,11 @@ html[data-visual-phase="evening"] {
 
 /* Isolated experimental Home semantic palette; no changes to public themes. */
 :root {
+  --new-design-page-width: min(100vw, 480px);
+  --new-design-unit: calc(var(--new-design-page-width) / 390);
+  --new-design-content-width: calc(var(--new-design-page-width) - 40 * var(--new-design-unit));
+  --new-design-player-height: 50px;
+  --qh-mini-reciter: #6b7280;
   --new-home-ink: #111827;
   --new-home-greeting: #111827;
   --new-home-heading: #111827;
@@ -5970,6 +5975,7 @@ html.dark, [data-theme="dark"] {
   --qh-resume-bg: #343d49;
   --qh-resume-pressed: #3b4654;
   --qh-mini-edge: rgb(255 255 255 / .06);
+  --qh-mini-reciter: #b7c0cb;
   --qh-mini-track: #3b444f;
   --qh-hub-pill: #343d49;
   --qh-hub-chip: #343d49;

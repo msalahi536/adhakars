@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, BookOpen, Headphones, Mic, Award, Search, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { BookOpen, Headphones, Mic, Award, Search, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { PageHeader } from "./PageHeader";
 import { toast } from "sonner";
 import { HomeSky } from "@/components/home/HomeSky";
 import { continueReading, type ReadingSpot } from "@/lib/home/home-data";
@@ -69,7 +70,7 @@ export function QuranHub() {
   return <><HomeSky tone="quran"/><main className="quran-hub" data-testid="quran-hub">
     <div className="qh-page">
       <div className="qh-overview" data-testid="quran-hub-overview">
-      <header className="qh-header"><h1>Quran</h1><p>The Hub</p><Link to="/app/settings" hash="reminders" className="nh-settings" aria-label="Notifications and reminders"><Bell/></Link></header>
+      <PageHeader title="Quran" subtitle="القرآن الكريم" arabicSubtitle/>
       <section className="qh-continue qh-card" aria-label="Continue reading"><div className="qh-continue-title"><BookOpen/><div><strong>Continue</strong>{spot&&<small>Page {spot.page}</small>}</div></div>
         <div className="qh-resume-copy"><h2>{spot?`${spot.name} · Ayah ${spot.ayah}`:"Start with Al-Fatihah"}</h2>{spot&&<p>{spot.percent??"—"}% read{left!==null&&` · ${left} verses left`}</p>}</div>
         <div className="qh-resume-gauge" aria-hidden="true"><svg viewBox="0 0 53 35"><path d="M3.5 27a23 23 0 0 1 46 0" fill="none" stroke="var(--new-home-track)" strokeWidth="7" strokeLinecap="round"/><path d="M3.5 27a23 23 0 0 1 46 0" fill="none" stroke="var(--new-home-gauge-ink)" strokeWidth="7" strokeLinecap="round" pathLength="100" strokeDasharray={`${spot?.percent??0} 100`}/></svg><strong>{spot?.percent??0}%</strong></div>

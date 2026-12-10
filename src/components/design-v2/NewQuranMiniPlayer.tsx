@@ -28,7 +28,7 @@ export function NewQuranMiniPlayer() {
     if (from && dismissDown(e.clientX-from.x,e.clientY-from.y)) { e.preventDefault(); stopHubPlayback(); }
   }} onPointerCancel={() => { start.current = null; }}>
     <button className="qh-mini-open" aria-label={`Read ${p.chapterName}, Ayah ${ayah}`} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onClick={() => {if(quranPlayer.get().chapter)void navigate({to:"/app/quran",search:{s:p.chapter!,v:ayah}});}}>
-      <span className="qh-mini-photo">{photo ? <img src={photo} width="30" height="30" alt="" onError={e => { e.currentTarget.style.display="none"; }}/>:null}<span>{name.split(" ").map(n=>n[0]).slice(0,2).join("")}</span></span>
+      <span className="qh-mini-photo">{photo ? <img src={photo} width="36" height="36" alt="" onError={e => { e.currentTarget.style.display="none"; }}/>:null}<span>{name.split(" ").map(n=>n[0]).slice(0,2).join("")}</span></span>
       <span className="qh-mini-copy"><strong>{p.chapterName} · Ayah {ayah}</strong><small>{name}</small></span>
     </button>
     <button className="qh-mini-control" aria-label={p.playing ? "Pause recitation" : "Play recitation"} onClick={() => quranPlayer.toggle()} disabled={p.loading||pending!==null}>{p.loading||pending!==null ? <Loader2 className="qh-spin"/> : <FilledControl kind={p.playing ? "pause" : "play"}/>}</button>
