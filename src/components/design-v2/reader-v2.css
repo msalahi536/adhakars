@@ -437,3 +437,24 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-reader .q2-player button:nth-child(3) { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .75; }
 .dv-reader.dv-mushaf-paper .q2-player { background: rgba(255, 252, 246, 0.86); }
 .dv-reader.dv-mushaf-night .q2-player { background: rgba(36, 38, 44, 0.82); border-color: rgba(255,255,255,.08); }
+
+/* playing word, pass 2: no block. The word itself lights up: deeper ink, a hair of extra weight
+   (text-stroke, which never changes layout) and a soft glow around the letters. */
+.dv-reader { --dv-hl-ink: #1d4f86; --dv-hl-glow: rgba(70, 130, 200, 0.42); }
+.dv-reader.dv-mushaf-white { --dv-hl-ink: #1d4f86; --dv-hl-glow: rgba(70, 130, 200, 0.38); }
+.dv-reader.dv-mushaf-night { --dv-hl-ink: #ffffff; --dv-hl-glow: rgba(165, 200, 255, 0.7); }
+.dv-reader .dv-page .q2-word.q2-highlight {
+  background: none; box-shadow: none;
+  color: var(--dv-hl-ink) !important; -webkit-text-stroke: 0.35px currentColor;
+  text-shadow: 0 0 10px var(--dv-hl-glow), 0 0 2px var(--dv-hl-glow);
+  transition: color 140ms ease, text-shadow 140ms ease;
+}
+.dv-reader .dv-page .q2-word.q2-highlight span span { color: inherit !important; }
+
+/* the reader uses the same mini player as the Quran tab (it opens Now Playing); the old pill goes */
+.dv-reader .q2-player { display: none !important; }
+body:has(.dv-reader) .qh-mini { display: block !important; z-index: 200; width: min(calc(100% - 40px), 350px); bottom: calc(max(24px, env(safe-area-inset-bottom, 0px) + 14px) + 66px + 10px); }
+body:has(.dv-reader.dv-mushaf-night) .qh-mini { --qh-mini: rgba(36, 38, 44, 0.86); --qh-mini-edge: rgba(255, 255, 255, 0.08); color: #ece6d8; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
+body:has(.dv-reader.dv-mushaf-night) .qh-mini small { color: rgba(236, 230, 216, 0.6); }
+/* while the chrome is hidden for reading, the mini player steps aside too */
+body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
