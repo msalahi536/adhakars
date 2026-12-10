@@ -5914,7 +5914,7 @@ html[data-visual-phase="evening"] {
   --new-home-nav-muted: #4b5563;
   --new-home-card: #ffffff;
   --new-home-card-edge: transparent;
-  --new-home-dock-glass: rgb(255 255 255 / .96);
+  --new-home-dock-glass: #ffffff;
   --new-home-dock-edge: transparent;
   --new-home-dock-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 14px 36px rgb(16 24 40 / .1);
   --new-home-mic-ink: #5e8c7a;
@@ -5922,7 +5922,7 @@ html[data-visual-phase="evening"] {
   --new-home-rule-score: #6b7280;
   --new-home-gauge-ink: #7fa393;
   --new-home-glass: rgb(255 255 255 / .45);
-  --new-home-bell: rgb(255 255 255 / .5);
+  --new-home-bell: rgb(255 255 255 / .55);
   --new-home-bell-shadow: 0 4px 14px rgb(16 24 40 / .05);
   --new-home-edge: rgb(224 228 234 / .55);
   --new-home-track: #e6e8eb;
@@ -5931,6 +5931,10 @@ html[data-visual-phase="evening"] {
   --new-home-purple: #9b82c8;
   --new-home-pink: #d98f92;
   --new-home-adhkar-line: #e38ca0;
+  --new-home-prayer-dot: #e2a55a;
+  --new-home-prayer-dot-empty: #f6e3c8;
+  --new-home-bar: #cdbfe6;
+  --new-home-bar-max: #8e72c9;
   --font-new-home: "Mulish", var(--font-sans), sans-serif;
   --new-home-active: #16202c;
   --new-home-active-ink: #ffffff;
@@ -5966,6 +5970,10 @@ html.dark, [data-theme="dark"] {
   --new-home-purple: #b19adb;
   --new-home-pink: #e3a3a7;
   --new-home-adhkar-line: #e38ca0;
+  --new-home-prayer-dot: #e2a55a;
+  --new-home-prayer-dot-empty: #5b4c38;
+  --new-home-bar: #5d526e;
+  --new-home-bar-max: #b19adb;
   --new-home-active: #16202c;
   --new-home-active-ink: #ffffff;
   --new-home-active-shadow: 0 6px 14px rgb(22 32 44 / .22);

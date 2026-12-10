@@ -17,20 +17,20 @@ export function MosqueIcon({ size = 22, strokeWidth = 1.6 }: { size?: number; st
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21v-7a7 7 0 0 1 14 0v7M10 21v-5a2 2 0 0 1 4 0v5M12 7V5M14 2a2.5 2.5 0 1 1-3-1.5A2 2 0 0 0 14 2Z"/></svg>;
 }
 function MoreIcon() {
-  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="3.25"/><circle cx="17.5" cy="6.5" r="3.25"/><circle cx="6.5" cy="17.5" r="3.25"/><circle cx="17.5" cy="17.5" r="3.25"/></svg>;
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;
 }
 function AdhkarIcon({ evening }: { evening: boolean }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 18h20M6 16a6 6 0 0 1 12 0M12 2v3M3 7l2 2M21 7l-2 2M2 13h2M20 13h2"/><path d={evening ? "M10 5l2 2 2-2" : "M10 7l2-2 2 2"}/></svg>;
 }
 function Gauge({ value }: { value: number }) {
-  return <svg className="nh-gauge" viewBox="0 0 56 34" aria-hidden="true"><path className="nh-gauge-track" d="M4 29a24 24 0 0 1 48 0" fill="none" strokeWidth="7" strokeLinecap="round"/><path d="M4 29a24 24 0 0 1 48 0" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`}/></svg>;
+  return <svg className="nh-gauge" viewBox="0 0 56 34" preserveAspectRatio="none" aria-hidden="true"><path className="nh-gauge-track" d="M4 29a24 24 0 0 1 48 0" fill="none" strokeWidth="7" strokeLinecap="round"/><path d="M4 29a24 24 0 0 1 48 0" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`}/></svg>;
 }
 function Bars({ days }: { days: number[] }) {
   const max = Math.max(1, ...days);
-  return <svg className="nh-bars" viewBox="0 0 52 65" aria-hidden="true">{days.map((v, i) => <rect key={i} x={i * 10 + 1} y={62 - historyBarHeight(v, max)} width="6" height={historyBarHeight(v, max)} rx="2" fill="currentColor" opacity={v === max ? 1 : .5}/>)}</svg>;
+  return <svg className="nh-bars" viewBox="0 0 41 59" aria-hidden="true">{days.map((v, i) => { const height = historyBarHeight(v, max) * 59 / 60; return <rect key={i} className={v === max ? "is-max" : ""} x={i * 9} y={59 - height} width="5" height={height} rx="2.5"/>; })}</svg>;
 }
 function RisingLine() {
-  return <svg className="nh-line" viewBox="0 0 66 48" aria-hidden="true"><defs><linearGradient id="nh-adhkar-glow" x1="0" y1="15" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="var(--new-home-adhkar-line)" stopOpacity=".22"/><stop offset="1" stopColor="var(--new-home-adhkar-line)" stopOpacity="0"/></linearGradient></defs><path d="M3 38C14 29 18 25 27 29S41 42 63 15V47H3Z" fill="url(#nh-adhkar-glow)"/><path d="M3 38C14 29 18 25 27 29S41 42 63 15" fill="none" stroke="var(--new-home-adhkar-line)" strokeWidth="2" strokeLinecap="round"/></svg>;
+  return <svg className="nh-line" viewBox="0 0 47 18" aria-hidden="true"><defs><linearGradient id="nh-adhkar-glow" x1="0" y1="0" x2="0" y2="18" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="var(--new-home-adhkar-line)" stopOpacity=".22"/><stop offset="1" stopColor="var(--new-home-adhkar-line)" stopOpacity="0"/></linearGradient></defs><path d="M1 12C8 5 12 5 18 9S29 16 46 2V18H1Z" fill="url(#nh-adhkar-glow)"/><path d="M1 12C8 5 12 5 18 9S29 16 46 2" fill="none" stroke="var(--new-home-adhkar-line)" strokeWidth="2" strokeLinecap="round"/></svg>;
 }
 function Card({ title, icon, tone, children, onClick }: { title: string; icon: ReactNode; tone: string; children: ReactNode; onClick: () => void }) {
   return <button className={`nh-card nh-${tone}`} onClick={onClick}><span className="nh-card-title"><span className="nh-icon">{icon}</span>{title}</span><span className="nh-card-bottom">{children}</span></button>;
