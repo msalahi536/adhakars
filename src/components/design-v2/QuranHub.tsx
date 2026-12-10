@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, BookOpen, Headphones, Mic, Award, Search, SlidersHorizontal, ArrowRight } from "lucide-react";
@@ -71,12 +71,12 @@ export function QuranHub() {
       <header className="qh-header"><h1>Quran</h1><p>The Hub</p><Link to="/app/settings" hash="reminders" className="nh-settings" aria-label="Notifications and reminders"><Bell/></Link></header>
       <section className="qh-continue qh-card" aria-label="Continue reading"><div className="qh-continue-title"><BookOpen/><div><strong>Continue</strong>{spot&&<small>Page {spot.page}</small>}</div></div>
         <div className="qh-resume-copy"><h2>{spot?`${spot.name} · Ayah ${spot.ayah}`:"Start with Al-Fatihah"}</h2>{spot&&<p>{spot.percent??"—"}% read{left!==null&&` · ${left} verses left`}</p>}</div>
-        <div className="qh-resume-gauge" aria-hidden="true"><svg viewBox="0 0 76 42"><path d="M5 37a33 33 0 0 1 66 0" fill="none" stroke="var(--new-home-track)" strokeWidth="8" strokeLinecap="round"/><path d="M5 37a33 33 0 0 1 66 0" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray={`${spot?.percent??0} 100`}/></svg><strong>{spot?.percent??0}%</strong></div>
-        <button className="qh-resume" onClick={()=>void open(resume)} disabled={busy}>{spot?"Resume Reading":"Start Reading"}<ArrowRight size={16}/></button>
+        <div className="qh-resume-gauge" aria-hidden="true"><svg viewBox="0 0 53 35"><path d="M3.5 27a23 23 0 0 1 46 0" fill="none" stroke="var(--new-home-track)" strokeWidth="7" strokeLinecap="round"/><path d="M3.5 27a23 23 0 0 1 46 0" fill="none" stroke="var(--new-home-gauge-ink)" strokeWidth="7" strokeLinecap="round" pathLength="100" strokeDasharray={`${spot?.percent??0} 100`}/></svg><strong>{spot?.percent??0}%</strong></div>
+        <button className="qh-resume" onClick={()=>void open(resume)} disabled={busy}><span>{spot?"Resume Reading":"Start Reading"}</span><ArrowRight size={16}/></button>
       </section>
       <section className="qh-modes" aria-label="Quran modes">{modes.map(({title,caption,icon:Icon})=><button key={title} className="qh-card" onClick={()=>mode(title)} disabled={busy}><Icon/><strong>{title}</strong><small>{caption}</small></button>)}</section>
       <div className="qh-search"><Search/><input aria-label="Search surah, number, or juz" placeholder="Search surah, number, or juz…" value={hubQ} onChange={e=>update({hubQ:e.target.value})}/><SlidersHorizontal/><select aria-label="Filter surahs" value={filter} onChange={e=>update({hubFilter:e.target.value})}><option value="all">All</option><option value="makki">Makki</option><option value="madani">Madani</option></select></div>
-      <div className="qh-tabs" role="tablist" aria-label="Quran collections" style={{"--qh-tab":HUB_TABS.indexOf(tab)} as CSSProperties}><i aria-hidden="true"/>{HUB_TABS.map(t=><button key={t} role="tab" aria-selected={tab===t} onClick={()=>update({hubTab:t.toLowerCase()})}>{t}</button>)}</div>
+      <div className="qh-tabs" role="tablist" aria-label="Quran collections">{HUB_TABS.map(t=><button key={t} role="tab" aria-selected={tab===t} onClick={()=>update({hubTab:t.toLowerCase()})}>{t}</button>)}</div>
       <section className="qh-list qh-card" role="tabpanel" aria-label={tab} aria-busy={busy}>
         {chaptersQuery.isPending?<p className="qh-empty">Loading surahs…</p>:chaptersQuery.isError?<div className="qh-empty">Surahs could not be loaded.<button onClick={()=>void chaptersQuery.refetch()}>Try again</button></div>:null}
         {tab==="Surah"&&rows.map(c=>row({s:c.id,name:c.name_simple,arabic:c.name_arabic},String(c.id).padStart(2,"0"),`${c.translated_name.name} · ${c.verses_count} verses · ${c.revelation_place==="makkah"?"Makki":"Madani"}`))}

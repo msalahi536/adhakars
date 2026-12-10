@@ -5945,15 +5945,21 @@ html[data-visual-phase="evening"] {
 
 :root {
   --qh-secondary: #6b7280;
+  --qh-hub-pill: #eef2f6;
+  --qh-hub-chip: #e7ecf1;
+  --qh-hub-divider: #eef1f4;
   --qh-pill: #f1f4f7;
   --qh-chip: #e9eef3;
-  --qh-search: rgb(255 255 255 / .7);
-  --qh-search-edge: rgb(17 24 39 / .08);
+  --qh-search: rgb(255 255 255 / .85);
+  --qh-search-edge: rgb(17 24 39 / .10);
   --qh-divider: #e6e8eb;
   --qh-mini: rgb(255 255 255 / .92);
 }
 html.dark, [data-theme="dark"] {
   --qh-secondary: #b7c0cb;
+  --qh-hub-pill: #343d49;
+  --qh-hub-chip: #343d49;
+  --qh-hub-divider: #3b444f;
   --qh-pill: #343d49;
   --qh-chip: #343d49;
   --qh-search: rgb(36 43 52 / .85);
