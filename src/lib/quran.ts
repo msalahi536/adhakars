@@ -1,3 +1,4 @@
+import { cachedJson } from "./recite/offline";
 import { MP3_RECITERS } from "./mp3quran-reciters";
 import { OWNER_RECITERS } from "./owner-reciters";
 import { localReciterPhoto } from "@/lib/reciter-photos";
@@ -222,7 +223,8 @@ export function spacedTransliteration(words: { char_type_name: string; translite
 }
 
 export async function getChapters(): Promise<Chapter[]> {
-  return (await get<{ chapters: Chapter[] }>("/chapters?language=en")).chapters;
+  // Kept on the device so the surah list (and "Go to") works offline.
+  return (await cachedJson<{ chapters: Chapter[] }>(API + "/chapters?language=en")).chapters;
 }
 
 export async function getVerses(chapter: number): Promise<Verse[]> {

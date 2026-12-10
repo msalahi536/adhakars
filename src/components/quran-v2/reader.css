@@ -219,3 +219,10 @@ body:has(.q2-sheet) .q2-madd-meter{display:none;}
 .q2-dispute-action button{height:28px;padding:0 8px;color:var(--muted-foreground);font-size:10px;text-decoration:underline;text-underline-offset:3px;}
 .q2-dispute-thanks{margin-top:8px;color:var(--accent)!important;font-size:10px!important;}
 @media(max-width:370px){.q2-actionbar.q2-beta-actions{grid-template-columns:1fr 60px 1fr;}}
+
+.q2-offline {margin-top:6px;}
+.q2-offline .q2-setting-row>span:first-child {display:flex;flex-direction:column;gap:2px;}
+.q2-offline .q2-setting-row button {display:inline-flex;align-items:center;gap:6px;flex:none;}
+.q2-offline-done {display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:12px;font-weight:600;flex:none;}
+.q2-offline-bar {height:4px;border-radius:2px;background:color-mix(in oklab,var(--foreground) 10%,transparent);overflow:hidden;margin:2px 0 8px;}
+.q2-offline-bar i {display:block;height:100%;background:var(--accent);transition:width .2s ease;}

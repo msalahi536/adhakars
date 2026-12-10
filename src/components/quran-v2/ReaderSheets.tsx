@@ -11,6 +11,7 @@ import {juzPages} from "@/lib/hifz";
 import type {CheckResult,TajweedHint} from "@/lib/hifz-ai";
 import {StudentMarkLegend} from "./StudentMarkLegend";
 import {ReaderPage} from "./ReaderPage";
+import {OfflineMushaf} from "./OfflineMushaf";
 import {LAYOUTS,matchesSurahSearch,type ReaderLayout,type ReaderPaging} from "./reader-rules";
 import {SampleReport} from "@/components/hifz/SampleReport";
 import {addedWordKeys} from "@/components/recite/ai-feedback";
@@ -53,6 +54,7 @@ export function ReaderSettings({prefs,change,page,chapters,close,betaMode=false}
     {prefs.layout==="Translation"&&<>{toggle("arabic","Arabic text")}{toggle("translit","Transliteration")}{size("translitSize","Transliteration size",12,28)}{toggle("translation","Translation")}<fieldset><legend>Translator</legend><div className="q2-segments">{[{id:20,name:"Sahih International"},{id:131,name:"Dr. Mustafa Khattab"}].map(t=><Button key={t.id} variant={prefs.translator===t.id?"default":"outline"} onClick={()=>change({translator:t.id})}>{t.name}</Button>)}</div></fieldset>{size("translationSize","Translation size",12,28)}</>}
     {size("size","Arabic text size",18,40)}{toggle("tajweed","Tajweed colors")}{toggle("highlight","Word-by-word highlight")}{!betaMode&&toggle("follow","Follow recitation")}
     {betaMode?<p className="q2-setting-hint">Checking level: Strict · harakat, vowel length and heavy/light letters are checked.</p>:<fieldset><legend>Checking level</legend><div role="radiogroup" aria-label="Checking level" className="q2-level-options">{CHECKING_LEVELS.map(([value,label,hint])=><Button role="radio" aria-checked={level===value} variant="outline" key={value} className={level===value?"is-selected":""} onClick={()=>change({level:value,strictHarakat:value==="strict"})}><span>{label}<small>{hint}</small></span>{level===value&&<Check size={15}/>}</Button>)}</div></fieldset>}
+    <OfflineMushaf/>
    </ReaderSheet>;
 }
 export function ReaderReciters({selected,select,close}:{selected:number;select:(id:number)=>void;close:()=>void}){

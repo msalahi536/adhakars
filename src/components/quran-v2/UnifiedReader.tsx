@@ -30,14 +30,11 @@ import {paintLiveWords} from "./live-marks";
 import {MaddMeter} from "./MaddMeter";
 import {addedWordKeys,mistakeCount} from "@/components/recite/ai-feedback";
 import type {TajweedDispute,TajweedReaderBridge} from "@/lib/tajweed-beta";
+import {cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import "./reader.css";
-async function verseLocation(key:string):Promise<{page:number;hizb:number}>{
- const response=await fetch(`https://api.quran.com/api/v4/verses/by_key/${key}?fields=page_number,hizb_number`);
- if(!response.ok)throw new Error("Ayah unavailable");const data=await response.json() as {verse:{page_number:number;hizb_number:number}};return {page:data.verse.page_number,hizb:data.verse.hizb_number};
-}
-
+const verseLocation=offlineVerseLocation;
 const wordPages=new Map<string,Promise<number>>();
-function followLocation(sura:number,aya:number,word:number){const key=`${sura}:${aya}`;const cached=wordPages.get(`${key}:${word}`);if(cached)return cached;const load=fetch(`https://api.quran.com/api/v4/verses/by_key/${key}?words=true&word_fields=page_number&fields=page_number`).then(r=>r.json()).then((d:{verse:{page_number:number;words:{position:number;page_number:number}[]}})=>d.verse.words.find(w=>w.position===word)?.page_number??d.verse.page_number);wordPages.set(`${key}:${word}`,load);return load;}
+function followLocation(sura:number,aya:number,word:number){const id=`${sura}:${aya}:${word}`;const cached=wordPages.get(id);if(cached)return cached;const load=wordLocation(`${sura}:${aya}`,word);load.catch(()=>wordPages.delete(id));wordPages.set(id,load);return load;}
 const DEFAULTS:ReaderPreferences={layout:"Mushaf text",paging:"scroll",size:26,tajweed:false,highlight:true,follow:true,arabic:true,translit:true,translation:true,translitSize:15,translationSize:16,translator:20,english:true,strictHarakat:false};
 const EMPTY_MARKS:Marks={};
 export type ReaderLesson={pill:ReactNode;marks:Marks;hidden:boolean;stream:MediaStream|null;busy:boolean;mic:()=>void;listen:()=>void;peek:()=>void;onWord:(w:ReciteWord)=>void;overlays:ReactNode;highlight?:string|null;peeked?:boolean;keys?:Set<string>;onSilence?:(last:number)=>void;onPage?:(page:number)=>void;tools?:ReactNode};
@@ -185,7 +182,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   },[result,current]);
   useEffect(()=>{
     if(prefs.translator===20||!current){setTranslationMap({});return;}let canceled=false;
-    void fetch(`https://api.quran.com/api/v4/verses/by_page/${page}?translations=${prefs.translator}&per_page=50`).then(r=>r.json()).then((data:{verses:{verse_key:string;translations?:{text:string}[]}[]})=>{if(!canceled)setTranslationMap(Object.fromEntries(data.verses.map(v=>[v.verse_key,(v.translations?.[0]?.text??"").replace(/<[^>]*>/g,"")])));}).catch(()=>setError("Translation couldn’t load. Sahih International remains available."));return()=>{canceled=true;};
+    void cachedJson<{verses:{verse_key:string;translations?:{text:string}[]}[]}>(`https://api.quran.com/api/v4/verses/by_page/${page}?translations=${prefs.translator}&per_page=50`).then((data:{verses:{verse_key:string;translations?:{text:string}[]}[]})=>{if(!canceled)setTranslationMap(Object.fromEntries(data.verses.map(v=>[v.verse_key,(v.translations?.[0]?.text??"").replace(/<[^>]*>/g,"")])));}).catch(()=>setError("Translation couldn’t load. Sahih International remains available."));return()=>{canceled=true;};
   },[page,prefs.translator,current]);
   useEffect(()=>{
     if(!prefs.highlight||!player.pos.key)return;setHighlight(player.pos.word?`${player.pos.key}:${player.pos.word}`:null);
