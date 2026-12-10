@@ -298,5 +298,5 @@
 .new-home { --nh-lift: calc(env(safe-area-inset-bottom, 0px) * .65); }
 .new-home .nh-hero { top: calc(199 * var(--nh-unit) - var(--nh-lift)); }
 .new-home .nh-grid { top: calc(351 * var(--nh-unit) - var(--nh-lift)); }
-/* the demo-data pill sits below the status bar now that Home is laid out in screen coordinates */
-.nh-demo-pill { top: calc(env(safe-area-inset-top, 0px) + 6px); }
+/* the demo-data pill sits under the avatar, clear of the status bar and the greeting */
+.nh-demo-pill { top: calc(max(calc(78 * var(--nh-unit)), calc(env(safe-area-inset-top, 0px) + 14px)) + 58 * var(--nh-unit)); left: auto; right: calc(20 * var(--nh-unit)); }
