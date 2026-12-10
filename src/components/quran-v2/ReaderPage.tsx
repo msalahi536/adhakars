@@ -20,7 +20,7 @@ function fitDv(el:HTMLElement,number:number){
   const fits=()=>lines.every(l=>natural(l)<=inner(l)-0.5);
   // one size per screen size: the narrowest Madani page measured fits at ~0.0597 × the line width
   const lineWidth=inner(lines[0]!);const regular=Math.min(lineWidth*.0595,slot*.72);
-  const size=number<=2?regular*.95:regular;
+  const size=regular;
   apply(size);
   if(!fits()){let lo=8,hi=size;for(let i=0;i<12;i++){const mid=(lo+hi)/2;apply(mid);if(fits())lo=mid;else hi=mid;}apply(lo);}
   for(const l of lines)l.toggleAttribute("data-dv-short",natural(l)<inner(l)*.82);
@@ -92,7 +92,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   return <article ref={root} className={`q2-page ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""} ${dv?"dv-page":""}`} data-q2-page={number}>
     {query.isError?<div className="q2-loading"><p>Couldn’t load this page.</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry page</Button></div>:!page||(!font&&!failed&&layout!=="Translation")?<div className="q2-loading" role="status">Loading mushaf…</div>:<>
       {failed&&!font&&layout!=="Translation"&&<div className="mx-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-center text-[11px] text-muted-foreground" role="status"><span>Mushaf font unavailable; showing Quran.com text.</span><Button variant="outline" size="sm" onClick={()=>setRetry(n=>n+1)}>Retry font</Button></div>}
-      {dv&&layout!=="Translation"?<div className="dv-page-frame"><span className="dv-page-corner dv-corner-juz">Juz {page.verses[0]?.juz??""}</span><span className="dv-page-corner dv-corner-surah" lang="ar" dir="rtl">{chapters.find(c=>c.id===page.verses[0]?.chapter)?.name_arabic??""}</span>{content}</div>:layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
+      {dv&&layout!=="Translation"?<div className="dv-page-frame">{content}</div>:layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
     </>}
     {dv?<footer className="dv-page-number"><span>{number}</span></footer>:<footer className="q2-page-divider">{number}</footer>}
   </article>;

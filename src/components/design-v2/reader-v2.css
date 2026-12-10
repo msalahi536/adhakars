@@ -220,3 +220,17 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-reader .dv-page .q2-cartouche { container-type: size; }
 .dv-reader .dv-page .q2-cartouche .dv-surah-banner { width: min(100%, calc(100cqh * 2576 / 365)); }
 .dv-reader .dv-page.q2-opening .dv-surah-banner { width: 100%; margin: 0 auto 10px; flex: none; }
+
+/* Frameless full-width pages (overrides the earlier frame rules) */
+.dv-reader .q2-page.dv-page, .dv-reader .dv-page.q2-opening { padding: 8px 14px 8px; max-width: none; }
+.dv-page-frame { border: 0; border-radius: 0; padding: 0; }
+.dv-page-frame::before { content: none; }
+.dv-reader .dv-page .q2-page-body { display: flex; flex-direction: column; }
+.dv-reader .dv-page:not(.q2-opening) .q2-page-body > * { flex: 1 1 0; }
+.dv-reader .dv-page .q2-line { padding: 0; }
+.dv-reader .dv-page .q2-page-body > .q2-cartouche { container-type: normal; flex: 1.6 1 0; max-height: calc(100% / 15 * 1.6); padding: 0; }
+.dv-reader .dv-page .q2-cartouche .dv-surah-banner, .dv-reader .dv-page.q2-opening .dv-surah-banner { width: 100%; flex: none; }
+.dv-reader .dv-page.q2-opening .dv-surah-banner { margin: 0 0 6px; }
+.dv-reader .dv-page.q2-opening .q2-line { padding: .28em 0; }
+.dv-page-number { height: 14px; margin-top: 4px; }
+.dv-page-number span { border: 0; padding: 0; height: auto; min-width: 0; border-radius: 0; background: none; font: 500 11px/1 var(--font-new-home); color: var(--dv-page-muted); }
