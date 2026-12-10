@@ -148,3 +148,16 @@ body:has(.dl-player) .q2-sheet { z-index: 350 !important; }
 /* Now Playing rises and drops on the same spring as every sheet */
 .dl-player[data-state=open] { animation: dl-rise 480ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
 .dl-player[data-state=closed] { animation: dl-drop 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards !important; }
+
+/* the current ayah on the artwork card wraps (up to 3 lines) instead of being cut off */
+.dl-player .dl-current { white-space: normal; mask-image: none; -webkit-mask-image: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 0; font-size: 19px; line-height: 1.95; padding: 0 4px; }
+/* Follow along top bar: round close, a two-line title, a proper segmented control */
+.dl-follow-top { min-height: 60px; gap: 10px; padding: 0 16px; }
+.dl-follow-top > button { width: 36px; height: 36px; border-radius: 50%; background: rgb(255 255 255 / .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 0 0 .5px rgb(15 23 42 / .06); }
+.dl-follow-title { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; text-align: center; }
+.dl-follow-title strong { font-size: 15px; font-weight: 700; color: var(--dl-ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-follow-title small { font-size: 12px; color: var(--dl-slate); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-segments { height: 32px; padding: 3px; border-radius: 10px; background: rgb(22 32 44 / .07); backdrop-filter: none; }
+.dl-segments button { border-radius: 7px; padding: 0 11px; font-size: 12.5px; font-weight: 600; color: var(--dl-slate); }
+.dl-segments button[aria-pressed=true] { background: #fff; color: var(--dl-ink); box-shadow: 0 1px 3px rgb(22 32 44 / .12); }
+.dl-segments button[aria-disabled=true] { opacity: .45; }
