@@ -1,19 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getChapters, stripTags } from "@/lib/quran";
 import type { RecitePage, ReciteVerse } from "./model";
+import { cachedJson, destinationFromIndex, pageFontData, rawPage } from "./offline";
 const API = "https://api.quran.com/api/v4";
-type RawVerse = { verse_key: string; verse_number: number; juz_number: number; translations?: { text: string }[]; words: { position: number; page_number: number; line_number: number; text_uthmani: string; text_uthmani_tajweed?: string; code_v2: string; char_type_name: string; audio_url?: string; translation?: { text: string }; transliteration?: { text: string } }[] };
 export async function fetchRecitePage(page: number): Promise<RecitePage> {
   const verses: ReciteVerse[] = [];
   const seen = new Set<string>();
   // Verse membership follows its first word; an ending can belong to the next page.
   for (const membership of page > 1 ? [page-1,page] : [page]) {
-  let cursor: number | null = 1;
-  while (cursor) {
-    const res = await fetch(`${API}/verses/by_page/${membership}?words=true&word_fields=text_uthmani,text_uthmani_tajweed,code_v2,line_number,page_number,audio_url&fields=page_number,juz_number&translations=20&language=en&per_page=50&page=${cursor}`);
-    if (!res.ok) throw new Error("This page could not be loaded. Please check your connection.");
-    const data = await res.json() as { verses: RawVerse[]; pagination: { next_page: number | null } };
-    for (const v of data.verses) {
+    // Saved on the device after the first visit (see ./offline), so this works without internet.
+    const raw = await rawPage(membership).catch(() => { throw new Error("This page could not be loaded. Please check your connection."); });
+    for (const v of raw) {
       if (seen.has(v.verse_key) || !v.words.some(w=>w.page_number===page)) continue;
       seen.add(v.verse_key);
       verses.push({
@@ -27,8 +24,6 @@ export async function fetchRecitePage(page: number): Promise<RecitePage> {
       })),
     });
     }
-    cursor = data.pagination.next_page;
-  }
   }
   verses.sort((a,b)=>a.chapter-b.chapter||a.number-b.number);
   return { page, verses };
@@ -55,8 +50,10 @@ export function loadPageFont(page: number): Promise<string | null> {
 async function fetchPageFont(page: number): Promise<string | null> {
   try {
     const name = `RecitePage${page}`;
-    const font = new FontFace(name, `url(https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${page}.woff2)`);
-    const loaded = await settleWithin(font.load(), PAGE_FONT_TIMEOUT_MS, null);
+    // The font file comes from the device when saved; the FontFace is built from bytes, so it can't hang on a URL.
+    const data = await settleWithin(pageFontData(page).catch(() => null), PAGE_FONT_TIMEOUT_MS * 2, null);
+    if (!data) return null;
+    const loaded = await settleWithin(new FontFace(name, data).load(), PAGE_FONT_TIMEOUT_MS, null);
     if (!loaded) return null;
     document.fonts.add(loaded);
     return name;
@@ -64,10 +61,10 @@ async function fetchPageFont(page: number): Promise<string | null> {
 }
 
 export async function reciteDestinationPage(kind: "surah" | "juz", id: number): Promise<number> {
+  const saved = await destinationFromIndex(kind, id);
+  if (saved) return saved;
   const path = kind === "surah" ? `by_chapter/${id}` : `by_juz/${id}`;
-  const res = await fetch(`${API}/verses/${path}?fields=page_number&per_page=1&page=1`);
-  if (!res.ok) throw new Error("This destination could not be loaded. Please try again.");
-  const data = await res.json() as { verses: { page_number: number }[] };
+  const data = await cachedJson<{ verses: { page_number: number }[] }>(`${API}/verses/${path}?fields=page_number&per_page=1&page=1`).catch(() => { throw new Error("This destination could not be loaded. Please try again."); });
   const page = data.verses[0]?.page_number;
   if (!page || page < 1 || page > 604) throw new Error("This destination is unavailable.");
   return page;

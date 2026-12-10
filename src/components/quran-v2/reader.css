@@ -219,3 +219,4 @@ body:has(.q2-sheet) .q2-madd-meter{display:none;}
 .q2-dispute-action button{height:28px;padding:0 8px;color:var(--muted-foreground);font-size:10px;text-decoration:underline;text-underline-offset:3px;}
 .q2-dispute-thanks{margin-top:8px;color:var(--accent)!important;font-size:10px!important;}
 @media(max-width:370px){.q2-actionbar.q2-beta-actions{grid-template-columns:1fr 60px 1fr;}}
+

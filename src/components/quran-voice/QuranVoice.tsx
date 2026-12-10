@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { MushafThemeProvider } from "@/components/mushaf/MushafPage";
 import { getPresetId, resolveVisualPhase } from "@/lib/theme-store";
 import { getVerseByKey, type VerseHit } from "@/lib/quran";
+import { verseLocation } from "@/lib/recite/offline";
 import { loadPageFont, reciteChaptersOptions, recitePageOptions } from "@/lib/recite/data";
 import type { FollowPosition, SearchAnswer } from "@/lib/hifz-ai";
 import { MadaniPage } from "./MadaniPage";
@@ -83,10 +84,7 @@ function FollowImam({mode,initialPage}: {mode:"follow"|"mushaf"; initialPage:num
     const key = `${ayah.sura}:${ayah.aya}`;
     void Promise.all([
       getVerseByKey(key),
-      fetch(`https://api.quran.com/api/v4/verses/by_key/${key}?fields=page_number`).then(async(r) => {
-        if (!r.ok) throw new Error("Page unavailable");
-        return (await r.json() as {verse:{page_number:number}}).verse.page_number;
-      }),
+      verseLocation(key).then((l) => l.page),
     ]).then(([verse,target]) => {
       if (!active) return;
       setPreviousTranslation(translationRef.current); translationRef.current=verse; setTranslation(verse);
@@ -137,10 +135,8 @@ function VoiceSearch({onOpen}:{onOpen:(page:number)=>void}) {
     const id=++requestId.current; setAnswer(answer);setLoading(true);setError("");
     void Promise.all(searchPresentation(answer).matches.map(async(match)=>{
       const key=`${match.sura}:${match.aya}`;
-      const [verse,response]=await Promise.all([getVerseByKey(key),fetch(`https://api.quran.com/api/v4/verses/by_key/${key}?fields=page_number`)]);
-      if(!response.ok) throw new Error("Could not load ayah");
-      const {verse:raw}=await response.json() as {verse:{page_number:number}};
-      return {match,verse,page:raw.page_number};
+      const [verse,location]=await Promise.all([getVerseByKey(key),verseLocation(key)]);
+      return {match,verse,page:location.page};
     })).then((data)=>{if(id===requestId.current)setResults(data);}).catch(()=>{if(id===requestId.current)setError("Couldn’t load the ayah. Check your connection and try again.");}).finally(()=>{if(id===requestId.current)setLoading(false);});
   },[]);
   const voice=useVoiceSession("search",()=>undefined,receive);
@@ -151,10 +147,8 @@ function VoiceSearch({onOpen}:{onOpen:(page:number)=>void}) {
   const openOccurrence=async(sura:number,aya:number)=>{
     const id=requestId.current;
     try {
-      const response=await fetch(`https://api.quran.com/api/v4/verses/by_key/${sura}:${aya}?fields=page_number`);
-      if(!response.ok) throw new Error("Could not load ayah");
-      const {verse}=await response.json() as {verse:{page_number:number}};
-      if(id===requestId.current)onOpen(verse.page_number);
+      const {page}=await verseLocation(`${sura}:${aya}`);
+      if(id===requestId.current)onOpen(page);
     } catch {if(id===requestId.current)setError("Couldn’t load the ayah. Check your connection and try again.");}
   };
   return <main><header className="qv-header"><Back/><h1>Find an ayah</h1><span className="w-9"/></header>

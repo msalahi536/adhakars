@@ -44,7 +44,7 @@
 - Explicit rating actions synchronously open the store review page, not the native review popup, which Apple can silently suppress.
 
 - Preset day palettes are scoped to the morning visual phase, never a route alone; evening maps all shared surfaces and text roles to its own palette so Settings, tools and reading screens cannot inherit day colors.
-- The Quran tab reads text, translation, transliteration and word-timed chapter audio directly from the public Quran.com v4 API in the browser; karaoke highlighting is derived only from the audio clock, so no Quran content is stored in the app.
+- The Quran tab reads text, translation, transliteration and word-timed chapter audio directly from the public Quran.com v4 API in the browser; karaoke highlighting is derived only from the audio clock, so no Quran content is stored in the app. Mushaf pages (text, layout, QPC page fonts) and the chapter list are saved on the device after first use, and the rest of the 604 are saved quietly in the background once the reader opens (2 at a time, skipped on Data Saver), via `src/lib/recite/offline.ts` (IndexedDB, memory fallback); nothing is bundled in the app.
 - Quran playback uses one app-wide store outside routes so recitation survives page changes; repeat restarts manually, not audio.loop.
 - Quran reading mode is an in-app body-portaled overlay, never the browser/native fullscreen API, which broke the reader.
 - mp3quran.net only adds reciters Quran.com lacks (audio + verse timings); Quran text stays from Quran.com.

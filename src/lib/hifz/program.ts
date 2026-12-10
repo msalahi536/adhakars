@@ -3,6 +3,7 @@
  * session flattening, the performance tracker used by the recite page, plan-draft
  * helpers and reminder text. Pure where possible so it can be tested.
  */
+import { cachedJson } from "@/lib/recite/offline";
 import { queryOptions } from "@tanstack/react-query";
 import { buildQuranIndex, juzPages, type HifzState, type QuranIndex, type Session, type WeakSpot } from "./index";
 import type { Grade } from "./types";
@@ -16,9 +17,8 @@ export const quranIndexOptions = queryOptions({
   queryKey: ["hifz-quran-index"],
   staleTime: Infinity,
   queryFn: async (): Promise<QuranIndex> => {
-    const res = await fetch(`${API}/chapters?language=en`);
-    if (!res.ok) throw new Error("The Quran index could not be loaded. Please check your connection.");
-    const data = (await res.json()) as { chapters: { id: number; pages: [number, number] }[] };
+    // Same device-saved copy the reader uses, so the index also works offline.
+    const data = await cachedJson<{ chapters: { id: number; pages: [number, number] }[] }>(`${API}/chapters?language=en`).catch(() => { throw new Error("The Quran index could not be loaded. Please check your connection."); });
     return buildQuranIndex(data.chapters.map((c) => ({ id: c.id, pages: c.pages })));
   },
 });
