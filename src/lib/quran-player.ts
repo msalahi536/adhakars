@@ -1,3 +1,4 @@
+import { loopStep, nextAyahRepeat, type LoopMemory } from "./player-loops";
 import { markSurahComplete } from "@/lib/giveaway";
 import { useSyncExternalStore } from "react";
 import { recitationPlayer } from "@/lib/recitation-player";
@@ -25,6 +26,12 @@ export type QuranPlayerState = {
   sleep: number | "surah" | null;
   panelOpen: boolean;
   pos: { key: string | null; word: number | null };
+  /** Each ayah plays this many times before moving on (1 = off). */
+  ayahRepeat: number;
+  /** Play ayat from..to of the loaded surah, then start again at from. */
+  range: { from: string; to: string } | null;
+  /** One ayah over and over (long-press Repeat). */
+  loopVerse: string | null;
 };
 
 export const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -33,6 +40,7 @@ const LAST = "adhkar:quran:last";
 let state: QuranPlayerState = {
   chapter: null, chapterName: "", reciterId: 7, audio: null, playing: false, loading: false,
   cur: 0, dur: 0, repeat: false, shuffle: false, rate: 1, continuous: false, sleep: null, panelOpen: true, pos: { key: null, word: null },
+  ayahRepeat: 1, range: null, loopVerse: null,
 };
 const listeners = new Set<() => void>();
 const set = (p: Partial<QuranPlayerState>) => { state = { ...state, ...p }; listeners.forEach((l) => l()); };
@@ -75,14 +83,21 @@ function recover() {
   }, 800 * retries);
 }
 
-/** Ayah repeat (long-press "Repeat"): while set, playback loops this one verse. */
-let loopKey: string | null = null;
+/** Verse loop / ayah repeat / range (lib/player-loops): checked every frame and on timeupdate,
+ *  which keeps firing on a locked iPhone when animation frames stop. */
+let loopMem: LoopMemory = { verse: null, done: 0 };
+function enforceLoops(ended = false): boolean {
+  if (!el || !state.audio || (!state.loopVerse && state.ayahRepeat <= 1 && !state.range)) return false;
+  const r = loopStep(state.audio.timings, el.currentTime * 1000, { verse: state.loopVerse, ayahRepeat: state.ayahRepeat, range: state.range }, loopMem, ended);
+  loopMem = r.mem;
+  if (r.seek === null) return false;
+  el.currentTime = r.seek / 1000;
+  if (ended) void el.play().catch(() => {});
+  return true;
+}
 function tick() {
   if (el && state.audio) {
-    if (loopKey) {
-      const t = state.audio.timings.find((x) => x.key === loopKey);
-      if (t && el.currentTime * 1000 >= t.to - 40) el.currentTime = t.from / 1000;
-    }
+    enforceLoops();
     const found = locate(state.audio.timings, el.currentTime * 1000);
     const next = found.key ? found : state.pos;
     if (next.key !== state.pos.key || next.word !== state.pos.word) {
@@ -112,7 +127,7 @@ function audioEl(): HTMLAudioElement {
   };
   el.onerror = () => recover();
   el.onstalled = () => { if (wanted && el?.paused && (el.error || el.networkState === 3)) recover(); };
-  el.ontimeupdate = () => { if (el && current()) set({ cur: el.currentTime, dur: el.duration || 0 }); updatePosition(); saveListen(); };
+  el.ontimeupdate = () => { enforceLoops(); if (el && current()) set({ cur: el.currentTime, dur: el.duration || 0 }); updatePosition(); saveListen(); };
   el.onloadedmetadata = () => {
     if (!el) return;
     el.playbackRate = state.rate;
@@ -194,6 +209,7 @@ function clearSleep() { if (sleepTimer) clearTimeout(sleepTimer); sleepTimer = n
 
 async function onEnded() {
   if (!el) return;
+  if (enforceLoops(true)) { wanted = true; return; }
   markSurahComplete(state.chapter);
   if (state.sleep === "surah") {
     wanted = false;
@@ -245,7 +261,10 @@ export const quranPlayer = {
     wanted = false; resumeAt = null;
     saveListen(true);
     el?.pause();
-    set({ chapter, chapterName, reciterId, audio: null, cur: 0, dur: 0, playing: false, loading: autoplay, pos: { key: null, word: null } });
+    // a verse loop or range belongs to the surah it was set on; switching reciter keeps it
+    const sameSurah = chapter === state.chapter;
+    loopMem = { verse: null, done: 0 };
+    set({ chapter, chapterName, reciterId, audio: null, cur: 0, dur: 0, playing: false, loading: autoplay, pos: { key: null, word: null }, ...(sameSurah ? {} : { range: null, loopVerse: null }) });
     try {
       const audio = await getChapterAudio(reciterId, chapter);
       if (id !== reqId) return;
@@ -318,8 +337,13 @@ export const quranPlayer = {
     set({ rate }); updatePosition();
   },
   /** Loop one verse (null stops looping). The verse must belong to the loaded chapter. */
-  repeatVerse(key: string | null) { loopKey = key; },
-  get repeatingVerse() { return loopKey; },
+  repeatVerse(key: string | null) { loopMem = { verse: null, done: 0 }; set({ loopVerse: key }); },
+  get repeatingVerse() { return state.loopVerse; },
+  /** Each ayah N times (1 = off). */
+  setAyahRepeat(n: number) { loopMem = { verse: null, done: 0 }; set({ ayahRepeat: Math.max(1, Math.round(n)) }); },
+  cycleAyahRepeat() { this.setAyahRepeat(nextAyahRepeat(state.ayahRepeat)); },
+  /** Loop ayat from..to of the loaded surah (null = off). Jumps to `from` if playback is outside it. */
+  setRange(range: { from: string; to: string } | null) { loopMem = { verse: null, done: 0 }; set({ range }); if (range) enforceLoops(); },
   toggleRepeat() { set({ repeat: !state.repeat, shuffle: state.repeat ? state.shuffle : false }); },
   toggleShuffle() { set({ shuffle: !state.shuffle, repeat: state.shuffle ? state.repeat : false }); },
   setContinuous(continuous: boolean) {
@@ -353,7 +377,7 @@ export const quranPlayer = {
   },
   pause() { wanted = false; el?.pause(); },
   stop() {
-    wanted = false; clearSleep(); loopKey = null;
+    wanted = false; clearSleep(); loopMem = { verse: null, done: 0 }; set({ loopVerse: null, range: null });
     el?.pause();
     set({ chapter: null, audio: null, playing: false, sleep: null, cur: 0, dur: 0, pos: { key: null, word: null } });
     try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { /* ignore */ }
