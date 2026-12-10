@@ -99,6 +99,8 @@
 .dv-reader-glass > button:active { transform: scale(.94); }
 .dv-reader-glass > button:focus-visible, .dv-reader-mic:focus-visible, .dv-reader-back:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 2px; }
 .dv-aa { font: 600 19px/1 var(--font-new-home); letter-spacing: -.3px; }
+.dv-mistakes-icon { position: relative; display: grid; place-items: center; }
+.dv-mistakes-badge { position: absolute; top: -7px; right: -8px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: #e5484d; color: #fff; font: 600 10px/1 var(--font-new-home); }
 .dv-reader-mic {
   position: absolute; z-index: 1; left: 50%; top: 50%; width: 60px; height: 60px; translate: -50% calc(-50% - 6px);
   display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 30px;
@@ -121,7 +123,7 @@
 body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visibility: hidden; }
 
 /* sheets */
-.dv-sheet { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; transform: none !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important;
+.dv-sheet { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important;
   box-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08), 0 6px 14px -4px rgba(15,23,42,.12), 0 -8px 30px rgba(15,23,42,.08) !important;
   padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important; gap: 0 !important; display: block !important; }
 .dv-sheet * { font-family: var(--font-new-home); }
@@ -145,6 +147,10 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 .dv-mode-row button.is-on small { color: rgba(255,255,255,.65); }
 .dv-toggle { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font: 500 13.5px/18px var(--font-new-home); border-bottom: 1px solid #f1f3f5; }
 .dv-toggle [role="switch"][data-state="checked"] { background: #7fa393; }
+.dv-memorize-toggle { gap: 16px; padding: 10px 0; }
+.dv-memorize-toggle > span { min-width: 0; }
+.dv-memorize-toggle small { display: block; margin-top: 4px; color: #6b7280; font: 500 11.5px/16px var(--font-new-home); }
+.dv-memorize-toggle [role="switch"] { flex: none; }
 .dv-size { padding: 12px 0 4px; }
 .dv-size-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 8px; font: 600 13.5px/18px var(--font-new-home); }
 .dv-size-preview { font-family: var(--font-arabic); color: #1b1b1b; line-height: 1.3; max-width: 55%; overflow: hidden; white-space: nowrap; }
@@ -173,6 +179,21 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 .dv-summary-actions button { height: 44px; border-radius: 12px; font: 700 14px/1 var(--font-new-home); }
 .dv-outline { border: 1px solid #d1d5db; color: #111827; }
 .dv-primary { background: #16202c; color: #fff; }
+.dv-mistakes-subtitle { color: #6b7280; font: 500 13px/18px var(--font-new-home); margin: 0 0 10px; }
+.dv-mistakes-groups { max-height: 55dvh; }
+.dv-mistakes-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dv-mistakes-group-head > button { flex: none; border-radius: 999px; padding: 6px 12px; background: #f1f3f5; color: #374151; font: 600 12px/16px var(--font-new-home); }
+.dv-mistake-jump { min-width: 0; text-align: left; border-radius: 6px; }
+.dv-saved-mistakes .dv-mistake-jump strong { font-family: UthmanicHafs, var(--font-arabic); font-size: 22px; }
+.dv-mistake-repeat { margin-top: 3px; }
+.dv-mistakes-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 12px; text-align: center; }
+.dv-mistakes-empty > svg { color: #7fa393; }
+.dv-mistakes-empty strong { font: 600 16px/22px var(--font-new-home); }
+.dv-mistakes-empty p { max-width: 300px; color: #6b7280; font: 500 13px/19px var(--font-new-home); margin: 0; }
+.dv-mistakes-footer { border-top: 1px solid #f1f3f5; padding-top: 14px; margin-top: 10px; text-align: center; font: 500 13px/18px var(--font-new-home); color: #6b7280; }
+.dv-mistakes-footer button { padding: 8px 12px; border-radius: 8px; }
+.dv-mistakes-footer p { margin: 0 0 4px; color: #374151; }
+.dv-clear-confirm { color: #c43b48; }
 @media (prefers-reduced-motion: reduce) {
   .dv-reader-header, .dv-reader-glass, .dv-reader-mic, .dv-reader-bar { transition: none; }
   .dv-score-chip i { animation: none; }
@@ -213,7 +234,7 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 body:has(.dv-reader) .qh-mini { display: none !important; }
 
 /* Go to sheet, Quran Hub style */
-.dv-goto { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; transform: none !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+.dv-goto { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
 .dv-goto, .dv-goto *:not(.q2-surah-name):not(.q2-surah-name *) { font-family: var(--font-new-home); }
 .dv-goto small { color: #6b7280 !important; }
 .dv-reader .q2-reveal { display: none; }
@@ -333,3 +354,107 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 /* The build's CSS minifier drops `translate` from the sheet rules above, so the dialog kept its
    centring -50% and the bottom sheets rose off the top of the phone. Tailwind's own variable is kept. */
 .dv-sheet, .dv-goto { --tw-translate-y: 0px !important; }
+/* "Counts toward your hifz review" row in the after-reciting sheet */
+.dv-summary-credit { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #eef4ef; color: #3f6b4e; font-size: 13px; }
+
+/* ---- bar pass: mic centred in the bar, bar lifted off the bottom edge, eye back in the bar ---- */
+.dv-reader-bar { bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 14px)); }
+.dv-reader-mic { width: 56px; height: 56px; border-radius: 28px; translate: -50% -50%; }
+.dv-reader-glass > button.is-on { background: color-mix(in srgb, var(--dv-r-icon) 12%, transparent); }
+/* "Juz · Page ⌄" in the header opens Go to */
+button.dv-reader-location { display: inline-flex; align-items: center; gap: 3px; padding: 6px 2px 6px 8px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+button.dv-reader-location:active { opacity: .6; }
+button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 2px; border-radius: 8px; }
+
+/* ---- reciting with the bar: the bar stays (hide words, listen, options stay reachable) and the
+   mic becomes the live recording button; tapping the page hides the bar and leaves the wide pill ---- */
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-reader-glass { opacity: 1; transform: none; pointer-events: auto; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-reader-mic { width: 56px; height: 56px; padding: 0; justify-content: center; translate: -50% -50%; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-mic-stop { display: none; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-mic-wave { height: 20px; max-width: 34px; overflow: hidden; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-mic-wave > * { height: 20px; }
+/* a soft ring says "recording" while the mic sits in the bar */
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-reader-mic { box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-r-mic) 22%, transparent), 0 6px 18px rgba(16, 24, 40, 0.22); }
+
+/* ---- long-press verse bar ---- */
+.dv-verse-bar {
+  position: fixed; z-index: 40; display: flex; gap: 2px; padding: 5px; border-radius: 18px;
+  background: var(--dv-r-glass, rgba(255,255,255,.92)); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); box-shadow: 0 10px 30px -8px rgba(16,24,40,.28), 0 2px 6px rgba(16,24,40,.08);
+  opacity: 0; transform: scaleX(.55) scaleY(.85); transform-origin: var(--caret) 100%;
+  transition: opacity 160ms ease, transform 260ms cubic-bezier(.2,.9,.25,1.15);
+}
+.dv-verse-bar.is-below { transform-origin: var(--caret) 0; }
+.dv-verse-bar.is-open { opacity: 1; transform: none; }
+.dv-verse-bar::after { content: ""; position: absolute; left: calc(var(--caret) - 6px); bottom: -6px; width: 12px; height: 12px; rotate: 45deg; background: inherit; border-right: inherit; border-bottom: inherit; border-radius: 0 0 3px 0; }
+.dv-verse-bar.is-below::after { bottom: auto; top: -6px; border: 0; border-left: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); border-top: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); border-radius: 3px 0 0 0; }
+.dv-verse-bar > button { display: grid; justify-items: center; gap: 3px; min-width: 44px; padding: 7px 4px 6px; border-radius: 13px; color: var(--dv-r-icon); font: 500 10px/1 var(--font-new-home); transition: background-color 120ms ease, transform 120ms ease; }
+.dv-verse-bar > button:active { transform: scale(.94); background: color-mix(in srgb, var(--dv-r-icon) 10%, transparent); }
+.dv-verse-bar > button.is-on { color: var(--dv-r-dot, #3f6b4e); }
+.dv-verse-bar > button:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 1px; }
+/* the pressed ayah glows softly while the bar is open */
+.dv-reader .dv-page .q2-word.dv-verse-picked { background: color-mix(in srgb, var(--dv-r-dot, #b9a36a) 16%, transparent); border-radius: 6px; }
+/* no iOS text callout on a long press */
+.dv-reader .dv-page { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .dv-verse-bar { transition: opacity 120ms ease; transform: none; } }
+
+/* tafsir sheet */
+.dv-tafsir-translation { margin: 4px 0 12px; font: 400 15px/1.55 var(--font-new-home); color: #334155; }
+.dv-tafsir-books { display: flex; gap: 6px; overflow-x: auto; margin: 0 -2px 12px; padding: 2px; scrollbar-width: none; }
+.dv-tafsir-books > button { flex: none; padding: 7px 12px; border-radius: 999px; background: #eef2f6; color: #334155; font: 500 12.5px/1 var(--font-new-home); }
+.dv-tafsir-books > button[aria-selected="true"] { background: #16202c; color: #fff; }
+.dv-tafsir-text { max-height: 52dvh; overflow-y: auto; font: 400 15px/1.65 var(--font-new-home); color: #1f2937; }
+.dv-tafsir-text.is-rtl { font: 400 19px/1.9 "UthmanicHafs", var(--font-arabic); }
+.dv-tafsir-text p { margin: 0 0 10px; }
+.dv-tafsir-note { color: #64748b; font-size: 14px; }
+.dv-reader .dv-verse-bar { background: rgba(255, 252, 246, 0.95); }
+.dv-reader.dv-mushaf-white .dv-verse-bar { background: rgba(255, 255, 255, 0.96); }
+.dv-reader.dv-mushaf-night .dv-verse-bar { background: rgba(36, 38, 44, 0.95); }
+/* tapping the page while reciting hides the whole bar, mic included (recording keeps going) */
+.dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }
+.dv-reader:not(.q2-chrome-visible) .dv-reader-bar * { pointer-events: none; }
+
+/* reciting never reshapes the bar: same glass, same 56pt mic (showing the live wave); hiding the
+   chrome fades the whole bar exactly like when not reciting (no shrink-to-pill animation) */
+.dv-reader .dv-reader-bar.is-reciting .dv-reader-glass { opacity: 1; transform: none; pointer-events: auto; }
+.dv-reader .dv-reader-bar.is-reciting .dv-reader-mic { width: 56px; height: 56px; padding: 0; justify-content: center; translate: -50% -50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-r-mic) 22%, transparent), 0 6px 18px rgba(16, 24, 40, 0.22); }
+.dv-reader .dv-reader-bar.is-reciting .dv-mic-stop { display: none; }
+.dv-reader .dv-reader-bar.is-reciting .dv-mic-wave { height: 20px; max-width: 34px; overflow: hidden; }
+.dv-reader .dv-reader-bar.is-reciting .dv-mic-wave > * { height: 20px; }
+.dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }
+
+/* ---- listening in the mushaf ---- */
+/* the playing word: a clear soft pill in every theme (background only, so nothing shifts) */
+.dv-reader { --q2-glow: rgba(70, 120, 175, 0.16); }
+.dv-reader.dv-mushaf-white { --q2-glow: rgba(70, 120, 175, 0.15); }
+.dv-reader.dv-mushaf-night { --q2-glow: rgba(150, 185, 230, 0.26); }
+.dv-reader .dv-page .q2-word.q2-highlight { background: var(--q2-glow); box-shadow: 0 0 0 2px var(--q2-glow); border-radius: 7px; }
+.dv-reader.dv-mushaf-night .dv-page .q2-word.q2-highlight { color: #fff; }
+/* the audio pill matches the bar: same frosted glass, ink and corners */
+.dv-reader .q2-player { min-height: 48px; padding: 4px 6px; border-radius: 24px; background: var(--dv-r-glass, rgba(255,255,255,.72)); border: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); color: var(--dv-r-icon); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 8px 24px -10px rgba(16,24,40,.25); font-family: var(--font-new-home); }
+.dv-reader .q2-player button { color: inherit; background: none; border-radius: 18px; height: 36px; }
+.dv-reader .q2-player button:nth-child(2) { font-size: 13px; font-weight: 500; }
+.dv-reader .q2-player button:nth-child(3) { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .75; }
+.dv-reader.dv-mushaf-paper .q2-player { background: rgba(255, 252, 246, 0.86); }
+.dv-reader.dv-mushaf-night .q2-player { background: rgba(36, 38, 44, 0.82); border-color: rgba(255,255,255,.08); }
+
+/* playing word, pass 2: no block. The word itself lights up: deeper ink, a hair of extra weight
+   (text-stroke, which never changes layout) and a soft glow around the letters. */
+.dv-reader { --dv-hl-ink: #1d4f86; --dv-hl-glow: rgba(70, 130, 200, 0.42); }
+.dv-reader.dv-mushaf-white { --dv-hl-ink: #1d4f86; --dv-hl-glow: rgba(70, 130, 200, 0.38); }
+.dv-reader.dv-mushaf-night { --dv-hl-ink: #ffffff; --dv-hl-glow: rgba(165, 200, 255, 0.7); }
+.dv-reader .dv-page .q2-word.q2-highlight {
+  background: none; box-shadow: none;
+  color: var(--dv-hl-ink) !important; -webkit-text-stroke: 0.35px currentColor;
+  text-shadow: 0 0 10px var(--dv-hl-glow), 0 0 2px var(--dv-hl-glow);
+  transition: color 140ms ease, text-shadow 140ms ease;
+}
+.dv-reader .dv-page .q2-word.q2-highlight span span { color: inherit !important; }
+
+/* the reader uses the same mini player as the Quran tab (it opens Now Playing); the old pill goes */
+.dv-reader .q2-player { display: none !important; }
+body:has(.dv-reader) .qh-mini { display: block !important; z-index: 200; width: min(calc(100% - 40px), 350px); bottom: calc(max(24px, env(safe-area-inset-bottom, 0px) + 14px) + 66px + 10px); }
+body:has(.dv-reader.dv-mushaf-night) .qh-mini { --qh-mini: rgba(36, 38, 44, 0.86); --qh-mini-edge: rgba(255, 255, 255, 0.08); color: #ece6d8; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
+body:has(.dv-reader.dv-mushaf-night) .qh-mini small { color: rgba(236, 230, 216, 0.6); }
+/* while the chrome is hidden for reading, the mini player steps aside too */
+body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
