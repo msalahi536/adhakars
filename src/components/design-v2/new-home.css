@@ -293,3 +293,8 @@
 .app-shell.is-design-v2:has(.new-home), .app-shell.is-design-v2:has(.quran-hub) { padding-top: 0; }
 /* the empty score caption wraps like the filled one, clear of the fan */
 .nh-score > span { max-width: calc(168 * var(--nh-unit)); }
+/* On phones the home-indicator inset eats the mockup's gap above the dock, so the score and
+   cards rise by most of that inset (the header stays put) and the cards clear the dock again. */
+.new-home { --nh-lift: calc(env(safe-area-inset-bottom, 0px) * .65); }
+.new-home .nh-hero { top: calc(199 * var(--nh-unit) - var(--nh-lift)); }
+.new-home .nh-grid { top: calc(351 * var(--nh-unit) - var(--nh-lift)); }
