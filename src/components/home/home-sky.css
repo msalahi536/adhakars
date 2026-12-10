@@ -37,3 +37,12 @@ html.dark .home-sky-b, [data-theme="dark"] .home-sky-b { opacity: .3; }
 html.dark .tajweed-fan, [data-theme="dark"] .tajweed-fan { --fan-dark: #C9D1DC; --fan-light: #5E6878; }
 html.dark .tajweed-fan-name, [data-theme="dark"] .tajweed-fan-name { fill: #E6EAF0; }
 html.dark .tajweed-fan-pct, [data-theme="dark"] .tajweed-fan-pct { fill: #9AA4B2; }
+
+/* Quran tone: a slightly deeper, cooler blue sky that fades in gently over the home sky. */
+.home-sky-tint { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s cubic-bezier(.4, 0, .2, 1);
+  background:
+    radial-gradient(60% 34% at 84% 22%, rgba(246, 250, 255, .45) 0%, rgba(246, 250, 255, 0) 75%),
+    linear-gradient(180deg, #CFE4FA 0%, #D9EAFB 24%, #E4F0FC 50%, #EDF5FD 76%, #EEF5FB 100%); }
+.home-sky-tint.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .home-sky-tint { transition: none; } }
+html.dark .home-sky-tint, [data-theme="dark"] .home-sky-tint { background: linear-gradient(180deg, #0B1626 0%, #0F1C30 50%, #132036 100%); }
