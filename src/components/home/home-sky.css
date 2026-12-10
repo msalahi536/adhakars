@@ -14,3 +14,18 @@ html.dark .home-sky, [data-theme="dark"] .home-sky {
     radial-gradient(55% 32% at 84% 25%, rgba(120, 140, 190, .18) 0%, rgba(120, 140, 190, 0) 75%),
     linear-gradient(180deg, #0E1624 0%, #121B2B 45%, #151E2D 100%);
 }
+/* Drifting clouds: two seamless layers (white with soft alpha), slow and calm, fading out above the cards.
+   Each strip holds the tile twice and slides exactly one tile width, so the loop never jumps. */
+.home-sky-clouds { position: absolute; left: 0; right: 0; top: 0; height: 52vh; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 55%, transparent 100%); }
+.home-sky-layer { --h: 30vh; --tile: calc(var(--h) * 2.114); position: absolute; left: 0; height: var(--h);
+  width: calc(100vw + var(--tile)); background-repeat: repeat-x; background-size: auto 100%;
+  animation: home-sky-drift linear infinite; will-change: transform; backface-visibility: hidden; }
+.home-sky-a { --h: 34vh; top: 2vh; background-image: url(/home-sky/clouds-a.webp); opacity: .62; animation-duration: 160s; }
+.home-sky-b { --h: 26vh; top: 14vh; background-image: url(/home-sky/clouds-b.webp); opacity: .9; animation-duration: 95s; animation-direction: reverse; }
+@keyframes home-sky-drift { from { transform: translate3d(calc(-1 * var(--tile)), 0, 0); } to { transform: translate3d(0, 0, 0); } }
+.home-sky.is-paused .home-sky-layer { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .home-sky-layer { animation: none; transform: translate3d(calc(-.3 * var(--tile)), 0, 0); } }
+html.dark .home-sky-a, [data-theme="dark"] .home-sky-a { opacity: .16; }
+html.dark .home-sky-b, [data-theme="dark"] .home-sky-b { opacity: .3; }
