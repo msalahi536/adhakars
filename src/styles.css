@@ -5917,6 +5917,7 @@ html[data-visual-phase="evening"] {
   --new-home-muted: #8a93a0;
   --new-home-bell-ink: #9aa3ae;
   --new-home-hint: #9aa3ae;
+  --new-home-header-caption: #6b7280;
   --new-home-nav-muted: #4b5563;
   --new-home-card: #ffffff;
   --new-home-card-edge: transparent;
@@ -5997,6 +5998,7 @@ html.dark, [data-theme="dark"] {
   --new-home-muted: #9aa6b4;
   --new-home-bell-ink: #9aa3ae;
   --new-home-hint: #9aa6b4;
+  --new-home-header-caption: #9aa6b4;
   --new-home-nav-muted: #b7c0cb;
   --new-home-card: #242b34;
   --new-home-card-edge: transparent;

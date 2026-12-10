@@ -22,8 +22,8 @@ function useHeaderName() {
   return demo ? "Ahmed" : name;
 }
 
-export function PageHeader({ title, subtitle, showName = false, arabicSubtitle = false }: {
-  title: string; subtitle?: string; showName?: boolean; arabicSubtitle?: boolean;
+export function PageHeader({ title, subtitle, caption, showName = false, arabicSubtitle = false }: {
+  title: string; subtitle?: string; caption?: string; showName?: boolean; arabicSubtitle?: boolean;
 }) {
   const name = useHeaderName();
   const initial = profileInitial(name);
@@ -31,6 +31,7 @@ export function PageHeader({ title, subtitle, showName = false, arabicSubtitle =
   return <header className="dv-page-header" data-testid="new-design-page-header">
     <h1>{title}</h1>
     {secondLine && <p className={arabicSubtitle ? "dv-header-arabic" : "dv-header-name"} {...(arabicSubtitle ? { lang: "ar", dir: "rtl" as const } : {})}>{secondLine}</p>}
+    {caption && !secondLine && <p className="dv-header-caption">{caption}</p>}
     <Link to="/app/settings" aria-label="Settings" className="dv-profile-avatar">
       {initial ? <span aria-hidden="true">{initial}</span> : <UserRound size={21} strokeWidth={1.5} aria-hidden="true"/>}
     </Link>

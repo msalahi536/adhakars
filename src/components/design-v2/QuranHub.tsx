@@ -5,19 +5,21 @@ import { BookOpen, Headphones, Mic, Award, Search, SlidersHorizontal, ArrowRight
 import { PageHeader } from "./PageHeader";
 import { toast } from "sonner";
 import { HomeSky } from "@/components/home/HomeSky";
-import { continueReading, type ReadingSpot } from "@/lib/home/home-data";
+import { continueReading, useTajweedToday, type ReadingSpot } from "@/lib/home/home-data";
 import { reciteChaptersOptions, reciteDestinationPage, fetchRecitePage } from "@/lib/recite/data";
 import { useQuranPlayer } from "@/lib/quran-player";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { HUB_TABS, hubTab, hubMatches, validHubLocations, queryJuz, normalizedHubSearch, versesLeft, dismissDown, type HubLocation } from "./quran-hub-rules";
 import { hubJuzOptions, playHubSurah, useHubPlaybackPending } from "./quran-hub-data";
 import { HubRow } from "./HubRow";
+import { recitationCaption } from "./page-header-rules";
 import "./quran-hub.css";
 
 const route = getRouteApi("/app/quran");
 type Destination = { s: number; v?: number; page?: number; name: string; arabic: string; juz?: number; label?: string };
 const modes = [{title:"Read",caption:"Mushaf",icon:BookOpen},{title:"Listen",caption:"Audio",icon:Headphones},{title:"Recite",caption:"Tajweed",icon:Mic},{title:"Memorize",caption:"Hifz Plan",icon:Award}] as const;
 export function QuranHub() {
+  const today = useTajweedToday();
   const chaptersQuery = useQuery(reciteChaptersOptions);
   const chapters = chaptersQuery.data ?? [];
   const juzQuery = useQuery(hubJuzOptions);
@@ -70,7 +72,7 @@ export function QuranHub() {
   return <><HomeSky tone="quran"/><main className="quran-hub" data-testid="quran-hub">
     <div className="qh-page">
       <div className="qh-overview" data-testid="quran-hub-overview">
-      <PageHeader title="Quran"/>
+      <PageHeader title="Quran" caption={recitationCaption(today.verses)}/>
       <section className="qh-continue qh-card" aria-label="Continue reading"><div className="qh-continue-title"><BookOpen/><div><strong>Continue</strong>{spot&&<small>Page {spot.page}</small>}</div></div>
         <div className="qh-resume-copy"><h2>{spot?`${spot.name} · Ayah ${spot.ayah}`:"Start with Al-Fatihah"}</h2>{spot&&<p>{spot.percent??"—"}% read{left!==null&&` · ${left} verses left`}</p>}</div>
         <div className="qh-resume-gauge" aria-hidden="true"><svg viewBox="0 0 53 35"><path d="M3.5 27a23 23 0 0 1 46 0" fill="none" stroke="var(--new-home-track)" strokeWidth="7" strokeLinecap="round"/><path d="M3.5 27a23 23 0 0 1 46 0" fill="none" stroke="var(--new-home-gauge-ink)" strokeWidth="7" strokeLinecap="round" pathLength="100" strokeDasharray={`${spot?.percent??0} 100`}/></svg><strong>{spot?.percent??0}%</strong></div>

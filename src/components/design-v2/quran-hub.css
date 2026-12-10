@@ -10,7 +10,7 @@
 .qh-page { display: flex; flex-direction: column; width: var(--new-design-page-width); height: calc(100% - max(12px,11 * var(--qh-unit)) - 66 * var(--qh-unit)); margin: 0 auto; padding: calc(78 * var(--qh-unit)) calc(20 * var(--qh-unit)) 0; box-sizing: border-box; overflow: visible; }
 .qh-overview { display: contents; }
 .qh-overview > * { flex-shrink: 0; }
-.qh-overview > .dv-page-header { height: calc(49 * var(--qh-unit)); }
+.qh-overview > .dv-page-header { height: calc(68.5 * var(--qh-unit)); }
 .has-design-player .scroll-area { padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
 .qh-card { background: var(--new-home-card); border: 0; border-radius: calc(14 * var(--qh-unit)); box-shadow: var(--qh-card-shadow); overflow: visible; }
 .qh-continue { position: relative; height: calc(144 * var(--qh-unit)); }

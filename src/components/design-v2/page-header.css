@@ -10,6 +10,12 @@
   letter-spacing: calc(-.3 * var(--new-design-unit)); color: var(--new-home-greeting);
 }
 .dv-page-header .dv-header-name { top: calc(27.5 * var(--new-design-unit)); }
+.dv-page-header .dv-header-caption {
+  position: absolute; left: 0; top: calc(31.5 * var(--new-design-unit)); margin: 0;
+  font-family: var(--font-new-home); font-size: calc(15 * var(--new-design-unit));
+  line-height: calc(20 * var(--new-design-unit)); font-weight: 500;
+  letter-spacing: 0; color: var(--new-home-header-caption);
+}
 .dv-page-header .dv-header-arabic {
   position: absolute; left: 0; top: calc(34.5 * var(--new-design-unit)); margin: 0;
   font-family: var(--font-arabic); font-size: calc(18 * var(--new-design-unit));
