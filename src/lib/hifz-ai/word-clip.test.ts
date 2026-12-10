@@ -16,3 +16,9 @@ describe("word clip", () => {
     expect(heardWord(result, "9:9:9")).toBe(false);
   });
 });
+
+test("mistake rows list wrong, skipped and added words in reading order", async () => {
+  const { mistakeRows } = await import("./word-clip");
+  const r = { ...result, extras: [{ atKey: "1:1:1", heard: "x", kind: "extra" }, { atKey: "1:1:1", heard: "x", kind: "extra" }] } as unknown as CheckResult;
+  expect(mistakeRows(r).map(m => `${m.key}${m.added ? "+" : ""}`)).toEqual(["1:1:1+", "1:1:2", "1:1:3"]);
+});

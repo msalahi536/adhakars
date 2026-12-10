@@ -7,8 +7,8 @@ import { findReciter, reciterName, reciterPhoto } from "@/lib/quran";
 import { localReciterPhoto } from "@/lib/reciter-photos";
 import { VoiceBars } from "@/components/quran-voice/VoiceBars";
 import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
-import { createWordClipPlayer, heardWord } from "@/lib/hifz-ai/word-clip";
-import { mistakeCount } from "@/components/recite/ai-feedback";
+import { createWordClipPlayer, heardWord, mistakeRows } from "@/lib/hifz-ai/word-clip";
+import { ADDED_CLIP, mistakeCount } from "@/components/recite/ai-feedback";
 import { useMistakes } from "@/lib/recite/use-mistakes";
 import { clearMistakes } from "@/lib/recite/mistake-log";
 import type { Chapter } from "@/lib/quran";
@@ -133,7 +133,7 @@ export function DvMistakesSheet({ chapters, jump, practise, qari, close }: {
           <div className="dv-mistakes-group-head"><h3>{chapters.find(c => c.id === group.sura)?.name_simple ?? `Surah ${group.sura}`}</h3><button type="button" onClick={() => { const verse = group.verses[0]; if (verse) practise(verse); }}>Practise</button></div>
           {group.entries.map(entry => <div key={entry.key} className="dv-summary-row">
             <button type="button" className="dv-mistake-jump" aria-label={`Go to ayah ${entry.verse}`} onClick={() => jump(entry.verse)}>
-              <strong lang="ar" dir="rtl">{entry.text}</strong><small>{mistakeExplanation({ ...entry, status: entry.kind, expected: "", heard: "" })}</small>{entry.count > 1 && <small className="dv-mistake-repeat">×{entry.count}</small>}
+              <strong lang="ar" dir="rtl">{entry.text}</strong><small>{entry.kind === "added" ? "A word was added before this one" : mistakeExplanation({ ...entry, status: entry.kind, expected: "", heard: "" })}</small>{entry.count > 1 && <small className="dv-mistake-repeat">×{entry.count}</small>}
             </button>
             <div className="dv-summary-buttons"><button type="button" onClick={() => qari(entry.key)}><Volume2 size={13}/>Qari</button></div>
           </div>)}
@@ -160,16 +160,19 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
   again: () => void; close: () => void; qari: (key: string) => void;
 }) {
   const ayat = judgedAyat(result.words), accuracy = sessionAccuracy(result.words, 1);
-  const mistakes = result.words.filter(w => w.status === "wrong" || w.status === "skipped");
+  // wrong, skipped and added words: the same set mistakeCount counts
+  const mistakes = mistakeRows(result);
   const count = mistakeCount(result);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   // exact single-word clips from the decoded recording (lib/hifz-ai/word-clip); decoding starts now
   const player = useMemo(() => createWordClipPlayer(recording, result), [recording, result]);
   useEffect(() => { player.prepare(); return () => player.dispose(); }, [player]);
-  const you = (key: string) => {
-    if (playingKey === key) { player.stop(); setPlayingKey(null); return; }
-    setPlayingKey(key);
-    void player.play(key, () => setPlayingKey(k => (k === key ? null : k))).then(ok => { if (!ok) setPlayingKey(k => (k === key ? null : k)); });
+  const you = (key: string, added: boolean) => {
+    const id = added ? `${key}+` : key;
+    if (playingKey === id) { player.stop(); setPlayingKey(null); return; }
+    setPlayingKey(id);
+    const done = () => setPlayingKey(k => (k === id ? null : k));
+    void player.play(key, done, added ? ADDED_CLIP : undefined).then(ok => { if (!ok) done(); });
   };
   const title = ayat.length ? `${surah(ayat[0]!.sura)} ${ayatRangeLabel(ayat)}` : "Recitation";
   return <DvSheet title={title} close={close} className="dv-summary">
@@ -181,13 +184,13 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
       <span className="is-tip"><i/>{plural(tips.length, "tip", "tips")}</span>
     </div>
     <div className="dv-summary-list">
-      {mistakes.map(w => <section key={w.key} className="dv-summary-row">
-        <div><strong lang="ar" dir="rtl">{w.text}</strong><small>{mistakeExplanation(w)}</small></div>
+      {mistakes.map(m => { const id = m.added ? `${m.key}+` : m.key, heard = heardWord(result, m.key); return <section key={id} className="dv-summary-row">
+        <div><strong lang="ar" dir="rtl">{m.text}</strong><small>{m.added ? "A word was added before this one" : m.word ? mistakeExplanation(m.word) : ""}</small></div>
         <div className="dv-summary-buttons">
-          <button type="button" disabled={!recording || !heardWord(result, w.key)} title={heardWord(result, w.key) ? undefined : "You didn’t say this word"} aria-pressed={playingKey === w.key} onClick={() => you(w.key)}><Volume2 size={13}/>You</button>
-          <button type="button" onClick={() => qari(w.key)}><Volume2 size={13}/>Qari</button>
+          <button type="button" disabled={!recording || !heard} title={heard ? undefined : "You didn’t say this word"} aria-pressed={playingKey === id} onClick={() => you(m.key, m.added)}><Volume2 size={13}/>You</button>
+          <button type="button" onClick={() => qari(m.key)}><Volume2 size={13}/>Qari</button>
         </div>
-      </section>)}
+      </section>; })}
     </div>
     {credited > 0 && <p className="dv-summary-credit"><Check size={14} aria-hidden="true"/>Counts toward your hifz review</p>}
     <div className="dv-summary-actions">
