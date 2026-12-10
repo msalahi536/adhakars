@@ -5,7 +5,8 @@ import { BookOpen, Home, Mic, Bell, Repeat2 } from "lucide-react";
 import { useHomeDemo } from "./design-gate";
 import { DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
 import { HomeSky } from "@/components/home/HomeSky";
-import { adhkarToday, continueReading, countdown, hifzToday, nextSalah, RULE_FAMILIES, RULE_LABELS, useTajweedToday, type NextSalah, type TajweedSummary } from "@/lib/home/home-data";
+import { TajweedFan } from "@/components/home/TajweedFan";
+import { adhkarToday, continueReading, countdown, hifzToday, nextSalah, useTajweedToday, type NextSalah } from "@/lib/home/home-data";
 import { reciteChaptersOptions } from "@/lib/recite/data";
 import { quranIndexOptions } from "@/lib/hifz/program";
 import { loadState, type HifzState } from "@/lib/hifz";
@@ -20,17 +21,6 @@ function MoreIcon() {
 }
 function AdhkarIcon({ evening }: { evening: boolean }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 18h20M6 16a6 6 0 0 1 12 0M12 2v3M3 7l2 2M21 7l-2 2M2 13h2M20 13h2"/><path d={evening ? "M10 5l2 2 2-2" : "M10 7l2-2 2 2"}/></svg>;
-}
-function Fan({ today }: { today: TajweedSummary }) {
-  return <div className="nh-fan" aria-label="Tajweed rules">
-    <svg viewBox="0 0 180 125" aria-hidden="true">{Array.from({ length: 19 }, (_, i) => {
-      const angle = Math.PI - i * Math.PI / 18;
-      const score = today.rules[RULE_FAMILIES[Math.min(4, Math.floor(i / 4))] ?? "makhraj"];
-      const length = score === null ? 25 : 18 + score * .17;
-      return <line key={i} x1={90 + Math.cos(angle) * 33} y1={104 - Math.sin(angle) * 33} x2={90 + Math.cos(angle) * (33 + length)} y2={104 - Math.sin(angle) * (33 + length)} stroke="currentColor" strokeWidth="1.5" opacity={score === null ? .35 : .35 + score / 200} strokeLinecap="round"/>;
-    })}</svg>
-    {RULE_FAMILIES.map((rule, i) => <span className={`nh-rule nh-rule-${i}`} key={rule}>{RULE_LABELS[rule]}<small>{today.rules[rule] === null ? "—" : `${today.rules[rule]}%`}</small></span>)}
-  </div>;
 }
 function Gauge({ value }: { value: number }) {
   return <svg className="nh-gauge" viewBox="0 0 56 34" aria-hidden="true"><path className="nh-gauge-track" d="M4 29a24 24 0 0 1 48 0" fill="none" strokeWidth="7" strokeLinecap="round"/><path d="M4 29a24 24 0 0 1 48 0" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`}/></svg>;
@@ -86,7 +76,7 @@ export function NewHome() {
   return <><HomeSky /><main className="new-home" data-testid="new-home" data-refresh={updated}>
     {demo && <span className="nh-demo-pill">Demo data</span>}
     <header className="nh-header"><h1>Assalamu alaikum{(demo || name) && <><br/>{demo ? "Ahmed" : name}</>}</h1><Link to="/app/settings" hash="reminders" aria-label="Notifications and reminders" className="nh-settings"><Bell size={21} strokeWidth={1.5}/></Link></header>
-    <button className="nh-hero" onClick={() => openReader(true)} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong className={today.accuracy === null ? "nh-score-empty" : ""}>{today.accuracy ?? "—"}<small>%</small></strong><span>{today.accuracy === null ? "Recite to see today's tajweed score" : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><Fan today={today}/></button>
+    <button className="nh-hero" onClick={() => openReader(true)} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong className={today.accuracy === null ? "nh-score-empty" : ""}>{today.accuracy ?? "—"}<small>%</small></strong><span>{today.accuracy === null ? "Recite to see today's tajweed score" : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><span className="nh-fan-wrap"><TajweedFan rules={today.rules}/></span></button>
     <section className="nh-grid" aria-label="Your day">
       <Card title="Continue" icon={<BookOpen size={22} strokeWidth={1.6}/>} tone="sage" onClick={() => openReader()}><span className="nh-value">{spot ? <>{spot.percent ?? "—"}<small>%</small></> : "Start"}</span><span className="nh-caption">{spot ? `${spot.name} · Ayah ${spot.ayah}` : "Open the Quran"}</span><Gauge value={spot?.percent ?? 0}/></Card>
       <Card title="Salah" icon={<MosqueIcon/>} tone="amber" onClick={() => void navigate({ to: "/app/salah" })}><span className="nh-value nh-prayer">{prayerName}{prayerCountdown && <small>in {prayerCountdown}</small>}</span><span className="nh-caption">{prayerTime}</span><span className="nh-dots" aria-label={`${passedPrayers} prayers passed today`}>{[0,1,2,3,4].map(i => <i key={i} className={i < passedPrayers ? "is-filled" : ""}/>)}</span></Card>
