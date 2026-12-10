@@ -121,7 +121,9 @@ export function DvMistakesPill({ mistakes, tips, open }: { mistakes: number; tip
   </button>;
 }
 
-export function DvSummarySheet({ result, recording, tips, surah, again, close, qari }: {
+export function DvSummarySheet({ result, recording, tips, surah, again, close, qari, credited = 0 }: {
+  /** hifz pages this recitation reviewed (recited from memory, see lib/recite/hifz-credit) */
+  credited?: number;
   result: CheckResult; recording: Blob | null; tips: TajweedHint[]; surah: (sura: number) => string;
   again: () => void; close: () => void; qari: (key: string) => void;
 }) {
@@ -161,6 +163,7 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
         </div>
       </section>)}
     </div>
+    {credited > 0 && <p className="dv-summary-credit"><Check size={14} aria-hidden="true"/>Counts toward your hifz review</p>}
     <div className="dv-summary-actions">
       <button type="button" className="dv-outline" onClick={again}>Recite again</button>
       <button type="button" className="dv-primary" onClick={close}>Done</button>
