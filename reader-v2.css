@@ -1,0 +1,313 @@
+/* New-design Quran reader chrome, scoped to .dv-reader (design_v2 only). */
+/* Smooth style: KFGQPC Uthmanic Script Hafs, one file for the whole mushaf text. */
+@font-face {
+  font-family: "UthmanicHafs";
+  src: url("https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");
+  font-display: block;
+}
+.dv-reader {
+  --dv-r-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dv-r-glass: rgba(255, 252, 246, 0.62);
+  --dv-r-glass-border: rgba(255, 255, 255, 0.6);
+  --dv-r-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(40, 30, 10, 0.10);
+  --dv-r-icon: #4b5563;
+  --dv-r-mic: #16202c;
+  --dv-r-mic-ink: #ffffff;
+  --dv-r-header-ink: #111827;
+  --dv-r-header-muted: #6b7280;
+  --dv-r-chip: rgba(255, 255, 255, 0.78);
+  --dv-r-chip-ink: #111827;
+  --dv-r-dot: #7fa393;
+  --dv-header-h: calc(env(safe-area-inset-top, 0px) + 50px);
+  --dv-area-h: calc(100dvh - var(--dv-header-h) - 92px - env(safe-area-inset-bottom, 0px));
+  --dv-frame: rgba(150, 120, 60, 0.35);
+  --dv-hide-bar: rgba(60, 45, 20, 0.10);
+  --dv-page-muted: #8a8478;
+  --dv-marker: rgba(140, 108, 52, 0.92);
+}
+.dv-reader.dv-mushaf-night {
+  --dv-r-glass: rgba(36, 38, 44, 0.55);
+  --dv-r-glass-border: rgba(255, 255, 255, 0.08);
+  --dv-r-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
+  --dv-r-icon: #c9c4b8;
+  --dv-r-mic: #e9e4d8;
+  --dv-r-mic-ink: #14161a;
+  --dv-r-header-ink: #e9e4d8;
+  --dv-r-header-muted: #a39e93;
+  --dv-r-chip: rgba(40, 42, 46, 0.72);
+  --dv-r-chip-ink: #e9e4d8;
+  --dv-frame: rgba(185, 163, 106, 0.30);
+  --dv-hide-bar: rgba(233, 228, 216, 0.10);
+  --dv-page-muted: #8f8a7f;
+  --dv-marker: rgba(185, 163, 106, 0.85);
+}
+.dv-reader.dv-mushaf-white { --dv-frame: rgba(17, 24, 39, 0.12); --dv-page-muted: #9aa3ae; --dv-marker: rgba(75, 85, 99, 0.72); }
+.dv-reader, .dv-reader > div { background: var(--q2-paper) !important; }
+.dv-reader .q2-scroll { top: var(--dv-header-h); background: var(--q2-paper); padding: 0 0 calc(92px + env(safe-area-inset-bottom, 0px)); scroll-padding-top: 0; }
+.dv-reader .q2-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); }
+.dv-reader .q2-bottom:empty { display: none; }
+
+.dv-reader-header {
+  position: absolute; z-index: 6; top: 0; left: 0; right: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px 0 10px; height: var(--dv-header-h); box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  background: color-mix(in srgb, var(--q2-paper) 82%, transparent);
+  backdrop-filter: blur(14px);
+  font-family: var(--font-new-home);
+  transition: opacity 240ms var(--dv-r-ease), transform 240ms var(--dv-r-ease);
+}
+.dv-reader-back { display: flex; align-items: center; gap: 4px; min-width: 0; height: 34px; padding: 0 6px; border-radius: 10px; color: var(--dv-r-header-ink); font: 600 15px/20px var(--font-new-home); }
+.dv-reader-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-reader-location { font: 500 12px/16px var(--font-new-home); color: var(--dv-r-header-muted); white-space: nowrap; }
+
+.dv-score-row { position: absolute; z-index: 7; left: 50%; translate: -50% 0; top: calc(env(safe-area-inset-top, 0px) + 14px); display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.dv-score-row > * { pointer-events: auto; }
+.dv-score-row:empty { display: none; }
+.dv-mistakes-pill {
+  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--dv-r-chip); backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--dv-r-glass-border); box-shadow: 0 4px 14px rgba(16, 24, 40, 0.08);
+  color: var(--dv-r-chip-ink); font: 600 12.5px/1 var(--font-new-home); transition: transform 120ms ease;
+}
+.dv-mistakes-pill:active { transform: scale(.95); }
+.dv-mistakes-pill i { width: 7px; height: 7px; border-radius: 50%; background: #e0525e; }
+.dv-mistakes-pill b { font-weight: 600; color: #b8902f; }
+.dv-mushaf-night .dv-mistakes-pill b { color: #d8b866; }
+.dv-score-chip {
+  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px;
+  background: var(--dv-r-chip); backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--dv-r-glass-border); box-shadow: 0 4px 14px rgba(16, 24, 40, 0.08);
+  color: var(--dv-r-chip-ink); font: 700 13px/1 var(--font-new-home); font-variant-numeric: tabular-nums;
+}
+.dv-score-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--dv-r-dot); animation: dv-pulse 1.6s ease-in-out infinite; }
+@keyframes dv-pulse { 50% { opacity: .35; transform: scale(.8); } }
+
+.dv-reader-bar {
+  position: absolute; z-index: 6; left: 50%; translate: -50% 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  width: min(calc(100% - 40px), 350px); height: 66px;
+}
+.dv-reader-glass {
+  position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center;
+  padding: 0 10px; border-radius: 33px;
+  background: var(--dv-r-glass); backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--dv-r-glass-border); box-shadow: var(--dv-r-glass-shadow);
+}
+.dv-reader-glass { transition: opacity 240ms var(--dv-r-ease), transform 240ms var(--dv-r-ease); }
+.dv-mushaf-night .dv-reader-glass { backdrop-filter: blur(22px) saturate(150%); }
+.dv-reader-glass > button { display: grid; place-items: center; height: 46px; border-radius: 23px; color: var(--dv-r-icon); transition: transform 120ms ease, background-color 120ms ease; }
+.dv-reader-glass > button:active { transform: scale(.94); }
+.dv-reader-glass > button:focus-visible, .dv-reader-mic:focus-visible, .dv-reader-back:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 2px; }
+.dv-aa { font: 600 19px/1 var(--font-new-home); letter-spacing: -.3px; }
+.dv-reader-mic {
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 60px; height: 60px; translate: -50% calc(-50% - 6px);
+  display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 30px;
+  background: var(--dv-r-mic); color: var(--dv-r-mic-ink);
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.22);
+  transition: width 320ms var(--dv-r-ease), translate 320ms var(--dv-r-ease), transform 120ms ease;
+}
+.dv-reader-mic:active { transform: scale(.95); }
+.dv-reader-mic:disabled { opacity: .7; }
+.dv-reader-bar.is-reciting .dv-reader-glass { opacity: 0; transform: scale(.96); pointer-events: none; }
+.dv-reader-bar.is-reciting .dv-reader-mic { width: 132px; height: 52px; translate: -50% -50%; padding: 0 16px; justify-content: space-between; }
+.dv-mic-wave { display: flex; height: 22px; align-items: center; }
+.dv-mic-wave .qv-bars, .dv-mic-wave > * { color: var(--dv-r-mic-ink); height: 22px; }
+.dv-mic-stop { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--dv-r-mic-ink) 18%, transparent); }
+
+/* immersion: header + bar fade together; while reciting only the mic pill stays */
+.dv-reader:not(.q2-chrome-visible) .dv-reader-header, .dv-reader.dv-is-reciting .dv-reader-header { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.dv-reader:not(.q2-chrome-visible):not(.dv-is-reciting) .dv-reader-bar { opacity: 0; pointer-events: none; }
+.dv-reader-bar { transition: opacity 240ms var(--dv-r-ease); }
+body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visibility: hidden; }
+
+/* sheets */
+.dv-sheet { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; transform: none !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important;
+  box-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08), 0 6px 14px -4px rgba(15,23,42,.12), 0 -8px 30px rgba(15,23,42,.08) !important;
+  padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important; gap: 0 !important; display: block !important; }
+.dv-sheet * { font-family: var(--font-new-home); }
+.dv-sheet [lang="ar"] { font-family: var(--font-arabic); }
+.dv-sheet > button[data-slot="dialog-close"], .dv-sheet > button.absolute { display: none; }
+.dv-sheet-grabber { display: block; width: 36px; height: 4px; border-radius: 2px; background: #e5e7eb; margin: 0 auto 12px; }
+.dv-sheet-title { font: 700 17px/22px var(--font-new-home) !important; margin: 0 0 6px; }
+.dv-sheet h3 { font: 600 12.5px/16px var(--font-new-home) !important; color: #6b7280; margin: 14px 0 8px !important; }
+.dv-theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dv-theme { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0 8px; border-radius: 12px; border: 1px solid #e5e7eb; font: 500 12px/1 var(--font-new-home); }
+.dv-theme-paper { background: #fbf7ee; color: #1b1b1b; }
+.dv-theme-white { background: #ffffff; color: #111827; }
+.dv-theme-night { background: #14161a; color: #e9e4d8; border-color: #14161a; }
+.dv-theme.is-on { border-color: #7fa393; box-shadow: 0 0 0 1px #7fa393; }
+.dv-theme-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .55; }
+.dv-theme.is-on .dv-theme-dot { background: #7fa393; border-color: #7fa393; color: #fff; opacity: 1; }
+.dv-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 10px; background: #f1f3f5; }
+.dv-mode-row button { padding: 7px 0; border-radius: 8px; font: 600 13px/16px var(--font-new-home); color: #374151; }
+.dv-mode-row button small { display: block; font: 500 10px/13px var(--font-new-home); color: #9aa3ae; }
+.dv-mode-row button.is-on { background: #16202c; color: #fff; }
+.dv-mode-row button.is-on small { color: rgba(255,255,255,.65); }
+.dv-toggle { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font: 500 13.5px/18px var(--font-new-home); border-bottom: 1px solid #f1f3f5; }
+.dv-toggle [role="switch"][data-state="checked"] { background: #7fa393; }
+.dv-size { padding: 12px 0 4px; }
+.dv-size-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 8px; font: 600 13.5px/18px var(--font-new-home); }
+.dv-size-preview { font-family: var(--font-arabic); color: #1b1b1b; line-height: 1.3; max-width: 55%; overflow: hidden; white-space: nowrap; }
+.dv-reciter-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; font: 600 13.5px/18px var(--font-new-home); text-align: left; }
+.dv-reciter-row > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-reciter-photo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: #eef2f6; font: 700 10px/1 var(--font-new-home); flex: none; }
+.dv-reciter-photo img { width: 100%; height: 100%; object-fit: cover; }
+.dv-action-list { display: grid; gap: 6px; margin-top: 8px; }
+.dv-action-list button { display: grid; grid-template-columns: 24px minmax(0,1fr) 16px; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #f6f7f9; text-align: left; font: 600 14px/18px var(--font-new-home); color: #111827; }
+.dv-action-list small { display: block; font: 500 12px/16px var(--font-new-home); color: #6b7280; }
+.dv-summary-score { font: 700 44px/1 var(--font-new-home); letter-spacing: -1px; margin: 10px 0 4px; }
+.dv-summary-label { font: 500 12.5px/16px var(--font-new-home); color: #6b7280; margin: 0; }
+.dv-summary-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
+.dv-summary-chips span { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 999px; background: #f1f3f5; font: 600 11.5px/1 var(--font-new-home); color: #374151; }
+.dv-summary-chips i { width: 7px; height: 7px; border-radius: 50%; }
+.dv-summary-chips .is-mistake { background: #fdecee; color: #b4232f; } .dv-summary-chips .is-mistake i { background: #d9434f; }
+.dv-summary-chips .is-tip { background: #fbf3de; color: #8a6514; } .dv-summary-chips .is-tip i { background: #d4a537; }
+.dv-summary-list { max-height: 36dvh; overflow-y: auto; }
+.dv-summary-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f1f3f5; }
+.dv-summary-row strong { display: block; font-family: var(--font-arabic); font-size: 20px; line-height: 1.4; color: #c43b48; text-align: left; }
+.dv-summary-row small { display: block; font: 500 11.5px/15px var(--font-new-home); color: #6b7280; }
+.dv-summary-buttons { display: flex; gap: 6px; }
+.dv-summary-buttons button { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #e5e7eb; font: 600 11.5px/1 var(--font-new-home); color: #374151; }
+.dv-summary-buttons button:disabled { opacity: .45; }
+.dv-summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.dv-summary-actions button { height: 44px; border-radius: 12px; font: 700 14px/1 var(--font-new-home); }
+.dv-outline { border: 1px solid #d1d5db; color: #111827; }
+.dv-primary { background: #16202c; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .dv-reader-header, .dv-reader-glass, .dv-reader-mic, .dv-reader-bar { transition: none; }
+  .dv-score-chip i { animation: none; }
+}
+
+/* printed-mushaf pages */
+.dv-reader .q2-page.dv-page { display: flex; flex-direction: column; height: var(--dv-area-h); min-height: 0; max-width: 560px; margin: 0 auto; padding: 10px 16px 0; background: transparent; }
+.dv-reader .q2-paged .q2-page.dv-page { height: var(--dv-area-h); }
+.dv-reader .q2-scroll:not(.q2-paged) .q2-page.dv-page { margin-bottom: 24px; }
+.dv-page-frame { position: relative; flex: 1; min-height: 0; border: 1px solid var(--dv-frame); border-radius: 6px; padding: 18px 9px 14px; }
+.dv-page-frame::before { content: ""; position: absolute; inset: 3px; border: .5px solid var(--dv-frame); border-radius: 4px; pointer-events: none; }
+.dv-page-corner { position: absolute; top: 6px; font: 500 9px/1 var(--font-new-home); color: var(--dv-page-muted); letter-spacing: .2px; }
+.dv-corner-juz { left: 10px; }
+.dv-corner-surah { right: 10px; font-family: var(--font-arabic); font-size: 11px; }
+.dv-reader .dv-page .q2-page-body { display: grid; grid-template-rows: repeat(15, minmax(0, 1fr)); height: 100%; min-height: 0; padding: 0; gap: 0; }
+.dv-reader .dv-page .q2-line { min-height: 0; height: 100%; line-height: 1; overflow: visible; border: 0; padding: 0 6px; display: flex; align-items: center; }
+.dv-reader .dv-page .q2-line[data-dv-short] { gap: .18em; }
+.dv-reader .dv-page .q2-cartouche { height: 100%; min-height: 0; padding: 2px 0; }
+.dv-reader .dv-page .q2-cartouche .q2-opening-cartouche { height: 100%; max-height: 42px; width: 96%; }
+.dv-reader .dv-page .q2-cartouche .q2-opening-cartouche > span { font-size: min(22px, calc(var(--dv-area-h) / 34)); }
+.dv-reader .dv-page .q2-basmala { min-height: 0; height: 100%; font-size: min(22px, calc(var(--dv-area-h) / 32)); line-height: 1; display: flex; align-items: center; justify-content: center; }
+.dv-reader .dv-page.q2-opening { padding: 10px 16px 0; min-height: 0; margin-bottom: 0; justify-content: flex-start; }
+.dv-reader .dv-page.q2-opening .q2-page-body { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; }
+.dv-reader .dv-page.q2-opening .q2-line { height: auto; min-height: 0; flex: 0 0 auto; padding: .28em 6px; line-height: 1.5; justify-content: center; }
+.dv-reader .dv-page.q2-opening .q2-opening-cartouche { width: 88%; height: 40px; margin: 0 auto 10px; }
+.dv-reader .dv-page.q2-opening .q2-opening-cartouche > span { font-size: 22px; line-height: 40px; }
+.dv-reader .dv-page.q2-opening .q2-basmala { height: auto; min-height: 0; font-size: 22px; line-height: 1.6; margin-bottom: 4px; }
+.dv-reader .dv-page.q2-opening .q2-opening-marker { width: 24px; height: 24px; font-size: 13px; }
+.dv-page-number { display: flex; justify-content: center; align-items: center; height: 22px; flex: none; margin-top: 2px; }
+.dv-page-number span { display: grid; place-items: center; min-width: 30px; height: 18px; padding: 0 8px; border-radius: 9px; border: .5px solid var(--dv-frame); font: 500 11px/1 var(--font-new-home); color: var(--dv-page-muted); }
+.dv-page-number span::before, .dv-page-number span::after { content: none; }
+
+/* hide words: soft bars in place */
+.dv-reader .dv-page .q2-concealed { border-bottom: 0 !important; background: var(--dv-hide-bar) !important; border-radius: .3em !important; }
+.dv-reader .dv-page .q2-concealed[data-peek="on"] { background: transparent !important; }
+
+/* the app-wide mini player stays out of the reader */
+body:has(.dv-reader) .qh-mini { display: none !important; }
+
+/* Go to sheet, Quran Hub style */
+.dv-goto { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; transform: none !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+.dv-goto, .dv-goto *:not(.q2-surah-name):not(.q2-surah-name *) { font-family: var(--font-new-home); }
+.dv-goto small { color: #6b7280 !important; }
+.dv-reader .q2-reveal { display: none; }
+.dv-goto h2 { font: 700 17px/22px var(--font-new-home) !important; }
+.dv-goto h3 { font: 600 12.5px/16px var(--font-new-home) !important; color: #6b7280; margin: 12px 0 8px !important; }
+.dv-goto .q2-juz-scrubber { display: none !important; }
+.dv-goto .q2-recent { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.dv-goto .q2-recent > button { flex: none; height: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border-radius: 12px; border: 0; background: #f4f6f8; color: #111827; font-weight: 600; font-size: 13px; box-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08); }
+.dv-goto .q2-recent small { font-size: 11px; color: #6b7280; }
+.dv-goto .q2-segments { display: flex; gap: 8px; margin: 12px 0 10px; background: none; padding: 0; }
+.dv-goto .q2-segments > button { height: 26px; padding: 0 12px; border-radius: 999px; background: #e0e8ef; color: #374151; font: 600 12.5px/1 var(--font-new-home); box-shadow: none; }
+.dv-goto .q2-segments > button[class*="bg-primary"] { background: #16202c; color: #fff; }
+.dv-goto .q2-search { height: 36px; border-radius: 18px; border: 1px solid #cdd3d9; background: #fff; padding: 0 12px; display: flex; align-items: center; gap: 8px; }
+.dv-goto .q2-search input { font-size: 13.5px; background: transparent; }
+.dv-goto .q2-search svg { width: 14px; height: 14px; color: #9aa3ae; }
+.dv-goto .q2-nav-list { margin-right: 0 !important; padding-right: 0 !important; }
+.dv-goto .q2-juz-heading { color: #6b7280; background: transparent !important; font-weight: 600; font-size: 12.5px; }
+.dv-goto .q2-nav-row { color: #111827; background: transparent !important; border-bottom: 1px solid #eef1f4; border-radius: 0; }
+.dv-goto .q2-nav-row small { color: #6b7280; }
+.dv-goto .q2-number { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: #6b7280; background: #eef2f6; border-radius: 8px; font-size: 11.5px; font-weight: 600; }
+.dv-goto .q2-nav-row svg, .dv-goto .q2-juz-heading svg { color: #9aa3ae; }
+
+/* SurahBanner: one line slot, full frame inner width (shrinks only if the slot is too short) */
+.dv-reader .dv-page .q2-cartouche { display: flex; align-items: center; justify-content: center; padding: 0; overflow: visible; }
+.dv-reader .dv-page .q2-cartouche { container-type: size; }
+.dv-reader .dv-page .q2-cartouche .dv-surah-banner { width: min(100%, calc(100cqh * 2576 / 365)); }
+.dv-reader .dv-page.q2-opening .dv-surah-banner { width: 100%; margin: 0 auto 10px; flex: none; }
+
+/* Frameless full-width pages (overrides the earlier frame rules) */
+.dv-reader .q2-page.dv-page, .dv-reader .dv-page.q2-opening { padding: 8px 14px 8px; max-width: none; }
+.dv-page-frame { border: 0; border-radius: 0; padding: 0; }
+.dv-page-frame::before { content: none; }
+.dv-reader .dv-page .q2-page-body { display: flex; flex-direction: column; }
+.dv-reader .dv-page:not(.q2-opening) .q2-page-body > * { flex: 1 1 0; }
+.dv-reader .dv-page .q2-line { padding: 0; }
+.dv-reader .dv-page .q2-page-body > .q2-cartouche { container-type: normal; flex: 1.6 1 0; max-height: calc(100% / 15 * 1.6); padding: 0; }
+.dv-reader .dv-page .q2-cartouche .dv-surah-banner, .dv-reader .dv-page.q2-opening .dv-surah-banner { width: 100%; flex: none; }
+.dv-reader .dv-page.q2-opening .dv-surah-banner { margin: 0 0 6px; }
+.dv-reader .dv-page.q2-opening .q2-line { padding: .28em 0; }
+.dv-page-number { height: 14px; margin-top: 4px; }
+.dv-page-number span { border: 0; padding: 0; height: auto; min-width: 0; border-radius: 0; background: none; font: 500 11px/1 var(--font-new-home); color: var(--dv-page-muted); }
+
+/* ---- mushaf text style: each line is one continuous run, never spread word by word ---- */
+.dv-run { display: block; width: 100%; white-space: nowrap; text-align: center; text-align-last: center; line-height: 1.5; }
+.dv-style-smooth .dv-run { text-align: justify; text-align-last: justify; }
+.dv-reader .dv-page .q2-line[data-dv-short] .dv-run { text-align: center; text-align-last: center; }
+/* while fitting, nothing is stretched: a short line must show its own natural width */
+.dv-reader .dv-page .q2-page-body[data-dv-fitting] .dv-run { text-align: center !important; text-align-last: center !important; }
+/* the end-of-ayah sign is text in the same font, in the theme's muted gold */
+.dv-ayah-mark { display: inline-block; font-family: "UthmanicHafs", var(--font-arabic); font-size: 1em; line-height: 1; color: var(--dv-marker); white-space: nowrap; }
+.dv-style-smooth .q2-basmala { font-family: "UthmanicHafs", var(--font-arabic); }
+
+/* ---- tajweed groups colour the words (Dar al-Ma'rifah palette from :root) ---- */
+.dv-reader .dv-page .q2-word { color: var(--rc-word-tajweed, inherit) !important; }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-necessary { --rc-word-tajweed: var(--tj-necessary); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-obligatory { --rc-word-tajweed: var(--tj-obligatory); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-permissible { --rc-word-tajweed: var(--tj-permissible); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-normal { --rc-word-tajweed: var(--tj-normal); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-ghunnah { --rc-word-tajweed: var(--tj-ghunnah); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-qalqalah { --rc-word-tajweed: var(--tj-qalqalah); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-silent { --rc-word-tajweed: var(--tj-silent); }
+/* the live recitation marks always outrank a tajweed colour */
+.dv-reader .dv-page .q2-word.q2-wrong, .dv-reader .dv-page .q2-word.q2-skipped { color: var(--q2-error) !important; }
+.dv-reader .dv-page .q2-word.q2-recited, .dv-reader .dv-page .q2-word.q2-current { color: var(--q2-live-ink) !important; }
+.dv-reader .dv-page .q2-word.q2-tip { color: var(--q2-tip) !important; }
+
+/* Night tajweed: same hues as the standard palette, lighter and softer for the dark page. */
+.dv-reader.dv-mushaf-night {
+  --tj-necessary: oklch(0.66 0.15 25);
+  --tj-obligatory: oklch(0.72 0.17 27);
+  --tj-permissible: oklch(0.78 0.14 55);
+  --tj-normal: oklch(0.82 0.11 85);
+  --tj-ghunnah: oklch(0.76 0.13 145);
+  --tj-qalqalah: oklch(0.76 0.11 235);
+  --tj-silent: oklch(0.58 0 0);
+}
+
+/* Mockup geometry (390pt): 22pt side margins, 40pt line pitch, muted gold ayah circles. */
+.dv-reader {
+  --dv-unit: calc(min(100vw, 480px) / 390);
+  --dv-pitch: min(calc(40 * var(--dv-unit)), calc((var(--dv-area-h) - 34px) / 15));
+}
+.dv-reader.dv-mushaf-night { --dv-marker: #b9a36a; --dv-gap-line: rgba(233, 228, 216, 0.10); }
+.dv-reader { --dv-gap-line: rgba(60, 45, 20, 0.10); }
+.dv-reader .q2-page.dv-page, .dv-reader .dv-page.q2-opening { padding-left: calc(22 * var(--dv-unit)); padding-right: calc(22 * var(--dv-unit)); }
+.dv-reader .dv-page .q2-page-body { flex: none; height: calc(15 * var(--dv-pitch)); margin-block: auto; }
+.dv-reader .dv-page:not(.q2-opening) .q2-page-body > .q2-line { flex: 1 1 0; }
+.dv-reader .dv-page .q2-line[data-dv-landed] { background: color-mix(in srgb, var(--dv-marker) 16%, transparent); border-radius: 6px; transition: background-color 400ms ease; }
+
+/* Scroll mode: pages only as tall as their content, 20pt gaps holding the page number between thin rules. */
+.dv-reader .q2-scroll:not(.q2-paged) .q2-page.dv-page { height: auto; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page .q2-page-body { margin-block: 0; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page.q2-opening .q2-page-body { height: auto; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page-number { height: 20px; margin: 0; gap: 10px; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page-number::before, .dv-reader .q2-scroll:not(.q2-paged) .dv-page-number::after { content: ""; flex: 1; height: 1px; background: var(--dv-gap-line); }
+.dv-reader .q2-paged .q2-page.dv-page { padding-top: 12px; }
+.dv-reader .dv-page.q2-opening .dv-run { text-align: center !important; text-align-last: center !important; }
