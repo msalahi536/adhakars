@@ -69,7 +69,7 @@
       let natural = extent(l);
       const inner = l.clientWidth;
       if (smooth && natural > inner + 0.5) {
-        const own = Math.max(0.95, inner / natural * 0.998);
+        const own = Math.max(0.92, inner / natural * 0.97);
         l.style.setProperty("--q2-glyph-size", `${size * own}px`);
         natural = extent(l);
         const gaps = l.querySelectorAll(".q2-word,.dv-ayah-mark").length - 1;
