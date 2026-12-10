@@ -8,3 +8,8 @@
 - Home demo fixtures are display-only and gated by home_demo after hydration; reader actions use actual saved history, so sample data never enters progress writers.
 - Settings and URL demo controls share one device-flag writer and change event so the visible switch and Home always agree.
 - AppLayout owns NewDock across the four experimental tabs; route-derived selection and one transform-animated pill preserve motion through navigation without changing the legacy dock.
+- QuranHub consumes authentic source/query contracts and device history, with collection/search state in the Quran URL; protected Home, recite and Quran-player modules remain read-only.
+- AppLayout owns NewQuranMiniPlayer for all design-opted-in app routes, subscribing to the existing player and reserving scrolling clearance so playback and controls survive page changes.
+- The mini player's hydrated body portal stays above the body-portaled reader but below reader dialogs; keeping React ownership in AppLayout preserves it across navigation.
+- Hidden playback loads through a cancellable adapter without autoplay, then starts only the current request; stop invalidates pending work without editing the protected player.
+- Verse destinations omit initialPage so the existing reader lands on the verse; only page-grid actions pass explicit page navigation, avoiding shared-page surah mislandings.

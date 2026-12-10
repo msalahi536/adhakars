@@ -5942,6 +5942,25 @@ html[data-visual-phase="evening"] {
   --new-home-active-shadow: 0 6px 14px rgb(22 32 44 / .22);
   --new-home-shadow: 0 0 0 1px rgb(30 41 59 / .03), 0 2px 6px rgb(30 41 59 / .06), 0 10px 24px rgb(30 41 59 / .1), 0 24px 48px -12px rgb(30 41 59 / .12);
 }
+
+:root {
+  --qh-secondary: #6b7280;
+  --qh-pill: #f1f4f7;
+  --qh-chip: #e9eef3;
+  --qh-search: rgb(255 255 255 / .7);
+  --qh-search-edge: rgb(17 24 39 / .08);
+  --qh-divider: #e6e8eb;
+  --qh-mini: rgb(255 255 255 / .92);
+}
+html.dark, [data-theme="dark"] {
+  --qh-secondary: #b7c0cb;
+  --qh-pill: #343d49;
+  --qh-chip: #343d49;
+  --qh-search: rgb(36 43 52 / .85);
+  --qh-search-edge: rgb(255 255 255 / .12);
+  --qh-divider: #3b444f;
+  --qh-mini: rgb(36 43 52 / .96);
+}
 html.dark, [data-theme="dark"] {
   --new-home-ink: #edf1f5;
   --new-home-greeting: #edf1f5;

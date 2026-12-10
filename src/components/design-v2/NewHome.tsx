@@ -68,7 +68,7 @@ export function NewHome() {
   const prayerCountdown = demo ? "1h 12m" : salah ? countdown(salah.inMinutes) : null;
   const prayerTime = demo ? "3:24 PM" : salah ? salah.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Set your location";
   const passedPrayers = demo ? 3 : salah?.passedToday ?? 0;
-  const openReader = (smart = false) => void navigate({ to: "/app/quran", search: { s: realSpot?.surah ?? 1, v: realSpot?.ayah ?? 1, ...(realSpot ? { page: realSpot.page } : {}), ...(smart ? { voice: "smart" as const } : {}) } });
+  const openReader = (smart = false) => void navigate({ to: "/app/quran", search: { s: realSpot?.surah ?? 1, v: realSpot?.ayah ?? 1, ...(smart ? { voice: "smart" as const } : {}) } });
   return <><HomeSky /><main className="new-home" data-testid="new-home" data-refresh={updated}>
     {demo && <span className="nh-demo-pill">Demo data</span>}
     <header className="nh-header"><h1>Assalamu alaikum{(demo || name) && <><br/>{demo ? "Ahmed" : name}</>}</h1><Link to="/app/settings" hash="reminders" aria-label="Notifications and reminders" className="nh-settings"><Bell size={21} strokeWidth={1.5}/></Link></header>

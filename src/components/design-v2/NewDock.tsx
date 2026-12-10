@@ -23,7 +23,7 @@ export function NewDock() {
   };
   const openReader = () => {
     const spot = continueReading(chapters);
-    void navigate({ to: "/app/quran", search: { s: spot?.surah ?? 1, v: spot?.ayah ?? 1, ...(spot ? { page: spot.page } : {}), voice: "smart" } });
+    void navigate({ to: "/app/quran", search: { s: spot?.surah ?? 1, v: spot?.ayah ?? 1, voice: "smart" } });
   };
   const icons = [<Home key="home" size={23} strokeWidth={1.5}/>, <BookOpen key="quran" size={23} strokeWidth={1.5}/>, <MosqueIcon key="salah" size={24} strokeWidth={1.5}/>, <MoreIcon key="more"/>];
   return <footer className="nh-dock" data-testid="new-design-dock">

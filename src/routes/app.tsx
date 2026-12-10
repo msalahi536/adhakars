@@ -5,8 +5,11 @@ import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/re
 import { BottomNav } from "@/components/BottomNav";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
 import { NewDock } from "@/components/design-v2/NewDock";
+import { NewQuranMiniPlayer } from "@/components/design-v2/NewQuranMiniPlayer";
+import { useQuranPlayer } from "@/lib/quran-player";
 import { dockTab } from "@/components/design-v2/dock-rules";
 import "@/components/design-v2/new-home.css";
+import "@/components/design-v2/quran-hub.css";
 import { SettingsButton } from "@/components/SettingsButton";
 const WhatsNewDialog = lazy(() => import("@/components/WhatsNewDialog").then((m) => ({ default: m.WhatsNewDialog })));
 import { AdhanEnabledNotice } from "@/components/AdhanEnabledNotice";
@@ -78,6 +81,9 @@ function AppLayout() {
   const design = useDesignV2();
   const newHome = design.enabled && (pathname === "/app" || pathname === "/app/");
   const newDock = design.enabled && dockTab(pathname) !== null;
+  const search = useRouterState({select: state => state.location.search});
+  const newHub = design.enabled && pathname === "/app/quran" && !(search as {s?:number;voice?:string;view?:string}).s && !(search as {voice?:string}).voice && !(search as {view?:string}).view;
+  const quranPlayback = useQuranPlayer();
   
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
@@ -355,7 +361,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${newHome ? "is-design-v2" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
+    <div className={`app-shell ${newHome || newHub ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
       <div
         className="app-background app-background-morning"
         style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}
@@ -367,10 +373,11 @@ function AppLayout() {
         aria-hidden="true"
       />
       <div className="app-content-frame">
-        {showSettings && !newHome && <SettingsButton />}
+        {showSettings && !newHome && !newHub && <SettingsButton />}
         <Outlet />
       </div>
-      {!newHome && <><QuranMiniPlayer /><RecitationMiniPlayer /></>}
+      {design.enabled ? <NewQuranMiniPlayer /> : <QuranMiniPlayer />}
+      {!newHome && <RecitationMiniPlayer />}
       {newDock ? <NewDock /> : <BottomNav />}
       <AdhanPlayer
         visible={adhan.visible}

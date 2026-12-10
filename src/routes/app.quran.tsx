@@ -23,8 +23,9 @@ import { useQuranV2 } from "@/lib/quran-v2";
 import { UnifiedReader } from "@/components/quran-v2/UnifiedReader";
 import { completedReading } from "@/components/quran-v2/reader-rules";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { QuranHub } from "@/components/design-v2/QuranHub";
 
-type Search = { s?: number; v?: number; view?: "reciters"; tab?: "all"; voice?: "follow" | "search" | "mushaf" | "smart"; page?: number };
+type Search = { s?: number; v?: number; view?: "reciters"; tab?: "all"; voice?: "follow" | "search" | "mushaf" | "smart"; page?: number; hubQ?: string; hubTab?: string; hubFilter?: string };
 
 export const Route = createFileRoute("/app/quran")({
   validateSearch: (q: Record<string, unknown>): Search => {
@@ -39,6 +40,9 @@ export const Route = createFileRoute("/app/quran")({
     if (q.voice === "smart") out.voice = "smart";
     const page = Number(q.page);
     if (Number.isInteger(page) && page >= 1 && page <= 604) out.page = page;
+    if (typeof q["hubQ"] === "string") out.hubQ = q["hubQ"];
+    if (typeof q["hubTab"] === "string") out.hubTab = q["hubTab"];
+    if (typeof q["hubFilter"] === "string") out.hubFilter = q["hubFilter"];
     return out;
   },
   head: () => ({
@@ -104,6 +108,7 @@ function QuranPage() {
   if ((v2.enabled || design.enabled) && view !== "reciters" && (s || voice)) return <UnifiedReader key={`${s??1}:${v??1}:${voice??"read"}`} chapterId={s??1} verse={v} initialPage={page} initialMode={voice==="follow"?"follow":voice==="search"?"search":voice==="smart"?"smart":undefined} back={()=>void navigate({to:"/app/quran",search:{}})}/>;
   if (voice) return beta.enabled && voice !== "smart" ? <QuranVoice key={`${voice}:${page??1}`} mode={voice} initialPage={page} /> : null;
   if (view === "reciters") return <ReciterPicker back={s} tab={tab} />;
+  if (design.enabled && !s) return <QuranHub />;
   return s ? <Reader key={`${s}:${v ?? ""}`} chapterId={s} verse={v} /> : <Home v2={v2.enabled} />;
 }
 
