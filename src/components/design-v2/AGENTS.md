@@ -18,4 +18,4 @@
 
 - The skinny shared mini player reserves its content plus progress height in collection clearance and clips only its own artwork/progress inside its corners; real portraits resolve locally first, then through the existing Quran portrait source before initials.
 
-- Home and Quran Hub use one PageHeader for identical title, subtitle and profile-Settings geometry; shared content width tokens also align the body-portaled mini player with the collection container, so future design pages reuse the same measurements.
+- Home and Quran Hub share PageHeader title/avatar geometry; the Hub scopes its single-line header depth without changing Home, and shared content width tokens align the mini player with the collection container.
