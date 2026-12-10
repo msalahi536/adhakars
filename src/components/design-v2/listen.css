@@ -1,0 +1,90 @@
+@font-face { font-family: QuranSurahNames; src: url("https://quran.com/fonts/quran/surah-names/v1/sura_names.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: UthmanicHafs; src: url("https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2"); font-display: block; }
+.dl-player { --dl-ink: #16202c; --dl-slate: #64748b; position: fixed; inset: 0; left: 0; top: 0; z-index: 310; width: 100%; max-width: none; height: 100dvh; padding: 0; margin: 0; border: 0; border-radius: 0; transform: none; display: block; overflow: hidden; color: var(--dl-ink); background: #eaf2fc; font-family: Mulish, sans-serif; animation: dl-rise 320ms ease-out !important; }
+.dl-player[data-state=closed] { animation: dl-drop 320ms ease-in !important; }
+.dl-player > button:last-child { display: none; }
+.dl-player .home-sky { position: absolute; }
+.dl-player button { cursor: pointer; color: inherit; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; }
+.dl-player button:disabled { cursor: default; opacity: .35; }
+.dl-player button:focus-visible, .dl-player a:focus-visible { outline: 2px solid #7f92a9; outline-offset: 4px; border-radius: 8px; }
+.dl-now { position: relative; z-index: 1; width: min(100%, 480px); height: 100%; margin: auto; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 24px max(28px, env(safe-area-inset-bottom)); overflow-y: auto; transition: opacity 220ms ease; }
+.dl-now.is-covered { opacity: 0; pointer-events: none; }
+.dl-top { height: 56px; min-height: 56px; display: flex; justify-content: space-between; align-items: center; margin: 0 -8px; touch-action: none; }
+.dl-top button { width: 44px; height: 44px; }
+.dl-art { flex: 1; min-height: 235px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; position: relative; padding: 26px 0; }
+.dl-art::before { content: ""; position: absolute; width: 220px; height: 220px; top: 50%; left: 50%; transform: translate(-50%, -65%); background: radial-gradient(circle, rgba(255,255,255,.65), transparent 70%); pointer-events: none; }
+.dl-calligraphy { position: relative; font-family: QuranSurahNames; width: 70.7%; text-align: center; font-size: clamp(60px, 20vw, 96px); line-height: 1.25; color: rgb(22 32 44 / .9); }
+.dl-ornament { width: 120px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgb(22 32 44 / .25); }
+.dl-ornament i { height: 1px; flex: 1; background: currentColor; }
+.dl-player .dl-current { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-align: center; min-height: 38px; font-family: UthmanicHafs, serif; font-size: 20px; line-height: 1.8; color: rgb(22 32 44 / .45); mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+.dl-details { flex-shrink: 0; padding-bottom: 10px; }
+.dl-title { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.dl-title h2 { font-size: 28px; font-weight: 600; line-height: 1.3; min-width: 0; }
+.dl-title button { flex-shrink: 0; width: 36px; height: 44px; }
+.dl-player .dl-reciter { gap: 6px; font-size: 16px; color: var(--dl-slate); min-height: 36px; margin: 4px 0 26px; text-align: left; }
+.dl-progress { height: 20px; position: relative; }
+.dl-progress-track { height: 4px; border-radius: 2px; position: absolute; left: 0; right: 0; top: 8px; background: rgb(22 32 44 / .12); overflow: hidden; }
+.dl-progress-track i { height: 100%; display: block; background: rgb(22 32 44 / .85); border-radius: inherit; }
+.dl-progress-track b { position: absolute; width: 1px; height: 100%; top: 0; background: rgb(22 32 44 / .2); }
+.dl-progress input { position: absolute; width: 100%; inset: 0; appearance: none; background: transparent; margin: 0; cursor: pointer; }
+.dl-progress input::-webkit-slider-thumb { appearance: none; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.dl-progress.is-dragging input::-webkit-slider-thumb { background: var(--dl-ink); }
+.dl-progress input::-moz-range-thumb { width: 6px; height: 6px; border: 0; background: transparent; }
+.dl-progress.is-dragging input::-moz-range-thumb { background: var(--dl-ink); }
+.dl-times { display: flex; justify-content: space-between; align-items: center; color: var(--dl-slate); font-size: 12px; font-variant-numeric: tabular-nums; }
+.dl-controls { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 30px; min-height: 70px; }
+.dl-controls > button { position: relative; width: 48px; height: 64px; opacity: .8; }
+.dl-controls .dl-play { width: 68px; opacity: 1; }
+.dl-controls small { position: absolute; bottom: -1px; font-size: 10px; }
+.dl-player .is-on { opacity: 1; color: #466d91; }
+.dl-bottom { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.dl-bottom button { flex-direction: column; gap: 8px; min-height: 60px; }
+.dl-bottom strong { font-size: 18px; font-weight: 600; line-height: 22px; }
+.dl-bottom small { font-size: 11px; color: var(--dl-slate); }
+body:has(.dl-player) [data-radix-popper-content-wrapper] { z-index: 350 !important; }
+body:has(.dl-player) .q2-sheet, .dl-sheet { z-index: 350; }
+body:has(.dl-player) .q2-sheet { font-family: Mulish, sans-serif; }
+.dl-sheet { position: fixed; left: 50%; top: auto; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; max-height: 75dvh; overflow-y: auto; border-radius: 24px 24px 0 0; border: 0; background: #f6f9fc; color: #16202c; padding: 28px 24px max(24px, env(safe-area-inset-bottom)); font-family: Mulish, sans-serif; }
+.dl-sheet > button:not(:last-child) { display: flex; align-items: center; justify-content: space-between; min-height: 48px; width: 100%; padding: 8px 0; text-align: left; border-bottom: 1px solid rgb(22 32 44 / .07); cursor: pointer; }
+.dl-sheet button:disabled { opacity: .4; }
+.dl-stepper { display: flex; align-items: center; gap: 12px; }
+.dl-stepper label { flex: 1; }
+.dl-stepper input { width: 46px; text-align: center; border-radius: 8px; padding: 8px 0; background: #e8eef4; }
+.dl-stepper button { width: 32px; height: 40px; display: grid; place-items: center; }
+.dl-queue-note { font-size: 13px; color: #64748b; }
+.dl-queue-arabic { display: block; width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 20px UthmanicHafs, serif; }
+.dl-follow { position: absolute; z-index: 2; inset: 0; background: rgb(145 172 201 / .12); animation: dl-fade 220ms ease; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+.dl-follow-top { min-height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 14px; width: min(100%, 600px); align-self: center; }
+.dl-follow-top > button { width: 32px; height: 44px; flex-shrink: 0; }
+.dl-follow-top > span { min-width: 0; flex: 1; font-size: 13px; color: var(--dl-slate); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-segments { display: flex; flex-shrink: 0; border-radius: 20px; height: 28px; padding: 2px; background: rgb(255 255 255 / .45); backdrop-filter: blur(12px); }
+.dl-segments button { border-radius: 20px; padding: 0 9px; font-size: 11px; }
+.dl-segments button[aria-pressed=true] { background: white; box-shadow: 0 1px 4px rgb(22 32 44 / .1); }
+.dl-lyrics { flex: 1; min-height: 0; overflow-y: auto; padding: 22vh 24px 45vh; mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 87%, transparent); overscroll-behavior: contain; scrollbar-width: none; }
+.dl-ayah { max-width: 560px; margin: 0 auto 34px; text-align: center; color: rgb(22 32 44 / .25); }
+.dl-player .dl-ayah-text { display: block; width: 100%; font-family: UthmanicHafs, serif; font-size: 28px; line-height: 1.9; color: inherit; text-align: center; transition: color 220ms ease, font-size 220ms ease; }
+.dl-player .dl-ayah-text:disabled { opacity: 1; }
+.dl-ayah.is-current { color: var(--dl-ink); }
+.dl-ayah.is-current .dl-ayah-text { font-size: 34px; }
+.dl-ayah .is-word { background: #e3eef9; border-radius: 8px; box-decoration-break: clone; padding: 2px 3px; }
+.dl-ayah .is-later { color: rgb(22 32 44 / .45); }
+.dl-medallion { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 30px; height: 30px; border: 1px solid rgb(22 32 44 / .35); border-radius: 50%; font-size: 18px; margin-right: 8px; }
+.dl-ayah.is-current .dl-medallion { border-color: rgb(22 32 44 / .7); }
+.dl-translation { font-size: 16px; line-height: 1.6; color: var(--dl-slate); margin: 12px auto 0; max-width: 460px; }
+.dl-follow-bottom { width: min(100%, 480px); align-self: center; padding: 0 24px max(24px, env(safe-area-inset-bottom)); }
+.dl-follow-controls { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+.dl-follow-controls > button { min-width: 40px; height: 44px; }
+.dl-follow-controls > button:first-child { font-size: 13px; color: var(--dl-slate); }
+.dl-book { width: 36px; height: 36px; background: rgb(255 255 255 / .6); backdrop-filter: blur(12px); border-radius: 50%; display: grid; place-items: center; color: var(--dl-ink); }
+.dl-message { text-align: center; color: var(--dl-slate); }
+@keyframes dl-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes dl-drop { to { transform: translateY(100%); } }
+@keyframes dl-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-height: 700px) { .dl-art { min-height: 180px; padding: 12px 0; gap: 10px; } .dl-controls { margin: 15px 0; } .dl-player .dl-reciter { margin-bottom: 16px; } .dl-now { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .dl-player, .dl-player[data-state=closed], .dl-follow { animation: none !important; } .dl-now, .dl-ayah-text { transition: none !important; } }
+/* Dialog's utility translate is an independent CSS property, not transform. */
+.dl-player, .dl-sheet { translate: none; }
+body:has(.dl-player) .q2-sheet { z-index: 350 !important; }
+.dl-calligraphy { line-height: 1; }
+.dl-medallion { font-family: Mulish, sans-serif; }
+.dl-art { touch-action: none; }
