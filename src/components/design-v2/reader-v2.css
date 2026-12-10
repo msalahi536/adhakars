@@ -422,3 +422,18 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-reader .dv-reader-bar.is-reciting .dv-mic-wave { height: 20px; max-width: 34px; overflow: hidden; }
 .dv-reader .dv-reader-bar.is-reciting .dv-mic-wave > * { height: 20px; }
 .dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }
+
+/* ---- listening in the mushaf ---- */
+/* the playing word: a clear soft pill in every theme (background only, so nothing shifts) */
+.dv-reader { --q2-glow: rgba(70, 120, 175, 0.16); }
+.dv-reader.dv-mushaf-white { --q2-glow: rgba(70, 120, 175, 0.15); }
+.dv-reader.dv-mushaf-night { --q2-glow: rgba(150, 185, 230, 0.26); }
+.dv-reader .dv-page .q2-word.q2-highlight { background: var(--q2-glow); box-shadow: 0 0 0 2px var(--q2-glow); border-radius: 7px; }
+.dv-reader.dv-mushaf-night .dv-page .q2-word.q2-highlight { color: #fff; }
+/* the audio pill matches the bar: same frosted glass, ink and corners */
+.dv-reader .q2-player { min-height: 48px; padding: 4px 6px; border-radius: 24px; background: var(--dv-r-glass, rgba(255,255,255,.72)); border: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); color: var(--dv-r-icon); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); box-shadow: 0 8px 24px -10px rgba(16,24,40,.25); font-family: var(--font-new-home); }
+.dv-reader .q2-player button { color: inherit; background: none; border-radius: 18px; height: 36px; }
+.dv-reader .q2-player button:nth-child(2) { font-size: 13px; font-weight: 500; }
+.dv-reader .q2-player button:nth-child(3) { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .75; }
+.dv-reader.dv-mushaf-paper .q2-player { background: rgba(255, 252, 246, 0.86); }
+.dv-reader.dv-mushaf-night .q2-player { background: rgba(36, 38, 44, 0.82); border-color: rgba(255,255,255,.08); }
