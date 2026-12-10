@@ -5945,6 +5945,7 @@ html[data-visual-phase="evening"] {
 
 :root {
   --qh-secondary: #6b7280;
+  --qh-card-shadow: 0 0 0 .5px rgb(15 23 42 / .06), 0 1px 1px rgb(15 23 42 / .08), 0 6px 14px -4px rgb(15 23 42 / .12);
   --qh-hub-pill: #eef2f6;
   --qh-hub-chip: #e7ecf1;
   --qh-hub-divider: #eef1f4;

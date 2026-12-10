@@ -9,7 +9,8 @@
 - Settings and URL demo controls share one device-flag writer and change event so the visible switch and Home always agree.
 - AppLayout owns NewDock across the four experimental tabs; route-derived selection and one transform-animated pill preserve motion through navigation without changing the legacy dock.
 - QuranHub consumes authentic source/query contracts and device history, with collection/search state in the Quran URL; protected Home, recite and Quran-player modules remain read-only.
-- Quran Hub geometry uses one capped 390pt scale, clean full-row reading buttons with long-press actions and separate collection pills; Hub-only palette overrides preserve mini-player styling.
+- Quran Hub geometry uses one capped 390pt scale, clean full-row reading buttons with long-press actions and separate collection pills; scoped shadow tokens leave Home and the dock unchanged.
+- Quran Hub uses a fixed-height flex page ending at the dock top; a shadow-visible outer card surrounds the internally scrolling, rounded collection clip and bottom fade, with clearance for the body-portaled mini player. On short screens, the upper panel scrolls independently to keep the collection usable without page scrolling.
 - AppLayout owns NewQuranMiniPlayer for all design-opted-in app routes, subscribing to the existing player and reserving scrolling clearance so playback and controls survive page changes.
 - The mini player's hydrated body portal stays above the body-portaled reader but below reader dialogs; keeping React ownership in AppLayout preserves it across navigation.
 - Hidden playback loads through a cancellable adapter without autoplay, then starts only the current request; stop invalidates pending work without editing the protected player.

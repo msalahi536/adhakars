@@ -68,6 +68,7 @@ export function QuranHub() {
   const row = (d:Destination,n:string,subtitle:string) => <HubRow key={`${n}:${d.s}:${d.v??1}`} number={n} title={d.label??d.name} subtitle={subtitle} arabic={d.arabic} playing={player.chapter===d.s&&player.playing} loading={pending===d.s||player.chapter===d.s&&player.loading} read={()=>void open(d)} listen={()=>listen(d)} actions={()=>setSheet(d)}/>;
   return <><HomeSky tone="quran"/><main className="quran-hub" data-testid="quran-hub">
     <div className="qh-page">
+      <div className="qh-overview" data-testid="quran-hub-overview">
       <header className="qh-header"><h1>Quran</h1><p>The Hub</p><Link to="/app/settings" hash="reminders" className="nh-settings" aria-label="Notifications and reminders"><Bell/></Link></header>
       <section className="qh-continue qh-card" aria-label="Continue reading"><div className="qh-continue-title"><BookOpen/><div><strong>Continue</strong>{spot&&<small>Page {spot.page}</small>}</div></div>
         <div className="qh-resume-copy"><h2>{spot?`${spot.name} · Ayah ${spot.ayah}`:"Start with Al-Fatihah"}</h2>{spot&&<p>{spot.percent??"—"}% read{left!==null&&` · ${left} verses left`}</p>}</div>
@@ -77,7 +78,9 @@ export function QuranHub() {
       <section className="qh-modes" aria-label="Quran modes">{modes.map(({title,caption,icon:Icon})=><button key={title} className="qh-card" onClick={()=>mode(title)} disabled={busy}><Icon/><strong>{title}</strong><small>{caption}</small></button>)}</section>
       <div className="qh-search"><Search/><input aria-label="Search surah, number, or juz" placeholder="Search surah, number, or juz…" value={hubQ} onChange={e=>update({hubQ:e.target.value})}/><SlidersHorizontal/><select aria-label="Filter surahs" value={filter} onChange={e=>update({hubFilter:e.target.value})}><option value="all">All</option><option value="makki">Makki</option><option value="madani">Madani</option></select></div>
       <div className="qh-tabs" role="tablist" aria-label="Quran collections">{HUB_TABS.map(t=><button key={t} role="tab" aria-selected={tab===t} onClick={()=>update({hubTab:t.toLowerCase()})}>{t}</button>)}</div>
+      </div>
       <section className="qh-list qh-card" role="tabpanel" aria-label={tab} aria-busy={busy}>
+        <div className="qh-list-scroll" data-testid="quran-collection-scroll">
         {chaptersQuery.isPending?<p className="qh-empty">Loading surahs…</p>:chaptersQuery.isError?<div className="qh-empty">Surahs could not be loaded.<button onClick={()=>void chaptersQuery.refetch()}>Try again</button></div>:null}
         {tab==="Surah"&&rows.map(c=>row({s:c.id,name:c.name_simple,arabic:c.name_arabic},String(c.id).padStart(2,"0"),`${c.translated_name.name} · ${c.verses_count} verses · ${c.revelation_place==="makkah"?"Makki":"Madani"}`))}
         {tab==="Surah"&&!chaptersQuery.isPending&&!chaptersQuery.isError&&!rows.length&&<p className="qh-empty">No surahs match your search.</p>}
@@ -86,6 +89,7 @@ export function QuranHub() {
         {tab==="Juz"&&juzQuery.isError&&<div className="qh-empty">Juz details could not be loaded.<button onClick={()=>void juzQuery.refetch()}>Try again</button></div>}
         {tab==="Bookmarks"&&(bookmarks.length?bookmarks.filter(b=>!hubQ||normalizedHubSearch(b.name).includes(normalizedHubSearch(hubQ))||String(b.s)===hubQ).map(b=>row({...b,name:b.name,arabic:chapters.find(c=>c.id===b.s)?.name_arabic??""},String(b.s).padStart(2,"0"),`Ayah ${b.v} · Page ${b.page}`)):<p className="qh-empty">No bookmarks yet. Tap the bookmark icon while reading.</p>)}
         {tab==="Pages"&&<div className="qh-pages">{Array.from({length:604},(_,i)=>i+1).filter(n=>!hubQ||String(n).includes(hubQ.trim())).map(n=><button key={n} aria-label={`Read page ${n}`} onClick={()=>void openPage(n)} disabled={busy}>{n}</button>)}</div>}
+        </div>
       </section>
     </div>
   </main>
