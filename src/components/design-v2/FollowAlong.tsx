@@ -57,7 +57,16 @@ export function FollowAlong({ close, closePlayer }: { close: () => void; closePl
     return () => { cancelled = true; clearTimeout(settled); window.removeEventListener("resize", align); };
   }, [active, query.data, resume, wordMode]);
   return <section className="dl-follow" aria-label="Follow along">
-    <header className="dl-follow-top"><button aria-label="Close Follow along" onClick={close}><ChevronDown size={24}/></button><span className="dl-follow-title"><strong>{p.chapterName}</strong><small>{reciterName(reciter)}</small></span><div className="dl-segments" role="group" aria-label="Follow mode"><button aria-pressed={wordMode} aria-disabled={!wordSync} onClick={() => { if (wordSync) setMode("word"); else toast(`Word-by-word isn’t available for ${reciterName(reciter)}`, { description: "This recitation has timings for each ayah, so the whole ayah is highlighted." }); }}>Word</button><button aria-pressed={!wordMode} onClick={() => setMode("ayah")}>Ayah</button></div></header>
+    <header className="dl-follow-top">
+      <button className="dl-follow-close" aria-label="Close Follow along" onClick={close}><ChevronDown size={26} strokeWidth={2}/></button>
+      <span className="dl-follow-title">{p.chapterName}<small> · {reciterName(reciter)}</small></span>
+      {/* one quiet pill that switches Word / Ayah highlighting */}
+      <button className="dl-mode" aria-label={`Highlighting: ${wordMode ? "word by word" : "each ayah"}. Switch`} onClick={() => {
+        if (wordMode) { setMode("ayah"); return; }
+        if (wordSync) setMode("word");
+        else toast(`Word-by-word isn’t available for ${reciterName(reciter)}`, { description: "This recitation has timings for each ayah, so the whole ayah is highlighted." });
+      }}>{wordMode ? "Word" : "Ayah"}</button>
+    </header>
     <div className="dl-lyrics" ref={scroll} tabIndex={0} aria-label="Ayat" onWheel={suspend} onTouchMove={suspend} onPointerDown={e => { if (e.target === e.currentTarget) suspend(); }} onKeyDown={e => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) suspend(); }}>
       {query.isPending && <p className="dl-message">Loading ayat…</p>}{query.isError && <button className="dl-message" onClick={() => void query.refetch()}>Ayat could not be loaded. Try again</button>}
       {query.data?.map(v => { const current = v.key === active; return <article key={v.key} data-ayah={v.key} className={`dl-ayah${current ? " is-current" : ""}`}><button className="dl-ayah-text" dir="rtl" lang="ar" aria-label={`Play ayah ${v.number}`} aria-current={current ? "true" : undefined} disabled={!p.audio?.timings.some(t => t.key === v.key)} onClick={() => quranPlayer.play(v.key)}>{v.words.filter(w => !w.isEnd).map(w => <span key={w.position} className={current && wordMode ? w.position === p.pos.word ? "is-word" : p.pos.word !== null && w.position > p.pos.word ? "is-later" : "" : ""}>{w.qpc ?? w.text}{" "}</span>)}<span className="dl-end" aria-hidden="true">{(() => { const e = v.words.find(w => w.isEnd); return e?.qpc ?? e?.text; })() ?? String(v.number).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)])}</span></button>{current && <p className="dl-translation" dir="ltr">{v.translation}</p>}</article>; })}
