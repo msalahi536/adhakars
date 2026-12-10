@@ -29,3 +29,11 @@ html.dark .home-sky, [data-theme="dark"] .home-sky {
 @media (prefers-reduced-motion: reduce) { .home-sky-layer { animation: none; transform: translate3d(calc(-.3 * var(--tile)), 0, 0); } }
 html.dark .home-sky-a, [data-theme="dark"] .home-sky-a { opacity: .16; }
 html.dark .home-sky-b, [data-theme="dark"] .home-sky-b { opacity: .3; }
+
+/* Tajweed meter (TajweedFan): fixed line art, live labels. Text is Mulish (the mockup's font; load it with the home screen), falling back to the app font. */
+.tajweed-fan { display: block; width: 100%; height: auto; overflow: visible; font-family: "Mulish", var(--font-sans, inherit), sans-serif; }
+.tajweed-fan-name { font-size: 32px; font-weight: 600; fill: #2B323C; letter-spacing: -.2px; }
+.tajweed-fan-pct { font-size: 31px; font-weight: 500; fill: #646C78; }
+html.dark .tajweed-fan, [data-theme="dark"] .tajweed-fan { --fan-dark: #C9D1DC; --fan-light: #5E6878; }
+html.dark .tajweed-fan-name, [data-theme="dark"] .tajweed-fan-name { fill: #E6EAF0; }
+html.dark .tajweed-fan-pct, [data-theme="dark"] .tajweed-fan-pct { fill: #9AA4B2; }
