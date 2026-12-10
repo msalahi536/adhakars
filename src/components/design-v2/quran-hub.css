@@ -98,8 +98,11 @@ body:has(.q2-reader) .qh-mini { z-index: 200; }
 
 @media (max-height: 750px) { .qh-page { padding-top: max(calc(30 * var(--qh-unit)), calc(env(safe-area-inset-top, 0px) + 10px)); } }
 
-/* The surah list runs down behind the dock (ending at the dock's bottom edge) so more surahs show; its last rows scroll clear of the dock. */
-.qh-page { height: calc(100% - max(12px, 11 * var(--qh-unit))); }
-.qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + 20px); }
-.qh-list::after { bottom: calc(66 * var(--qh-unit)); }
-.has-design-player .qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + var(--new-design-player-height) + 16px); }
+/* The surah list runs down to the dock and fades out just above it: the whole page is masked from
+   36px above the dock top to fully clear 4px below it, so nothing shows under the dock or in the mic gap. */
+.qh-page { height: calc(100% - max(12px, 11 * var(--qh-unit)));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 66 * var(--qh-unit) - 36px), transparent calc(100% - 66 * var(--qh-unit) + 4px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 66 * var(--qh-unit) - 36px), transparent calc(100% - 66 * var(--qh-unit) + 4px)); }
+.qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + 28px); }
+.qh-list::after { display: none; }
+.has-design-player .qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + var(--new-design-player-height) + 28px); }
