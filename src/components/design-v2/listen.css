@@ -124,3 +124,24 @@ body:has(.dl-player) .q2-sheet { z-index: 350 !important; }
 .dl-queue-glyph { font: 30px/1 QuranSurahNames; color: rgb(22 32 44 / .8); }
 /* Follow along: the playing word glows instead of sitting on a block */
 .dl-ayah .is-word { background: none; box-shadow: none; color: #1d4f86; -webkit-text-stroke: .4px currentColor; text-shadow: 0 0 14px rgba(70, 130, 200, .45), 0 0 2px rgba(70, 130, 200, .35); transition: color 140ms ease, text-shadow 140ms ease; }
+
+/* ---- structure pass: artwork card, even spacing, real play button ---- */
+.dl-now { justify-content: space-between; gap: 18px; }
+.dl-art {
+  flex: 0 1 auto; width: 100%; aspect-ratio: 1 / 0.86; min-height: 0; max-height: 44dvh; margin: 4px 0 0; padding: 22px 18px;
+  border-radius: 28px; background: rgba(255, 255, 255, 0.46); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.06), 0 22px 44px -20px rgba(16, 24, 40, 0.3); overflow: hidden; gap: 14px;
+}
+.dl-art::before { transform: translate(-50%, -58%); }
+.dl-player .dl-current { font-size: 18px; color: rgb(22 32 44 / .5); }
+.dl-details { padding-bottom: 4px; }
+.dl-title h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.dl-player .dl-reciter { margin: 2px 0 20px; font-size: 15.5px; }
+.dl-controls { margin: 22px 0 24px; min-height: 66px; }
+.dl-controls > button { opacity: .78; }
+.dl-controls .dl-play.is-large { width: 66px; height: 66px; border-radius: 50%; background: #16202c; color: #fff; opacity: 1; box-shadow: 0 12px 26px -12px rgba(22, 32, 44, 0.55); transition: transform 120ms ease; }
+.dl-controls .dl-play.is-large:active { transform: scale(0.94); }
+.dl-controls .dl-play.is-large svg { width: 26px; height: 26px; }
+.dl-controls small { font-size: 10.5px; color: var(--dl-slate); }
+.dl-bottom { padding-top: 14px; border-top: 0.5px solid rgb(22 32 44 / .08); }
+@media (max-height: 740px) { .dl-art { max-height: 38dvh; padding: 16px; } .dl-controls { margin: 14px 0 16px; } .dl-player .dl-reciter { margin-bottom: 12px; } }
