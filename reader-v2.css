@@ -324,3 +324,6 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-reader .dv-page.q2-opening .q2-line { padding: .62em 0; }
 .dv-reader .dv-page.q2-opening .dv-surah-banner { margin: 0 0 14px; }
 .dv-reader .dv-page.q2-opening .q2-basmala { margin-bottom: 0; }
+/* The basmala row is set in Uthmanic Hafs at the page's text size in both styles */
+.dv-reader .dv-page .q2-basmala { font-family: "UthmanicHafs", var(--font-arabic); font-size: var(--q2-glyph-size, 20px); gap: .3em; }
+.dv-reader .dv-page.q2-opening .q2-basmala { font-size: var(--q2-glyph-size, 22px); line-height: 1.6; }
