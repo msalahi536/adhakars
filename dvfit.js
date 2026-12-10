@@ -23,6 +23,7 @@
   });
   var DV_SMOOTH_EM = 19;
   var MAX_TIGHTEN_EM = 0.08;
+  var MIN_EXTRA_EM = 0.12;
   var extent = (l) => {
     const kids = [...l.querySelectorAll(".q2-word,.q2-marker,.dv-ayah-mark,.q2-opening-marker")];
     if (!kids.length)
@@ -68,11 +69,12 @@
     for (const l of lines) {
       let natural = extent(l);
       const inner = l.clientWidth;
-      if (smooth && natural > inner + 0.5) {
-        const own = Math.max(0.92, inner / natural * 0.97);
+      const gaps = l.querySelectorAll(".q2-word,.dv-ayah-mark").length - 1;
+      const room = inner - Math.max(0, gaps) * MIN_EXTRA_EM * size;
+      if (smooth && natural > room + 0.5 && !opening) {
+        const own = Math.max(0.86, room / natural);
         l.style.setProperty("--q2-glyph-size", `${size * own}px`);
         natural = extent(l);
-        const gaps = l.querySelectorAll(".q2-word,.dv-ayah-mark").length - 1;
         if (natural > inner + 0.5 && gaps > 0) {
           const tighten = Math.min(MAX_TIGHTEN_EM, (natural - inner) / gaps / (size * own) + 0.005);
           l.style.setProperty("word-spacing", `${-tighten}em`);
