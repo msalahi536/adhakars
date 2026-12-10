@@ -34,6 +34,8 @@ import type {TajweedDispute,TajweedReaderBridge} from "@/lib/tajweed-beta";
 import {noteTajweedResult,startTajweedSession} from "@/lib/home/tajweed-day";
 import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import {useDesignV2} from "@/components/design-v2/design-gate";
+import { recordRecitation } from "@/lib/recite/mistake-log";
+import { creditHifzReview } from "@/lib/recite/hifz-credit";
 import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvMistakesPill,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
 import {withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
@@ -62,6 +64,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const designGate=useDesignV2();const design=designGate.enabled&&!lesson&&!beta;const designRef=useRef(design);designRef.current=design;
   // the new design opens one page per screen until the reader picks a mode themselves
   const prefs=useMemo(()=>design&&!savedPrefs.pagingChosen?{...savedPrefs,paging:"swipe" as const}:savedPrefs,[design,savedPrefs]);
+  const [hifzCredit,setHifzCredit]=useState<number[]>([]);
   const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|null>(null);
   useEffect(()=>{try{setDvThemeState(dvMushafTheme(localStorage.getItem(DV_THEME_KEY)));setDvTextStyleState(dvMushafStyle(localStorage.getItem(DV_STYLE_KEY)));}catch{/* storage may be restricted */}},[]);
   const setDvTheme=(t:DvMushafTheme)=>{setDvThemeState(t);try{localStorage.setItem(DV_THEME_KEY,t);}catch{/* storage may be restricted */}};
@@ -294,7 +297,10 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};liveTips.current=new Set();setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);const ranges=micRanges(viewed,pageAbove(viewed));micStart.current=ranges;if(beta){const sessionId=crypto.randomUUID(),startedAt=new Date().toISOString();betaTake.current={sessionId,sittingId:beta.sittingId,startedAt,active:false};setBetaSessionId(sessionId);beta.onTakeStart({sessionId,sittingId:beta.sittingId,startedAt,passages:ranges});}void requestVoice("smart",ranges);}}};
   const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
   const prevPhase=useRef(voice.phase);
-  useEffect(()=>{const was=prevPhase.current;prevPhase.current=voice.phase;if(design&&voice.mode==="smart"&&(was==="active"||was==="finishing")&&voice.phase!=="active"&&voice.phase!=="finishing"&&result?.words.some(w=>w.status==="correct"||w.status==="wrong"||w.status==="skipped")){setChrome(true);setDvSheet("summary");}},[voice.phase,voice.mode,design,result]);
+  useEffect(()=>{const was=prevPhase.current;prevPhase.current=voice.phase;if(design&&voice.mode==="smart"&&(was==="active"||was==="finishing")&&voice.phase!=="active"&&voice.phase!=="finishing"&&result?.words.some(w=>w.status==="correct"||w.status==="wrong"||w.status==="skipped")){
+    // keep what was missed (and drop what was fixed) on the device; a recitation from memory reviews covered hifz pages
+    recordRecitation(result);setHifzCredit([]);void creditHifzReview(result,hidden).then(setHifzCredit).catch(()=>{});
+    setChrome(true);setDvSheet("summary");}},[voice.phase,voice.mode,design,result]);
   const dvPalette=dvTheme==="night"?{paper:"#14161A",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.night:"#E6E0D2",olive:"#B9A36A",control:"#202226"}:dvTheme==="white"?{paper:"#FFFFFF",ink:DV_SMOOTH_INK.white,olive:"var(--reader-opening-olive)",control:"#FFFFFF"}:{paper:"#FBF7EE",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.paper:"#1B1B1B",olive:"var(--reader-opening-olive)",control:"#FBF7EE"};
   const dvStyle=design?{"--m-bg":dvPalette.paper,"--m-paper":dvPalette.paper,"--m-ink":dvPalette.ink,"--q2-paper":dvPalette.paper,"--q2-ink":dvPalette.ink,"--q2-olive":dvPalette.olive,"--q2-control":dvPalette.control,"--reader-opening-paper":dvPalette.paper,"--reader-opening-ink":dvPalette.ink,"--rc-ink":dvPalette.ink,"--rc-paper":dvPalette.paper,background:dvPalette.paper,color:dvPalette.ink} as import("react").CSSProperties:undefined;
   const dispute=beta?async(input:Omit<TajweedDispute,"sessionId">)=>{if(!betaSessionId)throw new Error("Start a recitation first.");await beta.onDispute({...input,sessionId:betaSessionId});}:undefined;
@@ -330,7 +336,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     {design&&<DvReaderBar list={()=>setSheet("navigation")} options={()=>setDvSheet("options")} play={play} playing={player.playing} eye={()=>setHidden(v=>!v)} hidden={hidden} mic={mic} longPress={()=>setDvSheet("mic")} active={voice.phase==="active"} disabled={voice.phase==="loading"||voice.phase==="finishing"} stream={voice.stream}/>}
     {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="mic"&&<DvMicActions sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
-    {design&&dvSheet==="summary"&&result&&<DvSummarySheet result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={correct} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
+    {design&&dvSheet==="summary"&&result&&<DvSummarySheet credited={hifzCredit.length} result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={correct} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}
     <VoiceConsent phase={voice.phase} progress={voice.progress} error={voice.error} begin={()=>{unlockHifzFeedbackAudio();seenMarks.current.clear();void withRecitationAudioSession(()=>withBetaStrict(()=>voice.begin()));}} cancel={voice.cancel}/>
     {sheet==="navigation"&&<ReaderNavigation className={design?"dv-goto":""} chapters={chapters} recent={recent} bookmarks={bookmarks} go={(s,v,p)=>void go(s,v,p)} close={()=>setSheet(null)}/>}

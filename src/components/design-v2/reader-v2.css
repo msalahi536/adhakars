@@ -333,3 +333,5 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 /* The build's CSS minifier drops `translate` from the sheet rules above, so the dialog kept its
    centring -50% and the bottom sheets rose off the top of the phone. Tailwind's own variable is kept. */
 .dv-sheet, .dv-goto { --tw-translate-y: 0px !important; }
+/* "Counts toward your hifz review" row in the after-reciting sheet */
+.dv-summary-credit { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #eef4ef; color: #3f6b4e; font-size: 13px; }
