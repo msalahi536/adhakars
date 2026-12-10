@@ -36,7 +36,7 @@ import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLoca
 import {useDesignV2} from "@/components/design-v2/design-gate";
 import { recordRecitation } from "@/lib/recite/mistake-log";
 import { creditHifzReview } from "@/lib/recite/hifz-credit";
-import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvMistakesPill,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
+import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
 import {withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
@@ -65,7 +65,10 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   // the new design opens one page per screen until the reader picks a mode themselves
   const prefs=useMemo(()=>design&&!savedPrefs.pagingChosen?{...savedPrefs,paging:"swipe" as const}:savedPrefs,[design,savedPrefs]);
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
-  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|null>(null);
+  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|"mistakes"|null>(null);
+  const [dvPractice,setDvPractice]=useState<{page:number;generation:number}|null>(null);
+  const dvQariGeneration=useRef(0);
+  useEffect(()=>()=>{dvQariGeneration.current++;},[]);
   useEffect(()=>{try{setDvThemeState(dvMushafTheme(localStorage.getItem(DV_THEME_KEY)));setDvTextStyleState(dvMushafStyle(localStorage.getItem(DV_STYLE_KEY)));}catch{/* storage may be restricted */}},[]);
   const setDvTheme=(t:DvMushafTheme)=>{setDvThemeState(t);try{localStorage.setItem(DV_THEME_KEY,t);}catch{/* storage may be restricted */}};
   const setDvTextStyle=(s:DvMushafStyle)=>{setDvTextStyleState(s);try{localStorage.setItem(DV_STYLE_KEY,s);}catch{/* storage may be restricted */}};
@@ -295,6 +298,33 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);if(w?.audio){const a=new Audio(w.audio);audio.current=a;void a.play().catch(()=>setError("Tap again to play this word."));}};
   const bookmark=()=>{if(!first)return;const r={s:first.chapter,v:first.number,page,name};setBookmarks(old=>{const next=old.some(b=>b.page===page)?old.filter(b=>b.page!==page):[r,...old];localStorage.setItem("quran-v2:bookmarks",JSON.stringify(next));return next;});toast("Bookmark updated");};
   const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};liveTips.current=new Set();setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);const ranges=micRanges(viewed,pageAbove(viewed));micStart.current=ranges;if(beta){const sessionId=crypto.randomUUID(),startedAt=new Date().toISOString();betaTake.current={sessionId,sittingId:beta.sittingId,startedAt,active:false};setBetaSessionId(sessionId);beta.onTakeStart({sessionId,sittingId:beta.sittingId,startedAt,passages:ranges});}void requestVoice("smart",ranges);}}};
+  async function dvMistakeJump(key:string,practise:boolean){
+    const [s,v]=key.split(":").map(Number);if(!s||!v)return;
+    dvQariGeneration.current++;audio.current?.pause();setDvSheet(null);setDvPractice(null);
+    if(practise){unlockHifzFeedbackAudio();quranPlayer.pause();voice.cancel();setResult(null);setTips([]);}
+    const generation=navigationGeneration.current+1;
+    await go(s,v);
+    const target=currentRef.current;
+    if(practise&&navigationGeneration.current===generation&&target?.verses.some(ayah=>ayah.key===key))setDvPractice({page:target.page,generation});
+  }
+  // Wait for the destination's committed page, so the normal mic reads the new visible passage.
+  useEffect(()=>{
+    if(!dvPractice)return;
+    if(!design||navigationGeneration.current!==dvPractice.generation){setDvPractice(null);return;}
+    if(page!==dvPractice.page||current?.page!==dvPractice.page)return;
+    setDvPractice(null);mic();
+  },[dvPractice,design,page,current]);
+  async function dvMistakeQari(key:string){
+    const generation=++dvQariGeneration.current;audio.current?.pause();quranPlayer.pause();
+    try{
+      const location=await verseLocation(key.split(":").slice(0,2).join(":"));
+      if(!location.page)throw new Error("Missing page");
+      const data=await client.ensureQueryData(recitePageOptions(location.page));
+      if(generation!==dvQariGeneration.current)return;
+      const word=pageWords(data).find(w=>w.key===key);if(!word?.audio)throw new Error("Missing word audio");
+      const a=new Audio(word.audio);audio.current=a;await a.play();
+    }catch{if(generation===dvQariGeneration.current)toast("Couldn’t play this word. Please try again.");}
+  }
   const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
   const prevPhase=useRef(voice.phase);
   useEffect(()=>{const was=prevPhase.current;prevPhase.current=voice.phase;if(design&&voice.mode==="smart"&&(was==="active"||was==="finishing")&&voice.phase!=="active"&&voice.phase!=="finishing"&&result?.words.some(w=>w.status==="correct"||w.status==="wrong"||w.status==="skipped")){
@@ -333,8 +363,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       {!design&&<nav className={`q2-actionbar ${beta?"q2-beta-actions":""}`} aria-label="Reader actions">{beta?<><Button variant="ghost" onClick={()=>setSheet("settings")}><Settings2 size={21}/><small>Appearance</small></Button><Button className="q2-mic" aria-label={voice.phase==="active"?"Stop microphone":"Start smart microphone"} disabled={voice.phase==="loading"||voice.phase==="finishing"} onClick={mic}>{voice.phase==="active"?<VoiceBars stream={voice.stream}/>:<Mic size={32}/>}</Button><Button variant="ghost" aria-label="Mistakes" onClick={()=>setSheet("mistakes")}><span className="q2-badge-icon"><MessageSquareCheck size={22}/>{!!mistakeCount(result)&&<b>{mistakeCount(result)}</b>}</span><small>Mistakes</small></Button></>:<><Button variant="ghost" onClick={play}><Play size={22}/><small>Play</small></Button><Button variant="ghost" onClick={()=>{const layout=nextLayout(prefs.layout);change({layout});toast(layout);}}><LayoutGrid size={22}/><small>Layout</small></Button><Button className="q2-mic" aria-label={voice.phase==="active"?"Stop microphone":"Start smart microphone"} disabled={lesson?.busy||voice.phase==="loading"||voice.phase==="finishing"} onClick={mic}>{voice.phase==="active"?<VoiceBars stream={voice.stream}/>:lesson?.stream?<VoiceBars stream={lesson.stream}/>:<Mic size={32}/>}</Button><Button variant="ghost" onClick={()=>setHidden(v=>!v)}>{hidden?<Eye size={22}/>:<EyeOff size={22}/>}<small>{hidden?"Show":"Hide"}<br/>verses</small></Button><Button variant="ghost" aria-label="Mistakes" onClick={()=>setSheet("mistakes")}><span className="q2-badge-icon"><MessageSquareCheck size={22}/>{!!mistakeCount(result)&&<b>{mistakeCount(result)}</b>}</span><small>Mistakes</small></Button><Button variant="ghost" size="icon" aria-label="More reader actions" onClick={()=>setSheet("more")}><MoreHorizontal size={20}/></Button></>}</nav>}
       {beta&&beta.saveState!=="idle"&&<small className="q2-beta-saving" role="status">{beta.saveState==="saved"?"Saved ✓":beta.saveState==="queued"?"Saved on this device · will sync":"Saving…"}</small>}
     </div>
-    {design&&<DvReaderBar list={()=>setSheet("navigation")} options={()=>setDvSheet("options")} play={play} playing={player.playing} eye={()=>setHidden(v=>!v)} hidden={hidden} mic={mic} longPress={()=>setDvSheet("mic")} active={voice.phase==="active"} disabled={voice.phase==="loading"||voice.phase==="finishing"} stream={voice.stream}/>}
-    {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
+    {design&&<DvReaderBar list={()=>setSheet("navigation")} options={()=>setDvSheet("options")} play={play} playing={player.playing} mistakes={()=>setDvSheet("mistakes")} mic={mic} longPress={()=>setDvSheet("mic")} active={voice.phase==="active"} disabled={voice.phase==="loading"||voice.phase==="finishing"} stream={voice.stream}/>}
+    {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} hidden={hidden} setHidden={setHidden} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
+    {design&&dvSheet==="mistakes"&&<DvMistakesSheet chapters={chapters} jump={key=>void dvMistakeJump(key,false)} practise={key=>void dvMistakeJump(key,true)} qari={key=>void dvMistakeQari(key)} close={()=>{dvQariGeneration.current++;audio.current?.pause();setDvSheet(null);}}/>}
     {design&&dvSheet==="mic"&&<DvMicActions sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="summary"&&result&&<DvSummarySheet credited={hifzCredit.length} result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={correct} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}

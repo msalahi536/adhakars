@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, List, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, List, ListChecks, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -9,6 +9,9 @@ import { VoiceBars } from "@/components/quran-voice/VoiceBars";
 import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
 import { clipFor, wordTimeline } from "@/lib/hifz-ai/replay";
 import { mistakeCount } from "@/components/recite/ai-feedback";
+import { useMistakes } from "@/lib/recite/use-mistakes";
+import { clearMistakes } from "@/lib/recite/mistake-log";
+import type { Chapter } from "@/lib/quran";
 import type { ReaderPreferences } from "@/components/quran-v2/ReaderSheets";
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
 import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
@@ -38,10 +41,11 @@ export function DvScoreChip({ result }: { result: CheckResult | null }) {
   return <div className="dv-score-chip" role="status" aria-label={`Session accuracy ${value}%`}><i aria-hidden="true"/>{value}%</div>;
 }
 
-export function DvReaderBar({ list, options, play, playing, eye, hidden, mic, longPress, active, disabled, stream }: {
-  list: () => void; options: () => void; play: () => void; playing: boolean; eye: () => void; hidden: boolean;
+export function DvReaderBar({ list, options, play, playing, mistakes, mic, longPress, active, disabled, stream }: {
+  list: () => void; options: () => void; play: () => void; playing: boolean; mistakes: () => void;
   mic: () => void; longPress: () => void; active: boolean; disabled: boolean; stream: MediaStream | null;
 }) {
+  const { total } = useMistakes();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null), fired = useRef(false);
   const cancel = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
   useEffect(() => cancel, []);
@@ -51,7 +55,7 @@ export function DvReaderBar({ list, options, play, playing, eye, hidden, mic, lo
       <button type="button" aria-label="Mushaf options" className="dv-aa" onClick={options}>Aa</button>
       <span className="dv-mic-slot" aria-hidden="true"/>
       <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} onClick={play}>{playing ? <Pause size={22} strokeWidth={1.5}/> : <Play size={22} strokeWidth={1.5}/>}</button>
-      <button type="button" aria-label={hidden ? "Show words" : "Hide words"} aria-pressed={hidden} onClick={eye}>{hidden ? <EyeOff size={22} strokeWidth={1.5}/> : <Eye size={22} strokeWidth={1.5}/>}</button>
+      <button type="button" aria-label="Mistakes" onClick={mistakes}><span className="dv-mistakes-icon"><ListChecks size={22} strokeWidth={1.5}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span></button>
     </div>
     <button type="button" className="dv-reader-mic" disabled={disabled}
       aria-label={active ? "Stop recitation" : "Start smart recite"}
@@ -73,9 +77,10 @@ export function DvMicActions({ sheikh, echo, close }: { sheikh: () => void; echo
   </DvSheet>;
 }
 
-export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, prefs, change, reciter, openReciter, close }: {
+export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, prefs, change, hidden, setHidden, reciter, openReciter, close }: {
   mushafStyle: DvMushafStyle; setMushafStyle: (s: DvMushafStyle) => void;
   theme: DvMushafTheme; setTheme: (t: DvMushafTheme) => void; prefs: ReaderPreferences; change: (p: Partial<ReaderPreferences>) => void;
+  hidden: boolean; setHidden: (hidden: boolean) => void;
   reciter: number; openReciter: () => void; close: () => void;
 }) {
   const r = findReciter(reciter), name = reciterName(r), photo = localReciterPhoto(name) ?? reciterPhoto(r);
@@ -100,6 +105,7 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
     {toggle("tajweed", "Tajweed colors")}
     {toggle("highlight", "Word-by-word highlight")}
     {toggle("translation", "Translation under each ayah")}
+    <label className="dv-toggle dv-memorize-toggle"><span>Memorize mode<small>Hide the words and recite from memory. Counts toward your hifz review.</small></span><Switch aria-label="Memorize mode" checked={hidden} onCheckedChange={setHidden}/></label>
     <div className="dv-size">
       <div className="dv-size-head"><span>Arabic text size</span><span className="dv-size-preview" lang="ar" dir="rtl" style={{ fontSize: `${prefs.size}px` }}>بِسۡمِ ٱللَّهِ</span></div>
       <Slider aria-label="Arabic text size" min={18} max={44} step={1} value={[prefs.size]} onValueChange={([v]) => { if (v) change({ size: v }); }}/>
@@ -109,6 +115,31 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
       <span className="dv-reciter-photo">{photo ? <img src={photo} alt="" width="28" height="28"/> : name.split(" ").map(n => n[0]).slice(0, 2).join("")}</span>
       <span>{name}</span><ChevronRight size={16}/>
     </button>
+  </DvSheet>;
+}
+
+export function DvMistakesSheet({ chapters, jump, practise, qari, close }: {
+  chapters: Chapter[]; jump: (verse: string) => void; practise: (verse: string) => void;
+  qari: (key: string) => void; close: () => void;
+}) {
+  const { total, groups } = useMistakes();
+  const [confirmClear, setConfirmClear] = useState(false);
+  return <DvSheet title="Mistakes" close={close} className="dv-saved-mistakes">
+    <p className="dv-mistakes-subtitle">{total} words to fix</p>
+    {total === 0 ? <div className="dv-mistakes-empty"><Check size={30} strokeWidth={1.5} aria-hidden="true"/><strong>No mistakes to fix</strong><p>Recite with the mic and any missed word shows up here until you get it right.</p></div> : <>
+      <div className="dv-summary-list dv-mistakes-groups">
+        {groups.map(group => <section key={group.sura} aria-label={chapters.find(c => c.id === group.sura)?.name_simple ?? `Surah ${group.sura}`}>
+          <div className="dv-mistakes-group-head"><h3>{chapters.find(c => c.id === group.sura)?.name_simple ?? `Surah ${group.sura}`}</h3><button type="button" onClick={() => { const verse = group.verses[0]; if (verse) practise(verse); }}>Practise</button></div>
+          {group.entries.map(entry => <div key={entry.key} className="dv-summary-row">
+            <button type="button" className="dv-mistake-jump" aria-label={`Go to ayah ${entry.verse}`} onClick={() => jump(entry.verse)}>
+              <strong lang="ar" dir="rtl">{entry.text}</strong><small>{mistakeExplanation({ ...entry, status: entry.kind, expected: "", heard: "" })}</small>{entry.count > 1 && <small className="dv-mistake-repeat">×{entry.count}</small>}
+            </button>
+            <div className="dv-summary-buttons"><button type="button" onClick={() => qari(entry.key)}><Volume2 size={13}/>Qari</button></div>
+          </div>)}
+        </section>)}
+      </div>
+      <footer className="dv-mistakes-footer">{confirmClear ? <div role="group" aria-label="Confirm clear mistakes"><p>Clear all saved mistakes?</p><button type="button" onClick={() => setConfirmClear(false)}>Cancel</button><button type="button" className="dv-clear-confirm" onClick={() => { clearMistakes(); setConfirmClear(false); }}>Clear all mistakes</button></div> : <button type="button" onClick={() => setConfirmClear(true)}>Clear all</button>}</footer>
+    </>}
   </DvSheet>;
 }
 
