@@ -30,10 +30,10 @@ html.dark .home-sky, [data-theme="dark"] .home-sky {
 html.dark .home-sky-a, [data-theme="dark"] .home-sky-a { opacity: .16; }
 html.dark .home-sky-b, [data-theme="dark"] .home-sky-b { opacity: .3; }
 
-/* Tajweed meter (TajweedFan): fixed line art, live labels. Text uses the page font. */
-.tajweed-fan { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
-.tajweed-fan-name { font-size: 28px; font-weight: 500; fill: #2F3742; }
-.tajweed-fan-pct { font-size: 27px; font-weight: 400; fill: #6B7280; }
+/* Tajweed meter (TajweedFan): fixed line art, live labels. Text is Mulish (the mockup's font; load it with the home screen), falling back to the app font. */
+.tajweed-fan { display: block; width: 100%; height: auto; overflow: visible; font-family: "Mulish", var(--font-sans, inherit), sans-serif; }
+.tajweed-fan-name { font-size: 32px; font-weight: 600; fill: #2B323C; letter-spacing: -.2px; }
+.tajweed-fan-pct { font-size: 31px; font-weight: 500; fill: #646C78; }
 html.dark .tajweed-fan, [data-theme="dark"] .tajweed-fan { --fan-dark: #C9D1DC; --fan-light: #5E6878; }
 html.dark .tajweed-fan-name, [data-theme="dark"] .tajweed-fan-name { fill: #E6EAF0; }
 html.dark .tajweed-fan-pct, [data-theme="dark"] .tajweed-fan-pct { fill: #9AA4B2; }
