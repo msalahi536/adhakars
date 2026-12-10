@@ -21,8 +21,8 @@
     dvSmoothSize: () => dvSmoothSize,
     fitDvPage: () => fitDvPage
   });
-  var DV_SMOOTH_EM = 18;
-  var MAX_TIGHTEN_EM = 0.12;
+  var DV_SMOOTH_EM = 18.6;
+  var MAX_TIGHTEN_EM = 0.08;
   var extent = (l) => {
     const kids = [...l.querySelectorAll(".q2-word,.q2-marker,.dv-ayah-mark,.q2-opening-marker")];
     if (!kids.length)
