@@ -4,7 +4,8 @@
  *  (versioned, keyed by word) so it can later sync to an account without a migration. */
 import type { CheckResult, WordResult } from "@/lib/hifz-ai";
 
-export type MistakeKind = "wrong" | "skipped";
+/** "added": something extra was said before this word */
+export type MistakeKind = "wrong" | "skipped" | "added";
 
 export interface MistakeEntry {
   /** "sura:aya:word" */
@@ -39,7 +40,7 @@ const verseOf = (key: string) => key.split(":").slice(0, 2).join(":");
 /** Fold one finished recitation into the log: misses are added (or counted again), and a word
  *  recited correctly leaves the log. Words the engine never judged (pending, in progress, unsure)
  *  change nothing. Returns a new log; the input is not modified. */
-export function applyRecitation(log: MistakeLog, result: Pick<CheckResult, "words">, now = Date.now()): MistakeLog {
+export function applyRecitation(log: MistakeLog, result: Pick<CheckResult, "words"> & { extras?: CheckResult["extras"] }, now = Date.now()): MistakeLog {
   const words = { ...log.words };
   for (const w of result.words) {
     if (w.status === "correct") { delete words[w.key]; continue; }
@@ -49,6 +50,17 @@ export function applyRecitation(log: MistakeLog, result: Pick<CheckResult, "word
       key: w.key, verse: verseOf(w.key), sura: Number(w.key.split(":")[0]),
       text: w.text, kind: w.status,
       ...(w.issue ? { issue: w.issue } : {}), ...(w.makhraj ? { makhraj: w.makhraj } : {}),
+      count: (prev?.count ?? 0) + 1, firstAt: prev?.firstAt ?? now, lastAt: now,
+    };
+  }
+  // a word added before an otherwise-right word is still a mistake at that word
+  for (const e of result.extras ?? []) {
+    if (e.kind !== "extra") continue;
+    const prev = words[e.atKey];
+    if (prev && prev.lastAt === now) continue; // already counted in this recitation
+    const w = result.words.find(x => x.key === e.atKey);
+    words[e.atKey] = {
+      key: e.atKey, verse: verseOf(e.atKey), sura: Number(e.atKey.split(":")[0]), text: w?.text ?? e.atKey, kind: "added",
       count: (prev?.count ?? 0) + 1, firstAt: prev?.firstAt ?? now, lastAt: now,
     };
   }
@@ -111,7 +123,7 @@ function save(next: MistakeLog) {
   listeners.forEach(l => l());
 }
 
-export function recordRecitation(result: Pick<CheckResult, "words">) { save(applyRecitation(loadMistakes(), result)); }
+export function recordRecitation(result: Pick<CheckResult, "words"> & { extras?: CheckResult["extras"] }) { save(applyRecitation(loadMistakes(), result)); }
 export function dismissMistakes(keys: Iterable<string>) { save(removeMistakes(loadMistakes(), keys)); }
 export function clearMistakes() { save(emptyLog()); }
 

@@ -413,3 +413,12 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 /* tapping the page while reciting hides the whole bar, mic included (recording keeps going) */
 .dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }
 .dv-reader:not(.q2-chrome-visible) .dv-reader-bar * { pointer-events: none; }
+
+/* reciting never reshapes the bar: same glass, same 56pt mic (showing the live wave); hiding the
+   chrome fades the whole bar exactly like when not reciting (no shrink-to-pill animation) */
+.dv-reader .dv-reader-bar.is-reciting .dv-reader-glass { opacity: 1; transform: none; pointer-events: auto; }
+.dv-reader .dv-reader-bar.is-reciting .dv-reader-mic { width: 56px; height: 56px; padding: 0; justify-content: center; translate: -50% -50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-r-mic) 22%, transparent), 0 6px 18px rgba(16, 24, 40, 0.22); }
+.dv-reader .dv-reader-bar.is-reciting .dv-mic-stop { display: none; }
+.dv-reader .dv-reader-bar.is-reciting .dv-mic-wave { height: 20px; max-width: 34px; overflow: hidden; }
+.dv-reader .dv-reader-bar.is-reciting .dv-mic-wave > * { height: 20px; }
+.dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }

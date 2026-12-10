@@ -19,8 +19,9 @@ const AudioCtor = () => (typeof window === "undefined" ? undefined
 export interface WordClipPlayer {
   /** Start decoding now (call when the sheet opens). Safe to call repeatedly. */
   prepare(): void;
-  /** Play the user's own version of `key`. Resolves false when there is nothing to play. */
-  play(key: string, onEnd?: () => void): Promise<boolean>;
+  /** Play the user's own version of `key`. Resolves false when there is nothing to play.
+   *  `span` widens the clip (an added word plays the second before the word it was said before). */
+  play(key: string, onEnd?: () => void, span?: { before?: number; after?: number }): Promise<boolean>;
   stop(): void;
   dispose(): void;
 }
@@ -30,6 +31,21 @@ export const heardWord = (result: CheckResult, key: string) => {
   const w = result.words.find(x => x.key === key);
   return !!w && w.status !== "skipped" && w.at !== undefined && w.end !== undefined;
 };
+/** Mistake rows of a finished recitation: wrong and skipped words, then words added before a word
+ *  (extras of kind "extra"; repeats are not mistakes). Matches mistakeCount. */
+export function mistakeRows(result: CheckResult): { key: string; text: string; added: boolean; word?: CheckResult["words"][number] }[] {
+  const rows: { key: string; text: string; added: boolean; word?: CheckResult["words"][number] }[] =
+    result.words.filter(w => w.status === "wrong" || w.status === "skipped").map(w => ({ key: w.key, text: w.text, added: false, word: w }));
+  const seen = new Set<string>();
+  for (const e of result.extras ?? []) {
+    if (e.kind !== "extra" || seen.has(e.atKey)) continue;
+    seen.add(e.atKey);
+    const w = result.words.find(x => x.key === e.atKey);
+    rows.push({ key: e.atKey, text: w?.text ?? e.atKey, added: true, word: w });
+  }
+  const order = (k: string) => k.split(":").map(Number);
+  return rows.sort((a, b) => { const x = order(a.key), y = order(b.key); return x[0]! - y[0]! || x[1]! - y[1]! || x[2]! - y[2]! || Number(a.added) - Number(b.added); });
+}
 
 export function createWordClipPlayer(recording: Blob | null, result: CheckResult, timeline: WordSpan[] = wordTimeline(result)): WordClipPlayer {
   let ctx: Ctx | null = null;
@@ -64,14 +80,14 @@ export function createWordClipPlayer(recording: Blob | null, result: CheckResult
 
   return {
     prepare() { void decode(); },
-    async play(key, onEnd) {
+    async play(key, onEnd, span) {
       stop();
       if (disposed || !heardWord(result, key)) return false;
       const c = context();
       if (!c) return false;
       // resume inside the tap (iOS keeps a context silent until a gesture resumes it)
       if (c.state === "suspended") void c.resume().catch(() => undefined);
-      const clip = clipFor(timeline, result, key);
+      const clip = clipFor(timeline, result, key, span);
       const buf = await decode();
       if (!clip || !buf || disposed) return false;
       const from = Math.min(Math.max(0, clip.from), buf.duration);

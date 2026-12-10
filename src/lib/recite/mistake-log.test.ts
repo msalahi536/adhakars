@@ -60,3 +60,13 @@ describe("hifz credit", () => {
     expect(reviewablePages(null, [10])).toEqual([]);
   });
 });
+
+describe("added words", () => {
+  test("a word added before a correct word is kept as an added mistake", () => {
+    const log = applyRecitation(emptyLog(), { words: [w("1:2:1", "correct")], extras: [{ atKey: "1:2:1", heard: "x", kind: "extra" }, { atKey: "1:2:1", heard: "y", kind: "repeat" }] }, 5);
+    expect(log.words["1:2:1"]).toMatchObject({ kind: "added", count: 1 });
+  });
+  test("repeats are not mistakes", () => {
+    expect(mistakeTotal(applyRecitation(emptyLog(), { words: [], extras: [{ atKey: "1:2:1", heard: "x", kind: "repeat" }] }))).toBe(0);
+  });
+});
