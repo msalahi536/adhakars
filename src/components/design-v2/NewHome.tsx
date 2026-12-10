@@ -30,7 +30,7 @@ function Bars({ days }: { days: number[] }) {
   return <svg className="nh-bars" viewBox="0 0 52 65" aria-hidden="true">{days.map((v, i) => <rect key={i} x={i * 10 + 1} y={62 - historyBarHeight(v, max)} width="6" height={historyBarHeight(v, max)} rx="2" fill="currentColor" opacity={v === max ? 1 : .5}/>)}</svg>;
 }
 function RisingLine() {
-  return <svg className="nh-line" viewBox="0 0 66 48" aria-hidden="true"><path d="M3 38C14 29 18 25 27 29S41 42 63 15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><path d="M3 38C14 29 18 25 27 29S41 42 63 15V47H3Z" fill="currentColor" opacity=".06"/></svg>;
+  return <svg className="nh-line" viewBox="0 0 66 48" aria-hidden="true"><defs><linearGradient id="nh-adhkar-glow" x1="0" y1="15" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="var(--new-home-adhkar-line)" stopOpacity=".22"/><stop offset="1" stopColor="var(--new-home-adhkar-line)" stopOpacity="0"/></linearGradient></defs><path d="M3 38C14 29 18 25 27 29S41 42 63 15V47H3Z" fill="url(#nh-adhkar-glow)"/><path d="M3 38C14 29 18 25 27 29S41 42 63 15" fill="none" stroke="var(--new-home-adhkar-line)" strokeWidth="2" strokeLinecap="round"/></svg>;
 }
 function Card({ title, icon, tone, children, onClick }: { title: string; icon: ReactNode; tone: string; children: ReactNode; onClick: () => void }) {
   return <button className={`nh-card nh-${tone}`} onClick={onClick}><span className="nh-card-title"><span className="nh-icon">{icon}</span>{title}</span><span className="nh-card-bottom">{children}</span></button>;

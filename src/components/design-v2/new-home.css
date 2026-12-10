@@ -28,26 +28,27 @@
 .nh-header h1 {
   margin: 0;
   color: var(--new-home-greeting);
-  font-size: calc(28 * var(--nh-unit));
-  font-weight: 500;
-  line-height: calc(34 * var(--nh-unit));
-  letter-spacing: 0;
+  font-size: calc(26 * var(--nh-unit));
+  font-weight: 600;
+  line-height: calc(32 * var(--nh-unit));
+  letter-spacing: calc(-.3 * var(--nh-unit));
 }
 .nh-settings {
   position: absolute;
-  top: calc(-2 * var(--nh-unit));
+  top: calc(-10 * var(--nh-unit));
   right: 0;
   display: grid;
   place-items: center;
-  width: calc(48 * var(--nh-unit));
-  height: calc(48 * var(--nh-unit));
+  width: calc(52 * var(--nh-unit));
+  height: calc(52 * var(--nh-unit));
   flex-shrink: 0;
   border: 0;
   border-radius: 50%;
   background: var(--new-home-bell);
-  color: var(--new-home-muted);
+  box-shadow: var(--new-home-bell-shadow);
+  color: var(--new-home-bell-ink);
 }
-.nh-settings svg { width: calc(22 * var(--nh-unit)); height: calc(22 * var(--nh-unit)); stroke-width: 1.5; }
+.nh-settings svg { width: calc(22 * var(--nh-unit)); height: calc(22 * var(--nh-unit)); stroke-width: 1.4; }
 .nh-hero {
   position: relative;
   display: block;
@@ -86,7 +87,7 @@
 }
 .nh-fan-wrap {
   position: absolute;
-  top: calc(5 * var(--nh-unit));
+  top: calc(25 * var(--nh-unit));
   right: calc(-16 * var(--nh-unit));
   display: block;
   width: calc(200 * var(--nh-unit));
@@ -220,7 +221,7 @@
   line-height: 1;
   text-decoration: none;
 }
-.nh-dock nav a svg { width: calc(24 * var(--nh-unit)); height: calc(24 * var(--nh-unit)); stroke-width: 1.5; }
+.nh-dock nav a svg { width: calc(24 * var(--nh-unit)); height: calc(24 * var(--nh-unit)); stroke-width: 1.4; }
 .nh-dock nav a.is-active {
   background: var(--new-home-active);
   box-shadow: var(--new-home-active-shadow);
@@ -231,14 +232,14 @@
 .nh-mic {
   display: grid;
   place-items: center;
-  width: calc(66 * var(--nh-unit));
-  height: calc(66 * var(--nh-unit));
+  width: calc(70 * var(--nh-unit));
+  height: calc(70 * var(--nh-unit));
   flex-shrink: 0;
   align-self: center;
   border-radius: 50%;
   color: var(--new-home-mic-ink);
 }
-.nh-mic svg { width: calc(26 * var(--nh-unit)); height: calc(26 * var(--nh-unit)); stroke-width: 1.6; }
+.nh-mic svg { width: calc(26 * var(--nh-unit)); height: calc(26 * var(--nh-unit)); stroke-width: 1.5; }
 .new-home button { cursor: pointer; }
 .new-home :focus-visible { outline: 2px solid var(--new-home-sage); outline-offset: 4px; }
 
