@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import { HOME_DEMO_KEY, demoPreference } from "./home-demo";
 
 const KEY = "design_v2";
 const EVENT = "design-v2-change";
@@ -31,6 +32,23 @@ export function DesignPreviewLink() {
   const search = useRouterState({ select: (s) => s.location.searchStr });
   useEffect(() => {
     if (new URLSearchParams(search).get("design") === "preview") writeDesignV2(true);
+    const demo = demoPreference(search);
+    if (demo !== null) {
+      try { window.localStorage.setItem(HOME_DEMO_KEY, demo ? "1" : "0"); window.dispatchEvent(new Event("home-demo-change")); } catch { /* device storage unavailable */ }
+    }
   }, [search]);
   return null;
+}
+export function useHomeDemo() {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      try { setEnabled(window.localStorage.getItem(HOME_DEMO_KEY) === "1"); } catch { setEnabled(false); }
+    };
+    sync();
+    window.addEventListener("home-demo-change", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("home-demo-change", sync); window.removeEventListener("storage", sync); };
+  }, []);
+  return enabled;
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Home, Mic, Settings, Grid2X2, Repeat2 } from "lucide-react";
+import { BookOpen, Home, Mic, Bell, Grid2X2, Repeat2 } from "lucide-react";
+import { useHomeDemo } from "./design-gate";
+import { DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
 import { HomeSky } from "@/components/home/HomeSky";
 import { adhkarToday, continueReading, countdown, hifzToday, nextSalah, RULE_FAMILIES, RULE_LABELS, useTajweedToday, type NextSalah, type TajweedSummary } from "@/lib/home/home-data";
 import { reciteChaptersOptions } from "@/lib/recite/data";
@@ -32,7 +34,7 @@ function Gauge({ value }: { value: number }) {
 }
 function Bars({ days }: { days: number[] }) {
   const max = Math.max(1, ...days);
-  return <svg className="nh-bars" viewBox="0 0 52 65" aria-hidden="true">{days.map((v, i) => <rect key={i} x={i * 10 + 1} y={62 - (8 + v / max * 52)} width="6" height={8 + v / max * 52} rx="3" fill="currentColor" opacity={v === max ? 1 : .5}/>)}</svg>;
+  return <svg className="nh-bars" viewBox="0 0 52 65" aria-hidden="true">{days.map((v, i) => <rect key={i} x={i * 10 + 1} y={62 - historyBarHeight(v, max)} width="6" height={historyBarHeight(v, max)} rx="2" fill="currentColor" opacity={v === max ? 1 : .5}/>)}</svg>;
 }
 function RisingLine() {
   return <svg className="nh-line" viewBox="0 0 66 48" aria-hidden="true"><path d="M3 38C14 29 18 25 27 29S41 42 63 15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><path d="M3 38C14 29 18 25 27 29S41 42 63 15V47H3Z" fill="currentColor" opacity=".06"/></svg>;
@@ -42,7 +44,9 @@ function Card({ title, icon, tone, children, onClick }: { title: string; icon: R
 }
 export function NewHome() {
   const navigate = useNavigate();
-  const today = useTajweedToday();
+  const demo = useHomeDemo();
+  const realToday = useTajweedToday();
+  const today = demo ? DEMO_TAJWEED : realToday;
   const chapters = useQuery(reciteChaptersOptions).data;
   const [hifzState, setHifzState] = useState<HifzState | null>(null);
   const index = useQuery({ ...quranIndexOptions, enabled: hifzState !== null }).data;
@@ -67,17 +71,23 @@ export function NewHome() {
     });
     return () => { alive = false; clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", visible); };
   }, []);
-  const spot = continueReading(chapters);
-  const review = hifzToday(hifzState, index);
-  const adhkar = adhkarToday(new Date(), salah?.asrMinutes);
-  const openReader = (smart = false) => void navigate({ to: "/app/quran", search: { s: spot?.surah ?? 1, v: spot?.ayah ?? 1, ...(spot ? { page: spot.page } : {}), ...(smart ? { voice: "smart" as const } : {}) } });
+  const realSpot = continueReading(chapters);
+  const spot = demo ? DEMO_READING : realSpot;
+  const review = demo ? DEMO_HIFZ : hifzToday(hifzState, index);
+  const adhkar = demo ? DEMO_ADHKAR : adhkarToday(new Date(), salah?.asrMinutes);
+  const prayerName = demo ? "Asr" : salah?.name ?? "Salah";
+  const prayerCountdown = demo ? "1h 12m" : salah ? countdown(salah.inMinutes) : null;
+  const prayerTime = demo ? "3:24 PM" : salah ? salah.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Set your location";
+  const passedPrayers = demo ? 3 : salah?.passedToday ?? 0;
+  const openReader = (smart = false) => void navigate({ to: "/app/quran", search: { s: realSpot?.surah ?? 1, v: realSpot?.ayah ?? 1, ...(realSpot ? { page: realSpot.page } : {}), ...(smart ? { voice: "smart" as const } : {}) } });
   return <><HomeSky /><main className="new-home" data-testid="new-home" data-refresh={updated}>
-    <header className="nh-header"><h1>Assalamu alaikum{name && <><br/>{name}</>}</h1><Link to="/app/settings" aria-label="Settings" className="nh-settings"><Settings size={21} strokeWidth={1.5}/></Link></header>
-    <button className="nh-hero" onClick={() => openReader(true)} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong>{today.accuracy ?? "—"}{today.accuracy !== null && <small>%</small>}</strong><span>{today.accuracy === null ? "Recite to see today's tajweed score" : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><Fan today={today}/></button>
+    {demo && <span className="nh-demo-pill">Demo data</span>}
+    <header className="nh-header"><h1>Assalamu alaikum{(demo || name) && <><br/>{demo ? "Ahmed" : name}</>}</h1><Link to="/app/settings" hash="reminders" aria-label="Notifications and reminders" className="nh-settings"><Bell size={21} strokeWidth={1.5}/></Link></header>
+    <button className="nh-hero" onClick={() => openReader(true)} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong className={today.accuracy === null ? "nh-score-empty" : ""}>{today.accuracy ?? "—"}<small>%</small></strong><span>{today.accuracy === null ? "Recite to see today's tajweed score" : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><Fan today={today}/></button>
     <section className="nh-grid" aria-label="Your day">
       <Card title="Continue" icon={<BookOpen size={22} strokeWidth={1.6}/>} tone="sage" onClick={() => openReader()}><span className="nh-value">{spot ? <>{spot.percent ?? "—"}<small>%</small></> : "Start"}</span><span className="nh-caption">{spot ? `${spot.name} · Ayah ${spot.ayah}` : "Open the Quran"}</span><Gauge value={spot?.percent ?? 0}/></Card>
-      <Card title="Salah" icon={<MosqueIcon/>} tone="amber" onClick={() => void navigate({ to: "/app/salah" })}><span className="nh-value nh-prayer">{salah?.name ?? "Salah"}{salah && <small>in {countdown(salah.inMinutes)}</small>}</span><span className="nh-caption">{salah ? salah.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Set your location"}</span><span className="nh-dots" aria-label={`${salah?.passedToday ?? 0} prayers passed today`}>{[0,1,2,3,4].map(i => <i key={i} className={i < (salah?.passedToday ?? 0) ? "is-filled" : ""}/>)}</span></Card>
-      <Card title="Hifz Review" icon={<Repeat2 size={22} strokeWidth={1.6}/>} tone="purple" onClick={() => void navigate({ to: "/app/hifz" })}><span className="nh-value">{review ? <>{review.duePages}<small> pages</small></> : "Start"}</span><span className="nh-caption">{review ? <>due today ·<br/>{review.streak}-day streak</> : <>Begin your<br/>hifz plan</>}</span><Bars days={review?.lastDays ?? [0,0,0,0,0]}/></Card>
+      <Card title="Salah" icon={<MosqueIcon/>} tone="amber" onClick={() => void navigate({ to: "/app/salah" })}><span className="nh-value nh-prayer">{prayerName}{prayerCountdown && <small>in {prayerCountdown}</small>}</span><span className="nh-caption">{prayerTime}</span><span className="nh-dots" aria-label={`${passedPrayers} prayers passed today`}>{[0,1,2,3,4].map(i => <i key={i} className={i < passedPrayers ? "is-filled" : ""}/>)}</span></Card>
+      <Card title="Hifz Review" icon={<Repeat2 size={22} strokeWidth={1.6}/>} tone="purple" onClick={() => void navigate({ to: "/app/hifz" })}><span className="nh-value">{review ? <>{review.duePages}<small> pages</small></> : "Start"}</span><span className="nh-caption" aria-label={review ? hifzCaption(review.streak) : undefined}>{review ? <>due today{review.streak > 0 && <> · <br/><span className="nh-streak">{review.streak}-day streak</span></>}</> : <>Begin your<br/>hifz plan</>}</span><Bars days={review?.lastDays ?? [0,0,0,0,0]}/></Card>
       <Card title={adhkar.title} icon={<AdhkarIcon evening={adhkar.kind === "evening"}/>} tone="pink" onClick={() => void navigate({ to: adhkar.route === "/app" ? "/app/morning" : adhkar.route })}><span className="nh-value">{adhkar.done}<small> / {adhkar.total}</small></span><span className="nh-caption">{adhkar.hint}</span><RisingLine/></Card>
     </section>
     <footer className="nh-dock"><nav aria-label="New design navigation"><Link to="/app" className="is-active" aria-current="page"><Home size={23} strokeWidth={1.7}/><span>Home</span></Link><Link to="/app/quran" search={{}}><BookOpen size={23} strokeWidth={1.7}/><span>Quran</span></Link><Link to="/app/salah"><MosqueIcon size={24}/><span>Salah</span></Link><Link to="/app/more"><Grid2X2 size={23} strokeWidth={1.7}/><span>More</span></Link></nav><button className="nh-mic" onClick={() => openReader(true)} aria-label="Start Smart recite"><Mic size={29} strokeWidth={1.6}/></button></footer>

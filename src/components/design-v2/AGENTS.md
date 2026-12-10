@@ -4,3 +4,4 @@
 - Morning Home-card navigation uses the compatible morning alias to avoid returning to the experimental dashboard; Smart recite uses the existing UnifiedReader initialMode through optional Quran search state.
 - Hifz routes accept the design opt-in without changing the saved Hifz beta flag, so a Home-card visit cannot leave Hifz enabled after design is disabled.
 - HomeSky renders once unchanged; semantic experimental palette values live in shared styles and all experimental layout selectors are scoped to this UI.
+- Home demo fixtures are display-only and gated by home_demo after hydration; reader actions use actual saved history, so sample data never enters progress writers.

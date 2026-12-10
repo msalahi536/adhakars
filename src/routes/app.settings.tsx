@@ -682,7 +682,7 @@ function Settings() {
           </section>
 
           {/* REMINDERS */}
-          <section className="mb-6">
+          <section className="mb-6" id="reminders">
             <h2 className="label-caps mb-3">Reminders</h2>
             <div className="settings-group">
               {!nativeAvailable ? (

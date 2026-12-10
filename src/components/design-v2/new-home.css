@@ -10,6 +10,8 @@
 .nh-score { display: flex; flex-direction: column; }
 .nh-score strong { font-size: 76px; line-height: 1; font-weight: 400; letter-spacing: -4px; white-space: nowrap; }
 .nh-score strong small { font-size: 38px; letter-spacing: -2px; margin-left: 4px; }
+.nh-score strong.nh-score-empty { color: var(--new-home-muted); font-weight: 300; }
+.nh-demo-pill { position: absolute; top: 12px; left: 18px; border-radius: 20px; padding: 3px 8px; font-size: 10px; color: var(--new-home-caption); background: var(--new-home-glass); border: 1px solid var(--new-home-edge); }
 .nh-score > span { color: var(--new-home-caption); font-size: 13px; line-height: 1.4; margin-top: 6px; max-width: 150px; }
 .nh-fan { height: 125px; position: relative; color: var(--new-home-muted); }
 .nh-fan svg { position: absolute; width: 100%; height: 100%; bottom: -5px; }
@@ -32,6 +34,8 @@
 .nh-prayer small { font-size: 12px; letter-spacing: -.25px; }
 .nh-dots { display: flex; gap: 7px; margin-top: 8px; }.nh-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--card-tone); opacity: .22; }.nh-dots i.is-filled { opacity: 1; }
 .nh-bars { position: absolute; width: 42px; height: 57px; right: 0; bottom: 0; color: var(--card-tone); }.nh-line { position: absolute; width: 48px; height: 40px; right: -3px; bottom: 16px; color: var(--card-tone); }
+.nh-purple .nh-caption { padding-right: 40px; }
+.nh-streak { white-space: nowrap; }
 .nh-dock { display: flex; gap: 9px; height: 64px; flex-shrink: 0; }
 .nh-dock nav { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; flex: 1; min-width: 0; padding: 4px; border-radius: 40px; background: var(--new-home-card); box-shadow: var(--new-home-shadow); border: 1px solid var(--new-home-edge); }
 .nh-dock nav a { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; border-radius: 36px; color: var(--new-home-nav-muted); font-size: 9px; text-decoration: none; }
