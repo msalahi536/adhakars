@@ -1,0 +1,15 @@
+/* Surah banner: the ornament is a transparent mask (public/mushaf/surah-banner.webp) filled with
+   --banner-color, so one asset works in every theme. The name sits in the frame's empty centre
+   (16.4%–83.6% across, 23.8%–76.2% down) and scales with the banner's width. */
+.surah-banner { --banner-color: rgba(140, 108, 52, .92); --banner-ink: #2A2418;
+  position: relative; width: 100%; aspect-ratio: 2576 / 365; container-type: inline-size; }
+.surah-banner-art { position: absolute; inset: 0; background: var(--banner-color);
+  -webkit-mask: url(/mushaf/surah-banner.webp) center / 100% 100% no-repeat;
+  mask: url(/mushaf/surah-banner.webp) center / 100% 100% no-repeat; }
+.surah-banner-name { position: absolute; left: 16.4%; right: 16.4%; top: 23.8%; bottom: 23.8%;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  font-family: var(--font-arabic, "Amiri", serif); font-size: 4.9cqw; line-height: 1; color: var(--banner-ink); padding-bottom: .6cqw; }
+/* Themes */
+.mushaf-paper .surah-banner, .surah-banner.is-paper { --banner-color: rgba(140, 108, 52, .92); --banner-ink: #2A2418; }
+.mushaf-white .surah-banner, .surah-banner.is-white { --banner-color: rgba(75, 85, 99, .72); --banner-ink: #111827; }
+.mushaf-night .surah-banner, .surah-banner.is-night { --banner-color: rgba(185, 163, 106, .85); --banner-ink: #E9E4D8; }
