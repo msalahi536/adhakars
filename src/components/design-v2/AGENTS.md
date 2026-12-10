@@ -1,0 +1,6 @@
+- Experimental Home UI lives here, outside immutable home/recite/AI modules, and consumes existing home-data contracts without recalculating scores or progress.
+- The exact device flag gates Home; the raw preview URL opts in from any route after hydration, never from deployment configuration, so publishing alone preserves public Morning.
+- Settings uses an independent ten-tap design counter alongside legacy beta gestures; do not silently replace or reset the existing seven/ten-tap behavior.
+- Morning Home-card navigation uses the compatible morning alias to avoid returning to the experimental dashboard; Smart recite uses the existing UnifiedReader initialMode through optional Quran search state.
+- Hifz routes accept the design opt-in without changing the saved Hifz beta flag, so a Home-card visit cannot leave Hifz enabled after design is disabled.
+- HomeSky renders once unchanged; semantic experimental palette values live in shared styles and all experimental layout selectors are scoped to this UI.

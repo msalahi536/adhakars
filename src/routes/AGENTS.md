@@ -2,3 +2,4 @@
 - App navigation uses the original Morning, Evening, Salah, Quran and More tabs with existing navbar theme tokens, preserving appearance and remembered More destinations.
 - `/tajweed` is a separate public teacher-beta route; it never toggles the hidden Hifz/Quran flags, fixes Strict checking for its reader, and leaves ordinary reader preferences unchanged.
 - `/teacher` is a standalone password-only review workspace; its UI never embeds the password, and every private recording, label, statistic and export comes from a server function that verifies the short-lived teacher token.
+- The device-only design opt-in substitutes experimental Home only at the app index and permits its existing Quran/Hifz destinations; without opt-in the public entry and navigation stay unchanged.

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { useQuranV2 } from "@/lib/quran-v2";
 import { UnifiedReader } from "@/components/quran-v2/UnifiedReader";
 import { useHifzBeta } from "@/lib/hifz-beta";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
 import { Check, ChevronLeft, Mic, Pause, Play, RotateCcw, X, Flag, BookOpen, Repeat, Hand } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Portal } from "@/components/Portal";
@@ -64,7 +65,10 @@ export const Route = createFileRoute("/app/hifz/recite")({
 });
 
 function HiddenRecite() {
-  const { enabled, checked } = useHifzBeta();
+  const beta = useHifzBeta();
+  const design = useDesignV2();
+  const enabled = beta.enabled || design.enabled;
+  const checked = beta.checked && design.checked;
   const navigate = useNavigate();
   useEffect(() => { if (checked && !enabled) void navigate({ to: "/app/more", replace: true }); }, [checked, enabled, navigate]);
   return enabled ? <Suspense fallback={null}><Recite /></Suspense> : null;

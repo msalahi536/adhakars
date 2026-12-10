@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Suspense, useEffect, useState } from "react";
 import { useHifzBeta } from "@/lib/hifz-beta";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
 import { loadState, saveState, type HifzState } from "@/lib/hifz";
 import { PlanSetup } from "@/components/hifz/PlanSetup";
 import { HifzHome } from "@/components/hifz/HifzHome";
@@ -20,7 +21,10 @@ export const Route = createFileRoute("/app/hifz")({
 });
 
 function HiddenHifz() {
-  const { enabled, checked } = useHifzBeta();
+  const beta = useHifzBeta();
+  const design = useDesignV2();
+  const enabled = beta.enabled || design.enabled;
+  const checked = beta.checked && design.checked;
   const navigate = useNavigate();
   const onChild = useRouterState({ select: (s) => s.location.pathname !== "/app/hifz" });
   useEffect(() => { if (checked && !enabled) void navigate({ to: "/app/more", replace: true }); }, [checked, enabled, navigate]);
