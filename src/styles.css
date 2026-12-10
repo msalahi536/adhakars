@@ -5911,12 +5911,13 @@ html[data-visual-phase="evening"] {
   --new-home-card-title: #111827;
   --new-home-muted: #8a93a0;
   --new-home-bell-ink: #9aa3ae;
+  --new-home-hint: #9aa3ae;
   --new-home-nav-muted: #4b5563;
   --new-home-card: #ffffff;
   --new-home-card-edge: transparent;
   --new-home-dock-glass: #ffffff;
   --new-home-dock-edge: transparent;
-  --new-home-dock-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 14px 36px rgb(16 24 40 / .1);
+  --new-home-dock-shadow: 0 0 0 1px rgb(30 41 59 / .03), 0 2px 6px rgb(30 41 59 / .06), 0 10px 24px rgb(30 41 59 / .1), 0 24px 48px -12px rgb(30 41 59 / .12);
   --new-home-mic-ink: #5e8c7a;
   --new-home-rule-ink: #3b4452;
   --new-home-rule-score: #6b7280;
@@ -5939,7 +5940,7 @@ html[data-visual-phase="evening"] {
   --new-home-active: #16202c;
   --new-home-active-ink: #ffffff;
   --new-home-active-shadow: 0 6px 14px rgb(22 32 44 / .22);
-  --new-home-shadow: 0 1px 2px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
+  --new-home-shadow: 0 0 0 1px rgb(30 41 59 / .03), 0 2px 6px rgb(30 41 59 / .06), 0 10px 24px rgb(30 41 59 / .1), 0 24px 48px -12px rgb(30 41 59 / .12);
 }
 html.dark, [data-theme="dark"] {
   --new-home-ink: #edf1f5;
@@ -5950,12 +5951,13 @@ html.dark, [data-theme="dark"] {
   --new-home-card-title: #e2e7ed;
   --new-home-muted: #9aa6b4;
   --new-home-bell-ink: #9aa3ae;
+  --new-home-hint: #9aa6b4;
   --new-home-nav-muted: #b7c0cb;
   --new-home-card: #242b34;
   --new-home-card-edge: transparent;
   --new-home-dock-glass: rgb(36 43 52 / .96);
   --new-home-dock-edge: transparent;
-  --new-home-dock-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 14px 36px rgb(16 24 40 / .1);
+  --new-home-dock-shadow: 0 0 0 1px rgb(30 41 59 / .03), 0 2px 6px rgb(30 41 59 / .06), 0 10px 24px rgb(30 41 59 / .1), 0 24px 48px -12px rgb(30 41 59 / .12);
   --new-home-mic-ink: #91b9a7;
   --new-home-rule-ink: #e2e7ed;
   --new-home-rule-score: #b7c0cb;
@@ -5977,5 +5979,5 @@ html.dark, [data-theme="dark"] {
   --new-home-active: #16202c;
   --new-home-active-ink: #ffffff;
   --new-home-active-shadow: 0 6px 14px rgb(22 32 44 / .22);
-  --new-home-shadow: 0 1px 2px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
+  --new-home-shadow: 0 0 0 1px rgb(30 41 59 / .03), 0 2px 6px rgb(30 41 59 / .06), 0 10px 24px rgb(30 41 59 / .1), 0 24px 48px -12px rgb(30 41 59 / .12);
 }

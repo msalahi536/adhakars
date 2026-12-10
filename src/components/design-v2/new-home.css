@@ -1,6 +1,6 @@
 .app-shell.is-design-v2 > .app-background { display: none; }
 .app-shell.is-design-v2::after { display: none; }
-.app-shell.is-design-v2 .app-content-frame { clip-path: none; overflow: hidden; }
+.app-shell.is-design-v2 .app-content-frame { clip-path: none; overflow: visible; }
 .app-shell.is-design-v2 { color: var(--new-home-ink); }
 
 .new-home {
@@ -109,6 +109,7 @@
 
 .nh-grid {
   position: absolute;
+  overflow: visible;
   top: calc(351 * var(--nh-unit));
   left: calc(20 * var(--nh-unit));
   display: grid;
@@ -152,6 +153,16 @@
   color: var(--card-tone);
 }
 .nh-icon svg { width: calc(16 * var(--nh-unit)); height: calc(16 * var(--nh-unit)); stroke-width: 1.6; }
+.nh-hint {
+  position: absolute;
+  top: calc(39 * var(--nh-unit));
+  left: calc(41 * var(--nh-unit));
+  color: var(--new-home-hint);
+  font-size: calc(12.5 * var(--nh-unit));
+  font-weight: 500;
+  line-height: calc(15 * var(--nh-unit));
+  white-space: nowrap;
+}
 .nh-sage { --card-tone: var(--new-home-sage); }
 .nh-amber { --card-tone: var(--new-home-amber); }
 .nh-purple { --card-tone: var(--new-home-purple); }
@@ -182,10 +193,10 @@
 .nh-sage .nh-caption { top: calc(156 * var(--nh-unit)); width: calc(137 * var(--nh-unit)); white-space: nowrap; }
 .nh-gauge {
   position: absolute;
-  top: calc(119 * var(--nh-unit));
-  right: calc(15 * var(--nh-unit));
-  width: calc(54 * var(--nh-unit));
-  height: calc(28 * var(--nh-unit));
+  top: calc(133.25 * var(--nh-unit));
+  right: calc(14 * var(--nh-unit));
+  width: calc(68 * var(--nh-unit));
+  height: calc(36 * var(--nh-unit));
   color: var(--new-home-gauge-ink);
 }
 .nh-gauge-track { stroke: var(--new-home-track); }
@@ -205,7 +216,7 @@
 .nh-pink .nh-value { top: calc(122 * var(--nh-unit)); display: flex; align-items: baseline; gap: calc(4 * var(--nh-unit)); }
 .nh-pink .nh-value small { font-size: calc(18.5 * var(--nh-unit)); }
 .nh-pink .nh-caption { top: calc(154 * var(--nh-unit)); width: calc(137 * var(--nh-unit)); white-space: nowrap; }
-.nh-line { position: absolute; top: calc(125 * var(--nh-unit)); right: calc(14 * var(--nh-unit)); width: calc(47 * var(--nh-unit)); height: calc(18 * var(--nh-unit)); color: var(--card-tone); }
+.nh-line { position: absolute; top: calc(127.25 * var(--nh-unit)); right: calc(14 * var(--nh-unit)); width: calc(64 * var(--nh-unit)); height: calc(40 * var(--nh-unit)); }
 .nh-streak { white-space: nowrap; }
 
 .nh-dock {
@@ -261,16 +272,16 @@
 .nh-dock nav a.is-active span { top: calc(34 * var(--nh-unit)); }
 .nh-mic {
   position: absolute;
-  top: calc(-1 * var(--nh-unit));
-  left: calc(284 * var(--nh-unit));
+  top: 0;
+  left: calc(287 * var(--nh-unit));
   display: grid;
   place-items: center;
-  width: calc(68 * var(--nh-unit));
-  height: calc(68 * var(--nh-unit));
+  width: calc(66 * var(--nh-unit));
+  height: calc(66 * var(--nh-unit));
   border-radius: 50%;
   color: var(--new-home-mic-ink);
 }
-.nh-mic svg { width: calc(20 * var(--nh-unit)); height: calc(28 * var(--nh-unit)); stroke-width: 1.6; }
+.nh-mic svg { width: calc(24 * var(--nh-unit)); height: calc(24 * var(--nh-unit)); stroke-width: 1.7; }
 .new-home button { cursor: pointer; }
 .new-home :focus-visible { outline: 2px solid var(--new-home-sage); outline-offset: 4px; }
 
