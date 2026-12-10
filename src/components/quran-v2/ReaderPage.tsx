@@ -10,37 +10,10 @@ import type { Marks, RecitePage, ReciteWord } from "@/lib/recite/model";
 import { currentRecitationWord, mushafRows, type ReaderLayout } from "./reader-rules";
 import { liveWordState } from "./live-marks";
 import { SurahBanner } from "./SurahBanner";
-/** Font size per text-width point: the same on every page, so every page and every way in looks alike.
- *  Smooth is the widest measured Uthmanic Hafs line (22pt would overflow most pages); Printed is the narrowest measured QPC line ratio. */
-const DV_RATIO={smooth:.0455,printed:.0595};
-/** New-design fit: one size for all pages from the text width (capped by the 15-slot pitch); a rare
- *  line that is still too wide shrinks on its own instead of the whole page. Lines are measured
- *  centred, so a justified (stretched) line never hides its own natural width. */
-function fitDv(el:HTMLElement,smooth:boolean){
-  const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];if(!lines.length)return;
-  const h=el.clientHeight;
-  const width=lines[0]!.clientWidth;
-  const extent=(l:HTMLElement)=>{
-    const kids=[...l.querySelectorAll<HTMLElement>(".q2-word,.q2-marker,.dv-ayah-mark,.q2-opening-marker")];
-    if(!kids.length)return 0;
-    const boxes=kids.map(c=>c.getBoundingClientRect());
-    return Math.max(...boxes.map(b=>b.right))-Math.min(...boxes.map(b=>b.left));
-  };
-  // the cap comes from the screen, not the page, so content-height opening pages size like the rest
-  const screen=el.closest<HTMLElement>(".q2-scroll")?.clientHeight??h;
-  const size=Math.min(width*DV_RATIO[smooth?"smooth":"printed"],Math.max(h,screen-60)/15*.6);
-  el.style.setProperty("--q2-glyph-size",`${size}px`);
-  // measure with nothing stretched: justify would widen every short line to the full width
-  el.toggleAttribute("data-dv-fitting",true);
-  for(const l of lines)l.style.removeProperty("--q2-glyph-size");
-  for(const l of lines){
-    const natural=extent(l),inner=l.clientWidth;
-    if(natural>inner+.5)l.style.setProperty("--q2-glyph-size",`${size*inner/natural*.995}px`);
-    l.toggleAttribute("data-dv-short",natural<inner*.6);
-  }
-  el.toggleAttribute("data-dv-fitting",false);
-}
+import { fitDvPage } from "./dv-fit";
 const BASMALA_WORDS=["بِسْمِ","اللَّهِ","الرَّحْمَٰنِ","الرَّحِيمِ"];
+/** The same four words in the encoding the Uthmanic Hafs font is drawn for (new-design pages). */
+const BASMALA_QPC=["بِسۡمِ","ٱللَّهِ","ٱلرَّحۡمَٰنِ","ٱلرَّحِيمِ"];
 
 export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks,hidden,revealed,highlight,size,tajweed,arabic,translit,translation,translitSize,translationSize,onVisible,onWord,preview=false,translations,peek=false,lessonKeys,reciting=false,dv=false,mushafStyle="smooth"}: {
   number:number;chapters:Chapter[];layout:ReaderLayout;marks:Marks;hidden:boolean;revealed:Set<string>;highlight:string|null;size:number;tajweed:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;
@@ -69,7 +42,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   },[query.data,onVisible,preview]);
   useLayoutEffect(()=>{
     const el=body.current;if(!el||(!font&&!failed&&!smooth)||layout==="Translation")return;
-    const fit=dv?()=>fitDv(el,smooth):()=>{
+    const fit=dv?()=>fitDvPage(el,smooth,number<=2):()=>{
       const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];let lo=1,hi=(number<=2?56:38)*(size/26);
       const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
       for(let i=0;i<15;i++){const mid=(lo+hi)/2;apply(mid);if(lines.every(l=>l.scrollWidth<=l.clientWidth+1))lo=mid;else hi=mid;}apply(lo);
@@ -80,14 +53,17 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     return()=>{observer.disconnect();};
   },[font,failed,query.data,layout,size,smooth,mushafStyle]);
   const page=query.data;
+  /** A line that closes a surah stays centred in the new design (the rest are justified). */
+  const surahEnds=(words:ReciteWord[])=>{const last=words[words.length-1];if(!last?.end)return false;const [c,v]=last.verse.split(":").map(Number);return v===chapters.find(ch=>ch.id===c)?.verses_count;};
   const currentWord=currentRecitationWord(page?.verses.flatMap(v=>v.words)??[],marks,reciting);
   const surahStrip=(chapter:number)=>dv&&layout!=="Translation"?<SurahBanner className="dv-surah-banner" chapter={chapter} name={chapters.find(c=>c.id===chapter)?.name_arabic??""}/>:<div className="q2-opening-cartouche" dir="rtl"><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 23C18 18 17 2 39 2H321C343 2 342 18 358 23 342 28 343 44 321 44H39C17 44 18 28 2 23Z"/><path className="q2-cartouche-inner" d="M52 23C68 23 64 4 86 4H274C296 4 292 23 308 23 292 23 296 42 274 42H86C64 42 68 23 52 23Z"/>{[39,321].map(x=><g key={x} transform={`translate(${x} 23)`}><path d="M0-14C-9-14-9-5 0 0 9-5 9-14 0-14ZM0 14C9 14 9 5 0 0-9 5-9 14 0 14ZM-14 0C-14 9-5 9 0 0-5-9-14-9-14 0ZM14 0C14-9 5-9 0 0 5 9 14 9 14 0M-12-12 12 12M12-12-12 12"/><circle r="2.5"/></g>)}</svg><span>سُورَةُ {chapters.find(c=>c.id===chapter)?.name_arabic??""}</span></div>;
   const word=(w:ReciteWord):ReactNode=>{
-    if(w.end)return smooth?<span key={w.key} className="dv-ayah-mark" aria-label={`Ayah ${w.verse.split(":")[1]}`}>{w.text}</span>:<span key={w.key} className="q2-marker">{number<=2&&layout!=="Translation"?<span className="q2-opening-marker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 26 6 33 7 34 14 38 20 34 26 33 33 26 34 20 38 14 34 7 33 6 26 2 20 6 14 7 7 14 6Z"/><circle cx="20" cy="20" r="14"/></svg><span>{toArabicDigits(w.verse.split(":")[1])}</span></span>:<AyahMarker number={Number(w.verse.split(":")[1])} size={19}/>}</span>;
+    if(w.end)return smooth?<span key={w.key} className="dv-ayah-mark" aria-label={`Ayah ${w.verse.split(":")[1]}`}>{w.qpc??w.text}</span>:dv&&layout!=="Translation"?<span key={w.key} className={`dv-ayah-mark ${font?"dv-glyph-mark":""}`} aria-label={`Ayah ${w.verse.split(":")[1]}`}>{font?w.glyph:w.qpc??w.text}</span>:<span key={w.key} className="q2-marker">{number<=2&&layout!=="Translation"?<span className="q2-opening-marker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 26 6 33 7 34 14 38 20 34 26 33 33 26 34 20 38 14 34 7 33 6 26 2 20 6 14 7 7 14 6Z"/><circle cx="20" cy="20" r="14"/></svg><span>{toArabicDigits(w.verse.split(":")[1])}</span></span>:<AyahMarker number={Number(w.verse.split(":")[1])} size={19}/>}</span>;
     const state=marks[w.key];const feedback=liveWordState(state,false,revealed.has(w.key));const shown=peek||!hidden||(lessonKeys&&!lessonKeys.has(w.key))||feedback.visible;
-    const group=tajweed&&w.tajweed?parseTajweed(w.tajweed).find(s=>s.group)?.group:undefined;
+    // Smooth colours the tajweed letters themselves; the page-font glyphs can only colour whole words
+    const group=tajweed&&w.tajweed&&!smooth?parseTajweed(w.tajweed).find(s=>s.group)?.group:undefined;
     return <Button variant="ghost" key={w.key} className={`q2-word ${shown?"":"q2-concealed"} ${lessonKeys?.has(w.key)&&feedback.highlightable?"q2-lesson-word":""} ${feedback.mistake?"q2-wrong":""} ${feedback.recited?"q2-recited":""} ${currentWord===w.key?"q2-current":""} ${feedback.highlightable&&highlight===w.key?"q2-highlight":""} ${group?`rc-qcf-tj-${group}`:""}`} data-q2-word={w.key} data-q2-hidden={hidden&&!peek&&(!lessonKeys||lessonKeys.has(w.key))} data-q2-revealed={revealed.has(w.key)} aria-label={`Word ${w.key}`} onPointerDown={e=>{if(hidden){const el=e.currentTarget;el.setAttribute("data-peek","pending");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="pending")el.setAttribute("data-peek","on");},400);}}} onPointerUp={e=>{e.stopPropagation();e.currentTarget.removeAttribute("data-peek");}} onPointerCancel={e=>e.currentTarget.removeAttribute("data-peek")} onClick={e=>{e.stopPropagation();if(dv&&!shown){const el=e.currentTarget;el.setAttribute("data-peek","on");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="on")el.removeAttribute("data-peek");},2000);return;}onWord?.(w);}}>
-      <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:smooth?w.text:font?w.glyph:w.text}</span>
+      <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:smooth?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.qpc??w.text:font?w.glyph:w.text}</span>
       {layout==="Translation"&&meaningFor&&<span className="q2-word-meaning">{meaningFor(w.text)??""}</span>}
     </Button>;
   };
@@ -99,19 +75,19 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   };
   const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""}`} style={{fontFamily:smooth?"UthmanicHafs, var(--font-arabic)":layout!=="Translation"?font??"var(--font-arabic)":undefined}}>
     {layout==="Translation"?page.verses.map(v=><section key={v.key} className="q2-verse" data-q2-verse={v.key}>
-      {v.number===1&&<>{surahStrip(v.chapter)}{v.chapter!==1&&v.chapter!==9&&<div className="q2-basmala" data-q2-basmala={v.chapter} dir="rtl">{BASMALA_WORDS.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}</>}
+      {v.number===1&&<>{surahStrip(v.chapter)}{v.chapter!==1&&v.chapter!==9&&<div className="q2-basmala" data-q2-basmala={v.chapter} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}</>}
       <small>{chapters.find(c=>c.id===v.chapter)?.name_simple} · ayah {v.number}</small>
       {arabic&&<div dir="rtl" className="q2-arabic-row">{v.words.filter(w => !w.end).map(word)}</div>}
       {translit&&<p className="q2-translit" style={{fontSize:translitSize}}>{v.words.filter(w=>!w.end).map(w=>w.transliteration).join(" ")}</p>}
       {translation&&<p style={{fontSize:translationSize}}>{translations?.[v.key]??v.translation}</p>}
     </section>):number<=2?<>
       {surahStrip(page.verses[0]?.chapter??1)}
-      {number===2&&<div className="q2-basmala" data-q2-basmala={2} dir="rtl">{BASMALA_WORDS.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}
+      {number===2&&<div className="q2-basmala" data-q2-basmala={2} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}
       {[...new Set(page.verses.flatMap(v=>v.words).map(w=>w.line))].sort((a,b)=>a-b).map(line=><div className={`q2-line q2-short-line ${number===1&&line===2?"q2-opening-basmala":""}`} key={line} dir="rtl">{run(page.verses.flatMap(v=>v.words).filter(w=>w.line===line))}</div>)}
     </>:mushafRows(page).map((row,i,rows)=>{
       if(row.chapter)return <div key={row.line} className="q2-cartouche" data-q2-surah={row.chapter}>{surahStrip(row.chapter)}</div>;
-      if(row.basmala)return <div key={row.line} className="q2-basmala" data-q2-basmala={rows[i-1]?.chapter||rows[i+1]?.words[0]?.key.split(":")[0]} dir="rtl">{BASMALA_WORDS.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>;
-      return <div className="q2-line" key={row.line} dir="rtl">{run(row.words)}</div>;
+      if(row.basmala)return <div key={row.line} className="q2-basmala" data-q2-basmala={rows[i-1]?.chapter||rows[i+1]?.words[0]?.key.split(":")[0]} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>;
+      return <div className="q2-line" key={row.line} dir="rtl" data-dv-surah-end={surahEnds(row.words)||undefined}>{run(row.words)}</div>;
     })}
   </div>;
   return <article ref={root} className={`q2-page ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""} ${dv?"dv-page":""}`} data-q2-page={number}>

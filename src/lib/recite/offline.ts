@@ -7,10 +7,12 @@ const API = "https://api.quran.com/api/v4";
 export const MUSHAF_PAGES = 604;
 /** Bump when the stored shape changes; old entries are then ignored and refetched. */
 const V = "v1";
+/** Page text entries: v2 added `text_qpc_hafs` (the encoding the Uthmanic Hafs font is drawn for). */
+const PAGE_V = "v2";
 const FETCH_TIMEOUT_MS = 15000;
 
 export type RawWord = {
-  position: number; page_number: number; line_number: number; text_uthmani: string; text_uthmani_tajweed?: string;
+  position: number; page_number: number; line_number: number; text_uthmani: string; text_qpc_hafs?: string; text_uthmani_tajweed?: string;
   code_v2: string; char_type_name: string; audio_url?: string; translation?: { text: string }; transliteration?: { text: string };
 };
 export type RawVerse = { verse_key: string; verse_number: number; juz_number: number; hizb_number?: number; translations?: { text: string }[]; words: RawWord[] };
@@ -107,7 +109,7 @@ function trim(v: RawVerse): RawVerse {
     verse_key: v.verse_key, verse_number: v.verse_number, juz_number: v.juz_number, hizb_number: v.hizb_number,
     translations: v.translations?.slice(0, 1).map((t) => ({ text: t.text })),
     words: v.words.map((w) => ({
-      position: w.position, page_number: w.page_number, line_number: w.line_number, text_uthmani: w.text_uthmani,
+      position: w.position, page_number: w.page_number, line_number: w.line_number, text_uthmani: w.text_uthmani, text_qpc_hafs: w.text_qpc_hafs,
       text_uthmani_tajweed: w.text_uthmani_tajweed, code_v2: w.code_v2, char_type_name: w.char_type_name, audio_url: w.audio_url,
       translation: w.translation ? { text: w.translation.text } : undefined, transliteration: w.transliteration ? { text: w.transliteration.text } : undefined,
     })),
@@ -116,14 +118,14 @@ function trim(v: RawVerse): RawVerse {
 
 /** Every verse Quran.com lists for one mushaf page (all result pages joined). */
 export function rawPage(page: number): Promise<RawVerse[]> {
-  const key = `page:${V}:${page}`;
+  const key = `page:${PAGE_V}:${page}`;
   return once(key, async () => {
     const stored = await idbGet<RawVerse[]>(key);
     if (stored) return stored;
     const verses: RawVerse[] = [];
     let cursor: number | null = 1;
     while (cursor) {
-      const res = await fetchRetry(`${API}/verses/by_page/${page}?words=true&word_fields=text_uthmani,text_uthmani_tajweed,code_v2,line_number,page_number,audio_url&fields=page_number,juz_number,hizb_number&translations=20&language=en&per_page=50&page=${cursor}`);
+      const res = await fetchRetry(`${API}/verses/by_page/${page}?words=true&word_fields=text_uthmani,text_qpc_hafs,text_uthmani_tajweed,code_v2,line_number,page_number,audio_url&fields=page_number,juz_number,hizb_number&translations=20&language=en&per_page=50&page=${cursor}`);
       const data = await res.json() as { verses: RawVerse[]; pagination?: { next_page: number | null } };
       verses.push(...data.verses.map(trim));
       cursor = data.pagination?.next_page ?? null;
@@ -149,7 +151,7 @@ export function pageFontData(page: number): Promise<ArrayBuffer> {
 }
 
 async function pageSaved(page: number): Promise<boolean> {
-  const [text, font] = await Promise.all([idbGet<RawVerse[]>(`page:${V}:${page}`), idbGet<ArrayBuffer>(`font:${V}:${page}`)]);
+  const [text, font] = await Promise.all([idbGet<RawVerse[]>(`page:${PAGE_V}:${page}`), idbGet<ArrayBuffer>(`font:${V}:${page}`)]);
   return !!text?.length && !!font?.byteLength;
 }
 
@@ -198,7 +200,7 @@ export async function destinationFromIndex(kind: "surah" | "juz", id: number): P
 
 // ---- whole-mushaf download ----
 export type OfflineProgress = { done: number; total: number; failed: number };
-const DONE_KEY = `complete:${V}`;
+const DONE_KEY = `complete:${PAGE_V}`;
 export async function mushafDownloaded(): Promise<boolean> { return !!(await idbGet<boolean>(DONE_KEY)); }
 export async function savedPageCount(): Promise<number> {
   let n = 0;
