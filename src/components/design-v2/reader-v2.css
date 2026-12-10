@@ -365,3 +365,48 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 button.dv-reader-location { display: inline-flex; align-items: center; gap: 3px; padding: 6px 2px 6px 8px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 button.dv-reader-location:active { opacity: .6; }
 button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 2px; border-radius: 8px; }
+
+/* ---- reciting with the bar: the bar stays (hide words, listen, options stay reachable) and the
+   mic becomes the live recording button; tapping the page hides the bar and leaves the wide pill ---- */
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-reader-glass { opacity: 1; transform: none; pointer-events: auto; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-reader-mic { width: 56px; height: 56px; padding: 0; justify-content: center; translate: -50% -50%; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-mic-stop { display: none; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-mic-wave { height: 20px; max-width: 34px; overflow: hidden; }
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-mic-wave > * { height: 20px; }
+/* a soft ring says "recording" while the mic sits in the bar */
+.dv-reader.q2-chrome-visible .dv-reader-bar.is-reciting .dv-reader-mic { box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-r-mic) 22%, transparent), 0 6px 18px rgba(16, 24, 40, 0.22); }
+
+/* ---- long-press verse bar ---- */
+.dv-verse-bar {
+  position: fixed; z-index: 40; display: flex; gap: 2px; padding: 5px; border-radius: 18px;
+  background: var(--dv-r-glass, rgba(255,255,255,.92)); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); box-shadow: 0 10px 30px -8px rgba(16,24,40,.28), 0 2px 6px rgba(16,24,40,.08);
+  opacity: 0; transform: scaleX(.55) scaleY(.85); transform-origin: var(--caret) 100%;
+  transition: opacity 160ms ease, transform 260ms cubic-bezier(.2,.9,.25,1.15);
+}
+.dv-verse-bar.is-below { transform-origin: var(--caret) 0; }
+.dv-verse-bar.is-open { opacity: 1; transform: none; }
+.dv-verse-bar::after { content: ""; position: absolute; left: calc(var(--caret) - 6px); bottom: -6px; width: 12px; height: 12px; rotate: 45deg; background: inherit; border-right: inherit; border-bottom: inherit; border-radius: 0 0 3px 0; }
+.dv-verse-bar.is-below::after { bottom: auto; top: -6px; border: 0; border-left: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); border-top: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); border-radius: 3px 0 0 0; }
+.dv-verse-bar > button { display: grid; justify-items: center; gap: 3px; min-width: 44px; padding: 7px 4px 6px; border-radius: 13px; color: var(--dv-r-icon); font: 500 10px/1 var(--font-new-home); transition: background-color 120ms ease, transform 120ms ease; }
+.dv-verse-bar > button:active { transform: scale(.94); background: color-mix(in srgb, var(--dv-r-icon) 10%, transparent); }
+.dv-verse-bar > button.is-on { color: var(--dv-r-dot, #3f6b4e); }
+.dv-verse-bar > button:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 1px; }
+/* the pressed ayah glows softly while the bar is open */
+.dv-reader .dv-page .q2-word.dv-verse-picked { background: color-mix(in srgb, var(--dv-r-dot, #b9a36a) 16%, transparent); border-radius: 6px; }
+/* no iOS text callout on a long press */
+.dv-reader .dv-page { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .dv-verse-bar { transition: opacity 120ms ease; transform: none; } }
+
+/* tafsir sheet */
+.dv-tafsir-translation { margin: 4px 0 12px; font: 400 15px/1.55 var(--font-new-home); color: #334155; }
+.dv-tafsir-books { display: flex; gap: 6px; overflow-x: auto; margin: 0 -2px 12px; padding: 2px; scrollbar-width: none; }
+.dv-tafsir-books > button { flex: none; padding: 7px 12px; border-radius: 999px; background: #eef2f6; color: #334155; font: 500 12.5px/1 var(--font-new-home); }
+.dv-tafsir-books > button[aria-selected="true"] { background: #16202c; color: #fff; }
+.dv-tafsir-text { max-height: 52dvh; overflow-y: auto; font: 400 15px/1.65 var(--font-new-home); color: #1f2937; }
+.dv-tafsir-text.is-rtl { font: 400 19px/1.9 "UthmanicHafs", var(--font-arabic); }
+.dv-tafsir-text p { margin: 0 0 10px; }
+.dv-tafsir-note { color: #64748b; font-size: 14px; }
+.dv-reader .dv-verse-bar { background: rgba(255, 252, 246, 0.95); }
+.dv-reader.dv-mushaf-white .dv-verse-bar { background: rgba(255, 255, 255, 0.96); }
+.dv-reader.dv-mushaf-night .dv-verse-bar { background: rgba(36, 38, 44, 0.95); }

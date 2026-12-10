@@ -75,8 +75,14 @@ function recover() {
   }, 800 * retries);
 }
 
+/** Ayah repeat (long-press "Repeat"): while set, playback loops this one verse. */
+let loopKey: string | null = null;
 function tick() {
   if (el && state.audio) {
+    if (loopKey) {
+      const t = state.audio.timings.find((x) => x.key === loopKey);
+      if (t && el.currentTime * 1000 >= t.to - 40) el.currentTime = t.from / 1000;
+    }
     const found = locate(state.audio.timings, el.currentTime * 1000);
     const next = found.key ? found : state.pos;
     if (next.key !== state.pos.key || next.word !== state.pos.word) {
@@ -311,6 +317,9 @@ export const quranPlayer = {
     if (el) el.playbackRate = rate;
     set({ rate }); updatePosition();
   },
+  /** Loop one verse (null stops looping). The verse must belong to the loaded chapter. */
+  repeatVerse(key: string | null) { loopKey = key; },
+  get repeatingVerse() { return loopKey; },
   toggleRepeat() { set({ repeat: !state.repeat, shuffle: state.repeat ? state.shuffle : false }); },
   toggleShuffle() { set({ shuffle: !state.shuffle, repeat: state.shuffle ? state.repeat : false }); },
   setContinuous(continuous: boolean) {
@@ -344,7 +353,7 @@ export const quranPlayer = {
   },
   pause() { wanted = false; el?.pause(); },
   stop() {
-    wanted = false; clearSleep();
+    wanted = false; clearSleep(); loopKey = null;
     el?.pause();
     set({ chapter: null, audio: null, playing: false, sleep: null, cur: 0, dur: 0, pos: { key: null, word: null } });
     try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { /* ignore */ }

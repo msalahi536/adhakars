@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -7,7 +7,7 @@ import { findReciter, reciterName, reciterPhoto } from "@/lib/quran";
 import { localReciterPhoto } from "@/lib/reciter-photos";
 import { VoiceBars } from "@/components/quran-voice/VoiceBars";
 import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
-import { clipFor, wordTimeline } from "@/lib/hifz-ai/replay";
+import { createWordClipPlayer, heardWord } from "@/lib/hifz-ai/word-clip";
 import { mistakeCount } from "@/components/recite/ai-feedback";
 import { useMistakes } from "@/lib/recite/use-mistakes";
 import { clearMistakes } from "@/lib/recite/mistake-log";
@@ -162,20 +162,14 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
   const ayat = judgedAyat(result.words), accuracy = sessionAccuracy(result.words, 1);
   const mistakes = result.words.filter(w => w.status === "wrong" || w.status === "skipped");
   const count = mistakeCount(result);
-  const audio = useRef<HTMLAudioElement | null>(null), url = useRef<string | null>(null);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
-  useEffect(() => () => { audio.current?.pause(); if (url.current) URL.revokeObjectURL(url.current); }, []);
+  // exact single-word clips from the decoded recording (lib/hifz-ai/word-clip); decoding starts now
+  const player = useMemo(() => createWordClipPlayer(recording, result), [recording, result]);
+  useEffect(() => { player.prepare(); return () => player.dispose(); }, [player]);
   const you = (key: string) => {
-    if (!recording) return;
-    const clip = clipFor(wordTimeline(result), result, key);
-    if (!clip) return;
-    if (!url.current) url.current = URL.createObjectURL(recording);
-    audio.current?.pause();
-    const a = new Audio(url.current); audio.current = a; setPlayingKey(key);
-    a.currentTime = clip.from;
-    const stop = () => { if (a.currentTime >= clip.to) { a.pause(); setPlayingKey(null); a.removeEventListener("timeupdate", stop); } };
-    a.addEventListener("timeupdate", stop); a.addEventListener("ended", () => setPlayingKey(null));
-    void a.play().catch(() => setPlayingKey(null));
+    if (playingKey === key) { player.stop(); setPlayingKey(null); return; }
+    setPlayingKey(key);
+    void player.play(key, () => setPlayingKey(k => (k === key ? null : k))).then(ok => { if (!ok) setPlayingKey(k => (k === key ? null : k)); });
   };
   const title = ayat.length ? `${surah(ayat[0]!.sura)} ${ayatRangeLabel(ayat)}` : "Recitation";
   return <DvSheet title={title} close={close} className="dv-summary">
@@ -190,7 +184,7 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
       {mistakes.map(w => <section key={w.key} className="dv-summary-row">
         <div><strong lang="ar" dir="rtl">{w.text}</strong><small>{mistakeExplanation(w)}</small></div>
         <div className="dv-summary-buttons">
-          <button type="button" disabled={!recording} aria-pressed={playingKey === w.key} onClick={() => you(w.key)}><Volume2 size={13}/>You</button>
+          <button type="button" disabled={!recording || !heardWord(result, w.key)} title={heardWord(result, w.key) ? undefined : "You didn’t say this word"} aria-pressed={playingKey === w.key} onClick={() => you(w.key)}><Volume2 size={13}/>You</button>
           <button type="button" onClick={() => qari(w.key)}><Volume2 size={13}/>Qari</button>
         </div>
       </section>)}
