@@ -13,3 +13,6 @@
 .mushaf-paper .surah-banner, .surah-banner.is-paper { --banner-color: rgba(140, 108, 52, .92); --banner-ink: #2A2418; }
 .mushaf-white .surah-banner, .surah-banner.is-white { --banner-color: rgba(75, 85, 99, .72); --banner-ink: #111827; }
 .mushaf-night .surah-banner, .surah-banner.is-night { --banner-color: rgba(185, 163, 106, .85); --banner-ink: #E9E4D8; }
+/* Calligraphic surah name (QuranSurahNames font: "001"–"114" render as the printed mushaf's titles). */
+@font-face { font-family: QuranSurahNames; src: url("https://quran.com/fonts/quran/surah-names/v1/sura_names.woff2") format("woff2"); font-display: block; }
+.surah-banner-name.is-calligraphy { font-family: QuranSurahNames; font-size: 9cqw; padding-bottom: 0; letter-spacing: 0; }
