@@ -317,9 +317,10 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   async function dvMistakeQari(key:string){
     const generation=++dvQariGeneration.current;audio.current?.pause();quranPlayer.pause();
     try{
-      const location=await verseLocation(key.split(":").slice(0,2).join(":"));
-      if(!location.page)throw new Error("Missing page");
-      const data=await client.ensureQueryData(recitePageOptions(location.page));
+      const parts=key.split(":");const position=Number(parts[2]);if(!position)throw new Error("Missing word");
+      const destination=await wordLocation(parts.slice(0,2).join(":"),position);
+      if(!destination)throw new Error("Missing page");
+      const data=await client.ensureQueryData(recitePageOptions(destination));
       if(generation!==dvQariGeneration.current)return;
       const word=pageWords(data).find(w=>w.key===key);if(!word?.audio)throw new Error("Missing word audio");
       const a=new Audio(word.audio);audio.current=a;await a.play();

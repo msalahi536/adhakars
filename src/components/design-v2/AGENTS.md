@@ -25,3 +25,5 @@
 
 - The reader's mushaf text style is a device choice (Smooth Uthmanic run vs Printed QPC run) rendered by ReaderPage's run(); fitDv measures lines with justification disabled so a short line keeps its natural width and only genuinely full lines stretch.
 - Home and the Quran Hub are positioned in screen coordinates: the shell drops its safe-area top padding for them and their headers sit at max(78pt, safe-area + 14px), so phones don't get the status-bar inset twice.
+
+- New-design saved Mistakes reuse the device log and normal mic consent; Qari resolves each word’s page, and the session pill stays independent, so history never rewrites current-session feedback.
