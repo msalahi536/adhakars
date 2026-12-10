@@ -66,7 +66,8 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [hizb,setHizb]=useState(1);
   const designGate=useDesignV2();const design=designGate.enabled&&!lesson&&!beta;const designRef=useRef(design);designRef.current=design;
   // the new design opens one page per screen until the reader picks a mode themselves
-  const prefs=useMemo(()=>design&&!savedPrefs.pagingChosen?{...savedPrefs,paging:"swipe" as const}:savedPrefs,[design,savedPrefs]);
+  // new design: Pages mode and a page that stays still while audio plays, until the reader picks otherwise
+  const prefs=useMemo(()=>design?{...savedPrefs,...(!savedPrefs.pagingChosen?{paging:"swipe" as const}:{}),...(!savedPrefs.followChosen?{follow:false}:{})}:savedPrefs,[design,savedPrefs]);
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
   // long-press verse bar (design reader): the pressed ayah, where it sits, and the tafsir sheet
   const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
@@ -181,7 +182,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     window.addEventListener("adhkar:theme-change",sync);window.addEventListener("adhkar:visual-phase-change",sync);
     return()=>{window.removeEventListener("adhkar:theme-change",sync);window.removeEventListener("adhkar:visual-phase-change",sync);};
   },[]);
-  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next=withTajweedDefault(old,{...p,...("paging" in p?{pagingChosen:true}:{}),...(beta?{level:"strict" as const,strictHarakat:true}:{})});localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
+  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next=withTajweedDefault(old,{...p,...("paging" in p?{pagingChosen:true}:{}),...("follow" in p?{followChosen:true}:{}),...(beta?{level:"strict" as const,strictHarakat:true}:{})});localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
   async function go(s:number,v=1,p?:number,retain=false){
     const navigation=++navigationGeneration.current;locationGeneration.current++;
     if(jumpTimer.current)clearTimeout(jumpTimer.current);setElsewhere(null);setSheet(null);setError("");

@@ -86,8 +86,8 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
   reciter: number; openReciter: () => void; close: () => void;
 }) {
   const r = findReciter(reciter), name = reciterName(r), photo = localReciterPhoto(name) ?? reciterPhoto(r);
-  const toggle = (key: "tajweed" | "highlight" | "translation", label: string) =>
-    <label className="dv-toggle">{label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={v => change({ [key]: v })}/></label>;
+  const toggle = (key: "tajweed" | "highlight" | "translation" | "follow", label: string, help?: string) =>
+    <label className={`dv-toggle${help ? " dv-memorize-toggle" : ""}`}>{help ? <span>{label}<small>{help}</small></span> : label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={v => change({ [key]: v })}/></label>;
   return <DvSheet title="Mushaf" close={close}>
     <h3>Style</h3>
     <div className="dv-mode-row" role="radiogroup" aria-label="Mushaf text style">
@@ -106,6 +106,7 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
     </div>
     {toggle("tajweed", "Tajweed colors")}
     {toggle("highlight", "Word-by-word highlight")}
+    {toggle("follow", "Move page with recitation", "Turn pages and scroll to the word being recited")}
     {toggle("translation", "Translation under each ayah")}
     <label className="dv-toggle dv-memorize-toggle"><span>Memorize mode<small>Hide the words and recite from memory. Counts toward your hifz review.</small></span><Switch aria-label="Memorize mode" checked={hidden} onCheckedChange={setHidden}/></label>
     <div className="dv-size">
