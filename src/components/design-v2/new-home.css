@@ -15,7 +15,7 @@
   font-family: var(--font-new-home);
 }
 .new-home, .new-home * { font-family: var(--font-new-home); }
-.new-home > .dv-page-header { position: absolute; top: calc(78 * var(--nh-unit)); left: calc(20 * var(--nh-unit)); }
+.new-home > .dv-page-header { position: absolute; top: max(calc(78 * var(--nh-unit)), calc(env(safe-area-inset-top, 0px) + 14px)); left: calc(20 * var(--nh-unit)); }
 .nh-hero {
   position: absolute;
   top: calc(199 * var(--nh-unit));
@@ -287,3 +287,9 @@
 @media (min-width: 600px) {
   .new-home { align-self: center; }
 }
+
+/* Home and the Quran Hub are laid out in screen coordinates (the mockup's 78pt header already sits
+   below the status bar), so the shell's safe-area padding would push everything down twice on a phone. */
+.app-shell.is-design-v2:has(.new-home), .app-shell.is-design-v2:has(.quran-hub) { padding-top: 0; }
+/* the empty score caption wraps like the filled one, clear of the fan */
+.nh-score > span { max-width: calc(168 * var(--nh-unit)); }

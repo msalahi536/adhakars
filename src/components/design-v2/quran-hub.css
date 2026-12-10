@@ -7,7 +7,7 @@
 }
 .quran-hub *, .qh-mini *, .qh-sheet * { font-family: var(--font-new-home); }
 .app-shell:has(.quran-hub) { overflow: visible; }
-.qh-page { display: flex; flex-direction: column; width: var(--new-design-page-width); height: calc(100% - max(12px,11 * var(--qh-unit)) - 66 * var(--qh-unit)); margin: 0 auto; padding: calc(78 * var(--qh-unit)) calc(20 * var(--qh-unit)) 0; box-sizing: border-box; overflow: visible; }
+.qh-page { display: flex; flex-direction: column; width: var(--new-design-page-width); height: calc(100% - max(12px,11 * var(--qh-unit)) - 66 * var(--qh-unit)); margin: 0 auto; padding: max(calc(78 * var(--qh-unit)), calc(env(safe-area-inset-top, 0px) + 14px)) calc(20 * var(--qh-unit)) 0; box-sizing: border-box; overflow: visible; }
 .qh-overview { display: contents; }
 .qh-overview > * { flex-shrink: 0; }
 .qh-overview > .dv-page-header { height: calc(68.5 * var(--qh-unit)); }
@@ -96,4 +96,10 @@ body:has(.q2-reader) .qh-mini { z-index: 200; }
 @keyframes qh-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .qh-tabs>i,.qh-tabs button { transition: none; } .qh-mini,.qh-sheet[data-state],.qh-spin { animation: none; } }
 
-@media (max-height: 750px) { .qh-page { padding-top: calc(30 * var(--qh-unit)); } }
+@media (max-height: 750px) { .qh-page { padding-top: max(calc(30 * var(--qh-unit)), calc(env(safe-area-inset-top, 0px) + 10px)); } }
+
+/* The surah list runs down behind the dock (ending at the dock's bottom edge) so more surahs show; its last rows scroll clear of the dock. */
+.qh-page { height: calc(100% - max(12px, 11 * var(--qh-unit))); }
+.qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + 20px); }
+.qh-list::after { bottom: calc(66 * var(--qh-unit)); }
+.has-design-player .qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + var(--new-design-player-height) + 16px); }
