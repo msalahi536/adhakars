@@ -5904,6 +5904,8 @@ html[data-visual-phase="evening"] {
 /* Isolated experimental Home semantic palette; no changes to public themes. */
 :root {
   --new-home-ink: oklch(0.18 0.015 250);
+  --new-home-heading: oklch(0.239875 0.027274 253.3967);
+  --new-home-subtitle: oklch(0.446112 0.02631248 256.80175);
   --new-home-caption: oklch(0.38 0.015 250);
   --new-home-muted: oklch(0.65 0.02 230);
   --new-home-nav-muted: oklch(0.660206 0.021951 257.4940);
@@ -5931,6 +5933,8 @@ html[data-visual-phase="evening"] {
 }
 html.dark, [data-theme="dark"] {
   --new-home-ink: oklch(0.95 0.01 245);
+  --new-home-heading: oklch(0.95 0.01 245);
+  --new-home-subtitle: oklch(0.78 0.015 245);
   --new-home-caption: oklch(0.78 0.015 245);
   --new-home-muted: oklch(0.66 0.025 245);
   --new-home-nav-muted: oklch(0.76 0.01 245);
