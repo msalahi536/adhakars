@@ -356,3 +356,12 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-sheet, .dv-goto { --tw-translate-y: 0px !important; }
 /* "Counts toward your hifz review" row in the after-reciting sheet */
 .dv-summary-credit { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #eef4ef; color: #3f6b4e; font-size: 13px; }
+
+/* ---- bar pass: mic centred in the bar, bar lifted off the bottom edge, eye back in the bar ---- */
+.dv-reader-bar { bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 14px)); }
+.dv-reader-mic { width: 56px; height: 56px; border-radius: 28px; translate: -50% -50%; }
+.dv-reader-glass > button.is-on { background: color-mix(in srgb, var(--dv-r-icon) 12%, transparent); }
+/* "Juz · Page ⌄" in the header opens Go to */
+button.dv-reader-location { display: inline-flex; align-items: center; gap: 3px; padding: 6px 2px 6px 8px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+button.dv-reader-location:active { opacity: .6; }
+button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 2px; border-radius: 8px; }

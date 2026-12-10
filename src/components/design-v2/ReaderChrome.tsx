@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronLeft, ChevronRight, List, ListChecks, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -28,10 +28,11 @@ export function DvSheet({ title, close, children, className = "" }: { title: str
   </Dialog>;
 }
 
-export function DvReaderHeader({ name, juz, page, back }: { name: string; juz: number; page: number; back: () => void }) {
+/** Tapping "Juz · Page" opens Go to (surah, juz, page, bookmarks); the bar keeps its slots for reciting tools. */
+export function DvReaderHeader({ name, juz, page, back, goTo }: { name: string; juz: number; page: number; back: () => void; goTo: () => void }) {
   return <header className="dv-reader-header">
     <button type="button" className="dv-reader-back" aria-label="Back to Quran" onClick={back}><ChevronLeft size={20} strokeWidth={1.8}/><span>{name}</span></button>
-    <span className="dv-reader-location">Juz {juz} · Page {page}</span>
+    <button type="button" className="dv-reader-location" aria-label={`Juz ${juz}, page ${page}. Go to surah, juz or page`} onClick={goTo}>Juz {juz} · Page {page}<ChevronDown size={14} strokeWidth={1.8} aria-hidden="true"/></button>
   </header>;
 }
 
@@ -41,8 +42,8 @@ export function DvScoreChip({ result }: { result: CheckResult | null }) {
   return <div className="dv-score-chip" role="status" aria-label={`Session accuracy ${value}%`}><i aria-hidden="true"/>{value}%</div>;
 }
 
-export function DvReaderBar({ list, options, play, playing, mistakes, mic, longPress, active, disabled, stream }: {
-  list: () => void; options: () => void; play: () => void; playing: boolean; mistakes: () => void;
+export function DvReaderBar({ options, play, playing, mistakes, hidden, eye, mic, longPress, active, disabled, stream }: {
+  options: () => void; play: () => void; playing: boolean; mistakes: () => void; hidden: boolean; eye: () => void;
   mic: () => void; longPress: () => void; active: boolean; disabled: boolean; stream: MediaStream | null;
 }) {
   const { total } = useMistakes();
@@ -51,11 +52,11 @@ export function DvReaderBar({ list, options, play, playing, mistakes, mic, longP
   useEffect(() => cancel, []);
   return <nav className={`dv-reader-bar ${active ? "is-reciting" : ""}`} aria-label="Reader actions">
     <div className="dv-reader-glass">
-      <button type="button" aria-label="Go to surah, juz or page" onClick={list}><List size={22} strokeWidth={1.5}/></button>
+      <button type="button" aria-label={total ? `Mistakes, ${total} to fix` : "Mistakes"} onClick={mistakes}><span className="dv-mistakes-icon"><ListChecks size={22} strokeWidth={1.5}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span></button>
       <button type="button" aria-label="Mushaf options" className="dv-aa" onClick={options}>Aa</button>
       <span className="dv-mic-slot" aria-hidden="true"/>
       <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} onClick={play}>{playing ? <Pause size={22} strokeWidth={1.5}/> : <Play size={22} strokeWidth={1.5}/>}</button>
-      <button type="button" aria-label="Mistakes" onClick={mistakes}><span className="dv-mistakes-icon"><ListChecks size={22} strokeWidth={1.5}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span></button>
+      <button type="button" aria-label={hidden ? "Show words" : "Hide words (memorize)"} aria-pressed={hidden} className={hidden ? "is-on" : ""} onClick={eye}>{hidden ? <EyeOff size={22} strokeWidth={1.5}/> : <Eye size={22} strokeWidth={1.5}/>}</button>
     </div>
     <button type="button" className="dv-reader-mic" disabled={disabled}
       aria-label={active ? "Stop recitation" : "Start smart recite"}
