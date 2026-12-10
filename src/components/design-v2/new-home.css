@@ -193,10 +193,10 @@
 .nh-sage .nh-caption { top: calc(156 * var(--nh-unit)); width: calc(137 * var(--nh-unit)); white-space: nowrap; }
 .nh-gauge {
   position: absolute;
-  top: calc(133.25 * var(--nh-unit));
+  top: calc(115 * var(--nh-unit));
   right: calc(14 * var(--nh-unit));
-  width: calc(68 * var(--nh-unit));
-  height: calc(36 * var(--nh-unit));
+  width: calc(60 * var(--nh-unit));
+  height: calc(32 * var(--nh-unit));
   color: var(--new-home-gauge-ink);
 }
 .nh-gauge-track { stroke: var(--new-home-track); }

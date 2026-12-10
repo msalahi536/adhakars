@@ -23,7 +23,7 @@ function AdhkarIcon({ evening }: { evening: boolean }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 18h20M6 16a6 6 0 0 1 12 0M12 2v3M3 7l2 2M21 7l-2 2M2 13h2M20 13h2"/><path d={evening ? "M10 5l2 2 2-2" : "M10 7l2-2 2 2"}/></svg>;
 }
 function Gauge({ value }: { value: number }) {
-  return <svg className="nh-gauge" viewBox="0 0 68 36" preserveAspectRatio="none" aria-hidden="true"><path className="nh-gauge-track" d="M6 32a28 28 0 0 1 56 0" fill="none" strokeWidth="8" strokeLinecap="round"/><path d="M6 32a28 28 0 0 1 56 0" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`}/></svg>;
+  return <svg className="nh-gauge" viewBox="0 0 60 32" preserveAspectRatio="none" aria-hidden="true"><path className="nh-gauge-track" d="M6 28a24 24 0 0 1 48 0" fill="none" strokeWidth="8" strokeLinecap="round"/><path d="M6 28a24 24 0 0 1 48 0" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray={`${value} 100`}/></svg>;
 }
 function Bars({ days }: { days: number[] }) {
   const max = Math.max(1, ...days);
