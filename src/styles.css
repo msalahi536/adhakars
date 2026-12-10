@@ -5906,25 +5906,42 @@ html[data-visual-phase="evening"] {
   --new-home-ink: oklch(0.18 0.015 250);
   --new-home-caption: oklch(0.38 0.015 250);
   --new-home-muted: oklch(0.65 0.02 230);
-  --new-home-nav-muted: oklch(0.48 0.006 250);
-  --new-home-card: oklch(1 0 0 / .95);
+  --new-home-nav-muted: oklch(0.660206 0.021951 257.4940);
+  --new-home-card: oklch(1 0 0 / .86);
+  --new-home-card-edge: oklch(1 0 0 / .9);
+  --new-home-dock-glass: oklch(1 0 0 / .72);
+  --new-home-dock-edge: oklch(1 0 0 / .8);
+  --new-home-dock-shadow: 0 1px 2px oklch(0.209913 0.034135 263.4360 / .04), 0 10px 30px oklch(0.209913 0.034135 263.4360 / .08);
+  --new-home-mic-ink: oklch(0.601366 0.057455 167.9844);
+  --new-home-rule-ink: oklch(0.384162 0.026724 259.1589);
+  --new-home-rule-score: oklch(0.551019 0.023361 264.3637);
+  --new-home-gauge-ink: oklch(0.683958 0.046032 166.0934);
   --new-home-glass: oklch(1 0 0 / .45);
   --new-home-edge: oklch(0.88 0.009 240 / .22);
-  --new-home-track: oklch(0.92 0 0);
+  --new-home-track: oklch(0.930322 0.004589 258.3252);
   --new-home-sage: oklch(0.64 0.043 168);
   --new-home-amber: oklch(0.77 0.112 70);
   --new-home-purple: oklch(0.62 0.112 300);
   --new-home-pink: oklch(0.69 0.112 5);
-  --new-home-active: oklch(0.18 0.01 250);
-  --new-home-active-ink: oklch(0.99 0 0);
-  --new-home-shadow: 0 3px 7px oklch(0.4 0.015 230 / .08), 0 1px 2px oklch(0.4 0.015 230 / .03);
+  --new-home-active: oklch(0.239875 0.027274 253.3967);
+  --new-home-active-ink: oklch(1 0 0);
+  --new-home-active-shadow: 0 4px 12px oklch(0.239875 0.027274 253.3967 / .25);
+  --new-home-shadow: 0 1px 2px oklch(0.209913 0.034135 263.4360 / .04), 0 8px 24px oklch(0.209913 0.034135 263.4360 / .06);
 }
 html.dark, [data-theme="dark"] {
   --new-home-ink: oklch(0.95 0.01 245);
   --new-home-caption: oklch(0.78 0.015 245);
   --new-home-muted: oklch(0.66 0.025 245);
   --new-home-nav-muted: oklch(0.76 0.01 245);
-  --new-home-card: oklch(0.25 0.025 250 / .96);
+  --new-home-card: oklch(0.25 0.025 250 / .86);
+  --new-home-card-edge: oklch(0.95 0.01 245 / .12);
+  --new-home-dock-glass: oklch(0.25 0.025 250 / .72);
+  --new-home-dock-edge: oklch(0.95 0.01 245 / .14);
+  --new-home-dock-shadow: 0 1px 2px oklch(0.1 0.015 250 / .08), 0 10px 30px oklch(0.1 0.015 250 / .2);
+  --new-home-mic-ink: oklch(0.75 0.055 168);
+  --new-home-rule-ink: oklch(0.89 0.01 245);
+  --new-home-rule-score: oklch(0.76 0.01 245);
+  --new-home-gauge-ink: oklch(0.75 0.055 168);
   --new-home-glass: oklch(0.32 0.02 250 / .55);
   --new-home-edge: oklch(0.6 0.02 250 / .12);
   --new-home-track: oklch(0.34 0.02 250);
@@ -5934,5 +5951,6 @@ html.dark, [data-theme="dark"] {
   --new-home-pink: oklch(0.78 0.1 5);
   --new-home-active: oklch(0.94 0.005 250);
   --new-home-active-ink: oklch(0.2 0.02 250);
+  --new-home-active-shadow: 0 4px 12px oklch(0.1 0.015 250 / .25);
   --new-home-shadow: 0 3px 10px oklch(0.1 0.015 250 / .28);
 }

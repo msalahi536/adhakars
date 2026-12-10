@@ -15,20 +15,20 @@
 .nh-score > span { color: var(--new-home-caption); font-size: 13px; line-height: 1.4; margin-top: 6px; max-width: 150px; }
 .nh-fan { height: 125px; position: relative; color: var(--new-home-muted); }
 .nh-fan svg { position: absolute; width: 100%; height: 100%; bottom: -5px; }
-.nh-rule { position: absolute; text-align: center; color: var(--new-home-ink); font-size: 10px; line-height: 1.2; }
-.nh-rule small { display: block; color: var(--new-home-caption); margin-top: 3px; font-size: 10px; }
+.nh-rule { position: absolute; text-align: center; color: var(--new-home-rule-ink); font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.2; }
+.nh-rule small { display: block; color: var(--new-home-rule-score); margin-top: 3px; font-family: inherit; font-size: 12px; font-weight: 400; }
 .nh-rule-0 { bottom: 0; left: 0; }.nh-rule-1 { top: 36px; left: 5px; }.nh-rule-2 { top: 8px; left: 42%; }.nh-rule-3 { top: 36px; right: 0; }.nh-rule-4 { bottom: 0; right: -3px; }
 .nh-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 12px; flex: 1; min-height: 0; margin-bottom: 26px; }
-.nh-card { border: 1px solid var(--new-home-edge); border-radius: 22px; background: var(--new-home-card); box-shadow: var(--new-home-shadow); color: var(--new-home-ink); padding: 16px 15px 15px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; min-width: 0; min-height: 0; transition: transform .15s; }
+.nh-card { border: 1px solid var(--new-home-card-edge); border-radius: 24px; background: var(--new-home-card); backdrop-filter: blur(12px); box-shadow: var(--new-home-shadow); color: var(--new-home-ink); padding: 16px 15px 15px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; min-width: 0; min-height: 0; transition: transform .15s; }
 .nh-card:active { transform: scale(.98); }
 .nh-card-title { display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.25; white-space: nowrap; letter-spacing: -.35px; }
 .nh-icon { color: var(--card-tone); display: inline-flex; flex-shrink: 0; }
 .nh-sage { --card-tone: var(--new-home-sage); }.nh-amber { --card-tone: var(--new-home-amber); }.nh-purple { --card-tone: var(--new-home-purple); }.nh-pink { --card-tone: var(--new-home-pink); }
 .nh-card-bottom { display: flex; flex-direction: column; position: relative; min-width: 0; }
-.nh-value { font-size: 27px; line-height: 1.2; letter-spacing: -.6px; white-space: nowrap; }
+.nh-value { font-size: 27px; font-weight: 400; line-height: 1.2; letter-spacing: -.6px; white-space: nowrap; }
 .nh-value small { font-size: 18px; letter-spacing: -.4px; }
 .nh-caption { font-size: 11.5px; line-height: 1.4; color: var(--new-home-caption); margin-top: 5px; min-height: 17px; }
-.nh-gauge { position: absolute; width: 51px; height: 34px; right: 0; bottom: 22px; color: var(--card-tone); }
+.nh-gauge { position: absolute; width: 56px; height: 34px; right: 0; bottom: 22px; color: var(--new-home-gauge-ink); }
 .nh-gauge-track { stroke: var(--new-home-track); }
 .nh-prayer { font-size: 27px; display: flex; gap: 4px; align-items: baseline; }
 .nh-prayer small { font-size: 12px; letter-spacing: -.25px; }
@@ -36,11 +36,12 @@
 .nh-bars { position: absolute; width: 42px; height: 57px; right: 0; bottom: 0; color: var(--card-tone); }.nh-line { position: absolute; width: 48px; height: 40px; right: -3px; bottom: 16px; color: var(--card-tone); }
 .nh-purple .nh-caption { padding-right: 40px; }
 .nh-streak { white-space: nowrap; }
-.nh-dock { display: flex; gap: 9px; height: 64px; flex-shrink: 0; }
-.nh-dock nav { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; flex: 1; min-width: 0; padding: 4px; border-radius: 40px; background: var(--new-home-card); box-shadow: var(--new-home-shadow); border: 1px solid var(--new-home-edge); }
-.nh-dock nav a { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; border-radius: 36px; color: var(--new-home-nav-muted); font-size: 9px; text-decoration: none; }
-.nh-dock nav a.is-active { background: var(--new-home-active); color: var(--new-home-active-ink); }
-.nh-mic { width: 64px; height: 64px; border-radius: 50%; background: var(--new-home-card); border: 1px solid var(--new-home-edge); color: var(--new-home-sage); display: grid; place-items: center; box-shadow: var(--new-home-shadow); flex-shrink: 0; }
+.nh-dock { display: flex; gap: 9px; height: 58px; flex-shrink: 0; }
+.nh-dock nav { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; flex: 1; min-width: 0; padding: 4px; border-radius: 999px; }
+.nh-dock nav, .nh-mic { background: var(--new-home-dock-glass); backdrop-filter: blur(20px) saturate(140%); box-shadow: var(--new-home-dock-shadow); border: 1px solid var(--new-home-dock-edge); }
+.nh-dock nav a { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; border-radius: 999px; color: var(--new-home-nav-muted); font-size: 11px; font-weight: 500; text-decoration: none; }
+.nh-dock nav a.is-active { background: var(--new-home-active); color: var(--new-home-active-ink); box-shadow: var(--new-home-active-shadow); }
+.nh-mic { width: 58px; height: 58px; border-radius: 50%; color: var(--new-home-mic-ink); display: grid; place-items: center; flex-shrink: 0; }
 .new-home button { cursor: pointer; }.new-home :focus-visible { outline: 2px solid var(--new-home-sage); outline-offset: 4px; }
 @media(max-width: 380px) { .nh-card { padding-inline: 13px; }.nh-card-title { font-size: 13px; gap: 5px; }.nh-value { font-size: 26px; }.nh-prayer small { font-size: 11px; } }
 @media(max-height: 750px) { .new-home { padding-top: 28px; padding-bottom: 14px; }.nh-header { margin-bottom: 26px; height: 58px; }.nh-hero { margin-bottom: 20px; height: 116px; }.nh-grid { margin-bottom: 18px; }.nh-card { padding-block: 12px; } }
