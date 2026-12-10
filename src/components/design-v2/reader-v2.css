@@ -123,7 +123,7 @@
 body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visibility: hidden; }
 
 /* sheets */
-.dv-sheet { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; transform: none !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important;
+.dv-sheet { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important;
   box-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08), 0 6px 14px -4px rgba(15,23,42,.12), 0 -8px 30px rgba(15,23,42,.08) !important;
   padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important; gap: 0 !important; display: block !important; }
 .dv-sheet * { font-family: var(--font-new-home); }
@@ -234,7 +234,7 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 body:has(.dv-reader) .qh-mini { display: none !important; }
 
 /* Go to sheet, Quran Hub style */
-.dv-goto { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; transform: none !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+.dv-goto { top: auto !important; bottom: 0 !important; translate: -50% 0 !important; width: 100% !important; max-width: 480px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: #ffffff !important; color: #111827 !important; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
 .dv-goto, .dv-goto *:not(.q2-surah-name):not(.q2-surah-name *) { font-family: var(--font-new-home); }
 .dv-goto small { color: #6b7280 !important; }
 .dv-reader .q2-reveal { display: none; }

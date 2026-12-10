@@ -44,7 +44,7 @@
 body:has(.dl-player) [data-radix-popper-content-wrapper] { z-index: 350 !important; }
 body:has(.dl-player) .q2-sheet, .dl-sheet { z-index: 350; }
 body:has(.dl-player) .q2-sheet { font-family: Mulish, sans-serif; }
-.dl-sheet { position: fixed; left: 50%; top: auto; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; max-height: 75dvh; overflow-y: auto; border-radius: 24px 24px 0 0; border: 0; background: #f6f9fc; color: #16202c; padding: 28px 24px max(24px, env(safe-area-inset-bottom)); font-family: Mulish, sans-serif; }
+.dl-sheet { position: fixed; left: 50%; top: auto; bottom: 0; translate: -50% 0; width: 100%; max-width: 480px; max-height: 75dvh; overflow-y: auto; border-radius: 24px 24px 0 0; border: 0; background: #f6f9fc; color: #16202c; padding: 28px 24px max(24px, env(safe-area-inset-bottom)); font-family: Mulish, sans-serif; }
 .dl-sheet > button:not(:last-child) { display: flex; align-items: center; justify-content: space-between; min-height: 48px; width: 100%; padding: 8px 0; text-align: left; border-bottom: 1px solid rgb(22 32 44 / .07); cursor: pointer; }
 .dl-sheet button:disabled { opacity: .4; }
 .dl-stepper { display: flex; align-items: center; gap: 12px; }
@@ -83,7 +83,7 @@ body:has(.dl-player) .q2-sheet { font-family: Mulish, sans-serif; }
 @media (max-height: 700px) { .dl-art { min-height: 180px; padding: 12px 0; gap: 10px; } .dl-controls { margin: 15px 0; } .dl-player .dl-reciter { margin-bottom: 16px; } .dl-now { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .dl-player, .dl-player[data-state=closed], .dl-follow { animation: none !important; } .dl-now, .dl-ayah-text { transition: none !important; } }
 /* Dialog's utility translate is an independent CSS property, not transform. */
-.dl-player, .dl-sheet { translate: none; }
+.dl-player { translate: none; }
 body:has(.dl-player) .q2-sheet { z-index: 350 !important; }
 .dl-calligraphy { line-height: 1; }
 .dl-medallion { font-family: Mulish, sans-serif; }
@@ -145,3 +145,6 @@ body:has(.dl-player) .q2-sheet { z-index: 350 !important; }
 .dl-controls small { font-size: 10.5px; color: var(--dl-slate); }
 .dl-bottom { padding-top: 14px; border-top: 0.5px solid rgb(22 32 44 / .08); }
 @media (max-height: 740px) { .dl-art { max-height: 38dvh; padding: 16px; } .dl-controls { margin: 14px 0 16px; } .dl-player .dl-reciter { margin-bottom: 12px; } }
+/* Now Playing rises and drops on the same spring as every sheet */
+.dl-player[data-state=open] { animation: dl-rise 480ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
+.dl-player[data-state=closed] { animation: dl-drop 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards !important; }
