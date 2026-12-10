@@ -187,28 +187,52 @@ export const saveTeacherLabel = createServerFn({ method: "POST" })
     return { label: saved as TeacherLabel, studentSyncPending: !!feedbackError };
   });
 
-export const completeTeacherSitting = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ token, sittingId: z.string().uuid(), testerId: z.string().uuid(), note: z.string().trim().max(5000).optional() }))
+/** Writes the teacher's note for one take and shows it to the student on /tajweed. */
+export const saveTeacherNote = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token, sessionId: z.string().uuid(), note: z.string().trim().max(5000) }))
   .handler(async ({ data }) => {
     const { requireTeacher } = await import("./teacher-auth.server");
     requireTeacher(data.token);
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-    const { data: takes, error: lookupError } = await db.from("beta_sessions").select("id").eq("sitting_id", data.sittingId).eq("tester_id", data.testerId).not("uploaded_at", "is", null).limit(100);
-    if (lookupError) throw new Error("This sitting couldn’t be checked");
-    if (!takes?.length) throw new Error("This sitting has no uploaded recitations");
-    const labels = await labelsFor(db, takes.map((take) => take.id));
-    const feedbackUpdates = await Promise.all(takes.map((take) => db.from("beta_sessions").update({
-      teacher_labels: labels.filter((label) => label.session_id === take.id).map((label) => ({ word_key: label.word_key, word_text: label.word_text, label: teacherLabelText(label) })),
-    }).eq("id", take.id)));
-    if (feedbackUpdates.some((result) => result.error)) throw new Error("Student feedback couldn’t be prepared. Please try Done again.");
+    const { error } = await db.from("beta_sessions").update({ teacher_notes: data.note || null }).eq("id", data.sessionId).not("uploaded_at", "is", null);
+    if (error) throw new Error("Your note couldn’t be saved");
+    return { ok: true };
+  });
+
+/** Marks one take reviewed and sends its saved word labels to the student. */
+export const completeTeacherTake = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token, sessionId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const { requireTeacher } = await import("./teacher-auth.server");
+    requireTeacher(data.token);
+    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { data: own, error: lookupError } = await db.from("beta_sessions").select("id").eq("id", data.sessionId).not("uploaded_at", "is", null).maybeSingle();
+    if (lookupError || !own) throw new Error("This recitation is no longer available");
+    const labels = await labelsFor(db, [data.sessionId]);
+    const { error: feedbackError } = await db.from("beta_sessions").update({
+      teacher_labels: labels.map((label) => ({ word_key: label.word_key, word_text: label.word_text, label: teacherLabelText(label) })),
+    }).eq("id", data.sessionId);
+    if (feedbackError) throw new Error("Student feedback couldn’t be prepared. Please try Done again.");
     const reviewedAt = new Date().toISOString();
-    const { data: updated, error } = await db.from("beta_sessions").update({
-      reviewed: true,
-      reviewed_at: reviewedAt,
-      ...(data.note === undefined ? {} : { teacher_notes: data.note || null }),
-    }).eq("sitting_id", data.sittingId).eq("tester_id", data.testerId).not("uploaded_at", "is", null).select("id");
-    if (error) throw new Error("This sitting couldn’t be marked done");
-    return { ok: true, reviewedAt, takes: updated?.length ?? takes.length };
+    const { error } = await db.from("beta_sessions").update({ reviewed: true, reviewed_at: reviewedAt }).eq("id", data.sessionId);
+    if (error) throw new Error("This recitation couldn’t be marked done");
+    return { ok: true, reviewedAt };
+  });
+
+/** Removes a word verdict the teacher tapped by mistake. */
+export const deleteTeacherLabel = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token, sessionId: z.string().uuid(), wordKey: z.string().regex(/^\d{1,3}:\d{1,3}:\d{1,4}$/) }))
+  .handler(async ({ data }) => {
+    const { requireTeacher } = await import("./teacher-auth.server");
+    requireTeacher(data.token);
+    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { error } = await db.from("teacher_labels").delete().eq("session_id", data.sessionId).eq("word_key", data.wordKey);
+    if (error) throw new Error("Verdict couldn’t be cleared");
+    const labels = await labelsFor(db, [data.sessionId]);
+    const { error: feedbackError } = await db.from("beta_sessions").update({
+      teacher_labels: labels.map((label) => ({ word_key: label.word_key, word_text: label.word_text, label: teacherLabelText(label) })),
+    }).eq("id", data.sessionId);
+    return { ok: true, studentSyncPending: !!feedbackError };
   });
 
 export const getTeacherStats = createServerFn({ method: "POST" })

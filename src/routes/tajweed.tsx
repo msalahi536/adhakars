@@ -68,6 +68,8 @@ function TajweedBetaPage() {
   const [feedback, setFeedback] = useState<TajweedFeedbackSession[]>([]);
   const [notesSeen, setNotesSeen] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<TajweedSaveState>("idle");
+  // One-time voice checker download: null until it actually starts moving, 1 once it is ready.
+  const [checker, setChecker] = useState<number | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -100,7 +102,8 @@ function TajweedBetaPage() {
     setNotesSeen(window.localStorage.getItem(TAJWEED_NOTES_SEEN_KEY));
     setReady(true);
     // Start the one-time checker download right away so it is ready before the first take.
-    void import("@/lib/hifz-ai").then((ai) => ai.prepareChecker()).catch(() => undefined);
+    setChecker(0);
+    void import("@/lib/hifz-ai").then((ai) => ai.prepareChecker((p) => setChecker(p))).then(() => setChecker(1)).catch(() => setChecker(1));
     if (saved) {
       void loadFeedback(saved);
       void flushTajweedOutbox(saved, onSaveState);
@@ -170,7 +173,7 @@ function TajweedBetaPage() {
   } : undefined, [profile, sittingId, feedback, notesSeen, saveState]);
 
   if (!ready) return <main className="tajweed-page grid min-h-dvh place-items-center"><Loader2 className="animate-spin" aria-label="Opening Tajweed beta" /></main>;
-  if (!profile) return <Consent teacher={teacher ?? ""} onComplete={setProfile} register={register} />;
+  if (!profile) return <><CheckerStatus progress={checker}/><Consent teacher={teacher ?? ""} onComplete={setProfile} register={register} /></>;
   if (selected) return <>
     <UnifiedReader chapterId={selected} beta={bridge} back={() => { setSelected(null); void loadFeedback(profile); }} />
     <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} name={nameDraft} setName={setNameDraft} saving={nameSaving} save={async () => {
@@ -191,6 +194,7 @@ function TajweedBetaPage() {
   </>;
 
   return <main className="tajweed-page min-h-dvh">
+    <CheckerStatus progress={checker}/>
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 pb-10 pt-[max(24px,env(safe-area-inset-top))]">
       <header className="tajweed-picker-header">
         <div>
@@ -218,6 +222,16 @@ function TajweedBetaPage() {
     }} feedback={feedback} />
     <TakeSummary summary={summary} close={() => setSummary(null)} />
   </main>;
+}
+
+/** Bottom-anchored progress for the one-time voice checker download. */
+function CheckerStatus({ progress }: { progress: number | null }) {
+  if (progress === null || progress >= 1) return null;
+  const percent = Math.round(progress * 100);
+  return <div className="tajweed-checker-status" role="status">
+    <span>Downloading voice checker · {percent}%</span>
+    <i aria-hidden="true"><span style={{ width: `${percent}%` }}/></i>
+  </div>;
 }
 
 function Consent({ teacher, onComplete, register }: {

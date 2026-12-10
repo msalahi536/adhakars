@@ -14,6 +14,7 @@ import {
   groupTeacherSittings,
   TEACHER_SESSION_KEY,
   teacherRangeText,
+  teacherTimeText,
   type TeacherRange,
   type TeacherSitting,
   type TeacherStats,
@@ -192,8 +193,8 @@ function TeacherWorkspace({ session, onExpired }: { session: SavedTeacherSession
               const hasDisputes = item.sessions.some((session) => disputes.has(session.id));
               return <button key={item.id} className="teacher-sitting-card" onClick={() => setSitting(item)}>
                 <span className="teacher-sitting-date"><strong>{new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(first.created_at))}</strong><small>{new Intl.DateTimeFormat(undefined, { year: "numeric" }).format(new Date(first.created_at))}</small></span>
-                <span className="teacher-sitting-main"><span>{!item.reviewed && <b className="teacher-unreviewed">Unreviewed</b>}{item.reviewed && <b className="teacher-reviewed"><CheckCircle2/>Reviewed</b>}{hasDisputes && <b className="teacher-disputed"><MessageSquareText/>Disputed</b>}</span><strong>{item.sessions.map((session) => teacherRangeText(session, names)).join(" · ")}</strong><small>{item.sessions.length} {item.sessions.length === 1 ? "take" : "takes"} · {new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(first.created_at))}</small></span>
-                <span className="teacher-sitting-counts"><i className="is-red">{totals.red}</i><i className="is-grey">{totals.grey}</i><i className="is-gold">{totals.gold}</i><ChevronRight/></span>
+                <span className="teacher-sitting-main"><span>{!item.reviewed && <b className="teacher-unreviewed">Unreviewed</b>}{item.reviewed && <b className="teacher-reviewed"><CheckCircle2/>Reviewed</b>}{hasDisputes && <b className="teacher-disputed"><MessageSquareText/>Disputed</b>}</span><strong>{item.sessions.map((session) => teacherRangeText(session, names)).join(" · ")}</strong><small>{item.sessions.length} {item.sessions.length === 1 ? "take" : "takes"} · {teacherTimeText(first.created_at)}</small></span>
+                <span className="teacher-sitting-counts"><i className="is-red">{totals.red}</i><i className="is-blue">{totals.grey}</i><i className="is-gold">{totals.gold}</i><ChevronRight/></span>
               </button>;
             })}
           </div>
@@ -208,7 +209,7 @@ function StatsStrip({ stats, loading }: { stats: TeacherStats | undefined; loadi
   const cells = [
     ["Sessions reviewed", loading ? "…" : String(stats?.reviewed ?? 0)],
     ["Red agreement", stats?.red.percent == null ? "—" : `${stats.red.percent}%`],
-    ["Grey agreement", stats?.grey.percent == null ? "—" : `${stats.grey.percent}%`],
+    ["Blue agreement", stats?.grey.percent == null ? "—" : `${stats.grey.percent}%`],
     ["Gold agreement", stats?.gold.percent == null ? "—" : `${stats.gold.percent}%`],
     ["Missed mistakes", String(stats?.missed ?? 0)],
   ];

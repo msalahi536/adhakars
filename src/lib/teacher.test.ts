@@ -4,41 +4,52 @@ import {
   defaultTeacherRange,
   groupTeacherSittings,
   groupTeacherStudents,
-  teacherAyahClip,
-  teacherPlayingWord,
-  teacherReviewQueue,
+  teacherMarkedWords,
+  teacherPolishText,
   teacherReviewStats,
-  teacherWordClip,
+  teacherTakeRange,
   type TeacherDispute,
   type TeacherSession,
 } from "./teacher";
 
-const word = (key: string, status: WordResult["status"], at?: number, end?: number): WordResult => ({ key, text: `word-${key}`, status, expected: "", heard: "", ...(at === undefined ? {} : { at, end }) });
-const result = (words: WordResult[], gold: string[] = []): CheckResult => ({ words, extras: [], reachedIndex: words.length, startIndex: 0, startKey: words[0]?.key ?? "", times: [0, 1, 2, 3, 4, 5], ...(gold.length ? { polish: [{ letter: "س", like: "ص", count: 2, of: 2, keys: gold }] } : {}) });
-const dispute = (key: string): TeacherDispute => ({ id: key, session_id: "session", tester_id: "tester", word_key: key, word_text: key, mark: "wrong", issue: null, created_at: "2026-12-09T00:00:00Z" });
+const word = (key: string, status: WordResult["status"], issue?: WordResult["issue"]): WordResult => ({ key, text: `word-${key}`, status, expected: "", heard: "", ...(issue ? { issue } : {}) });
+const result = (words: WordResult[], polish: CheckResult["polish"] = []): CheckResult => ({ words, extras: [], reachedIndex: words.length, startIndex: 0, startKey: words[0]?.key ?? "", times: [0, 1, 2, 3, 4, 5], ...(polish.length ? { polish } : {}) });
+const dispute = (key: string, mark: TeacherDispute["mark"] = "wrong"): TeacherDispute => ({ id: key, session_id: "session", tester_id: "tester", word_key: key, word_text: key, mark, issue: null, created_at: "2026-12-09T00:00:00Z" });
 const session = (id: string, sitting: string, reviewed: boolean): TeacherSession => ({
   id, sitting_id: sitting, tester_id: "tester", tester_name: "Amina", under_18: false, created_at: `2026-12-09T10:0${id === "a" ? "0" : "1"}:00Z`, surah: 1, first_ayah: 1, last_ayah: 7,
   passages: [{ sura: 1, first: 1, last: 7 }], duration: 30, red_count: 1, grey_count: 1, gold_count: 1, reviewed, reviewed_at: reviewed ? "2026-12-09T11:00:00Z" : null,
   teacher_notes: null, storage_path: `${id}.zip`, uploaded_at: "2026-12-09T10:02:00Z",
 });
 
-describe("teacher review queue", () => {
-  test("orders disputed, grey, red and gold words without duplicating disputes", () => {
-    const queue = teacherReviewQueue([{ sessionId: "session", result: result([
+describe("what the app marked, and why", () => {
+  test("lists every marked word once, in reading order, with red, blue and gold", () => {
+    const rows = teacherMarkedWords(result([
       word("1:1:1", "correct"), word("1:1:2", "unsure"), word("1:1:3", "wrong"), word("1:1:4", "correct"), word("1:1:5", "correct"),
-    ], ["1:1:4"]), disputes: [dispute("1:1:5")] }]);
-    expect(queue.map((item) => item.category)).toEqual(["disputed", "grey", "red", "gold"]);
-    expect(queue.map((item) => item.word.key)).toEqual(["1:1:5", "1:1:2", "1:1:3", "1:1:4"]);
-    expect(queue.find((item) => item.word.key === "1:1:4")?.appStatus).toBe("gold");
+    ], [{ letter: "س", like: "ص", count: 2, of: 2, keys: ["1:1:4"] }]), [dispute("1:1:5")]);
+    expect(rows.map((row) => [row.key, row.colour])).toEqual([
+      ["1:1:2", "blue"], ["1:1:3", "red"], ["1:1:4", "gold"], ["1:1:5", "red"],
+    ]);
+    expect(rows[0]?.why).toBe("The app wasn't sure what was said here.");
+    expect(rows[2]?.why).toBe("س leaned slightly toward ص");
   });
 
-  test("uses exact word and ayah recording bounds and highlights only during the clip", () => {
-    const checked = result([word("1:1:1", "correct", 0, 1), word("1:1:2", "correct", 2, 3)]);
-    expect(teacherWordClip(checked, checked.words[0]!)).toEqual({ from: 0, to: 1.35 });
-    expect(teacherWordClip(checked, checked.words[1]!)).toEqual({ from: 1.75, to: 3.35 });
-    expect(teacherAyahClip(checked, "1:1")).toEqual({ from: 0, to: 3.35 });
-    expect(teacherPlayingWord(checked, 1.5)).toBeNull();
-    expect(teacherPlayingWord(checked, 2)).toBe("1:1:2");
+  test("never shows a dangling \"leaned toward ·\" and names the two common harakat tips", () => {
+    expect(teacherPolishText({ letter: "س", like: "" })).toBe("س leaned slightly toward a similar letter");
+    expect(teacherPolishText({ letter: "ِ", like: "" })).toBe("Kasra not fully clear");
+    expect(teacherPolishText({ letter: "ُ", like: "" })).toBe("Lips not fully rounded on the ḍamma");
+  });
+
+  test("carries the reader's own issue wording and the student's dispute tag", () => {
+    const rows = teacherMarkedWords(result([word("2:5:1", "wrong", "qalqalah"), word("2:5:2", "wrong", "ra")]), [dispute("2:5:1")]);
+    expect(rows[0]?.why).toContain("Qalqalah missing");
+    expect(rows[0]?.dispute?.word_key).toBe("2:5:1");
+    expect(rows[1]?.why).toContain("Rā heavy / light");
+    expect(rows[1]?.dispute).toBeUndefined();
+  });
+
+  test("shows a disputed word the app later heard correctly, and skips unrecited words", () => {
+    const rows = teacherMarkedWords(result([word("1:1:1", "pending"), word("1:1:2", "in_progress"), word("1:1:3", "correct")]), [dispute("1:1:3", "unsure")]);
+    expect(rows.map((row) => [row.key, row.colour])).toEqual([["1:1:3", "blue"]]);
   });
 });
 
@@ -64,6 +75,10 @@ describe("teacher grouping and statistics", () => {
     expect(stats.grey).toEqual({ right: 0, wrong: 1, percent: 0 });
     expect(stats.gold).toEqual({ right: 1, wrong: 0, percent: 100 });
     expect(stats.missed).toBe(1);
+  });
+
+  test("names a take's passage the way the picker shows it", () => {
+    expect(teacherTakeRange(session("a", "sitting-a", false), new Map([[1, "Al-Fātiḥah"]]))).toBe("Al-Fātiḥah 1–7");
   });
 
   test("default range includes today and the preceding six days", () => {

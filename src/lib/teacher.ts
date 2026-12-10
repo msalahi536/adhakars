@@ -62,13 +62,13 @@ export type TeacherDispute = {
 };
 export type TeacherStudent = { id: string; name: string; under18: boolean; unreviewed: number };
 export type TeacherSitting = { id: string; testerId: string; sessions: TeacherSession[]; reviewed: boolean };
-export type TeacherReviewTake = { sessionId: string; result: CheckResult; disputes: TeacherDispute[] };
-export type ReviewCategory = "disputed" | "grey" | "red" | "gold";
-export type ReviewItem = {
-  id: string;
-  sessionId: string;
-  word: WordResult;
-  category: ReviewCategory;
+export type TeacherMarkColour = "red" | "blue" | "gold";
+export type TeacherMarkedWord = {
+  key: string;
+  text: string;
+  ayah: string;
+  colour: TeacherMarkColour;
+  why: string;
   appStatus: TeacherLabel["app_status"];
   appIssue: string | null;
   dispute?: TeacherDispute;
@@ -96,6 +96,15 @@ export function groupTeacherStudents(sessions: TeacherSession[]): TeacherStudent
   })).sort((a, b) => b.unreviewed - a.unreviewed || a.name.localeCompare(b.name));
 }
 
+/** "9 Dec · 14:05" — date parts plus a manual clock, because `timeStyle` is unsupported in some browsers. */
+export function teacherTimeText(value: string) {
+  const date = new Date(value);
+  const day = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+  const hour = date.getHours().toString().padStart(2, "0");
+  const minute = date.getMinutes().toString().padStart(2, "0");
+  return `${day} · ${hour}:${minute}`;
+}
+
 export function groupTeacherSittings(sessions: TeacherSession[]): TeacherSitting[] {
   const groups = new Map<string, TeacherSession[]>();
   for (const session of sessions) groups.set(session.sitting_id, [...(groups.get(session.sitting_id) ?? []), session]);
@@ -105,52 +114,73 @@ export function groupTeacherSittings(sessions: TeacherSession[]): TeacherSitting
   }).sort((a, b) => (b.sessions[0]?.created_at ?? "").localeCompare(a.sessions[0]?.created_at ?? ""));
 }
 
-export function teacherReviewQueue(takes: TeacherReviewTake[]): ReviewItem[] {
-  const queues: Record<ReviewCategory, ReviewItem[]> = { disputed: [], grey: [], red: [], gold: [] };
-  for (const take of takes) {
-    const disputes = new Map(take.disputes.map((dispute) => [dispute.word_key, dispute]));
-    const gold = new Set((take.result.polish ?? []).flatMap((tip) => tip.keys));
-    for (const word of take.result.words) {
-      const dispute = disputes.get(word.key);
-      const isGold = gold.has(word.key);
-      const category: ReviewCategory | null = dispute ? "disputed" : word.status === "unsure" ? "grey" : word.status === "wrong" || word.status === "skipped" ? "red" : isGold ? "gold" : null;
-      if (!category) continue;
-      const appStatus: TeacherLabel["app_status"] = isGold && word.status === "correct" ? "gold" : word.status === "pending" || word.status === "in_progress" ? "correct" : word.status;
-      queues[category].push({
-        id: `${take.sessionId}:${word.key}`,
-        sessionId: take.sessionId,
-        word,
-        category,
-        appStatus,
-        appIssue: word.issue ?? dispute?.issue ?? null,
-        ...(dispute ? { dispute } : {}),
-      });
-    }
+/** One plain line saying why the app marked this word, matching the reader's Mistakes sheet. */
+export function teacherIssueText(word: WordResult): string {
+  switch (word.issue) {
+    case "qalqalah": return "Qalqalah missing: bounce a sākin ق ط ب ج د (and when stopping on one)";
+    case "madd": return "Madd too short";
+    case "ghunnah": return "Ghunnah too short (hold the doubled ن / م for 2 counts)";
+    case "arid": return "Ayah-end madd (the last ā / ī / ū you stop on): use the same length at every ayah end — 2, 4 or 6. (Not a madd before a shaddah like the ḍāā in ٱلضَّآلِّينَ: that one is always 6.)";
+    case "nostop": return "Don't stop before this word (ۙ): go back and join it";
+    case "muststop": return "Stop before this word (ۘ): joining changes the meaning";
+    case "idgham": return "Merge the nūn into the ل / ر (no clear n)";
+    case "wasl": return "Starting on ٱ: al- is 'a', else 'i' ('u' when the 3rd letter has a ḍamma)";
+    case "ikhfa": return "Hidden nūn: hold its nasal sound (2 counts)";
+    case "stop": return "Stopped on a vowel (stop with a sukoon)";
+    case "lam": return "Lām of Allāh: heavy after a / u, light after i";
+    case "makhraj": return `Makhraj: ${word.makhraj?.letter ?? "a letter"} sounded like ${word.makhraj?.like ?? "a similar letter"}`;
+    case "shaddah": return "Shaddah not held: press on the doubled letter";
+    case "ra": return "Rā heavy / light: heavy with a / u (or after them), light with i (or after it)";
+    case "harakah": return "Harakah wrong";
+    case "length": return "Vowel length wrong";
+    case "letter": return "Letter made heavy/light (not Hafs)";
+    case "imalah": return "Imalah (not in Hafs)";
+    case "tashil": return "Tas-hil (not in Hafs)";
+    default: return word.status === "skipped" ? "The app didn't hear this word" : "The app heard a different word";
   }
-  return [...queues.disputed, ...queues.grey, ...queues.red, ...queues.gold];
 }
 
-export function teacherWordClip(result: CheckResult, word: WordResult) {
-  if (word.at === undefined || word.end === undefined) return null;
-  const start = result.times?.[word.at];
-  const end = result.times?.[word.end];
-  if (start === undefined || end === undefined || !Number.isFinite(start) || !Number.isFinite(end)) return null;
-  return { from: Math.max(0, start - 0.25), to: Math.max(start + 0.05, end + 0.35) };
+/** One plain line for a gold polish tip; never leaves a dangling "leaned toward ·". */
+export function teacherPolishText(tip: { letter: string; like: string }): string {
+  if (tip.letter === "ِ") return "Kasra not fully clear";
+  if (tip.letter === "ُ") return "Lips not fully rounded on the ḍamma";
+  return `${tip.letter} leaned slightly toward ${tip.like.trim() || "a similar letter"}`;
 }
 
-export function teacherAyahClip(result: CheckResult, ayah: string) {
-  const words = result.words.filter((word) => word.key.split(":").slice(0, 2).join(":") === ayah);
-  const clips = words.map((word) => teacherWordClip(result, word)).filter((clip) => clip !== null);
-  if (!clips.length) return null;
-  return { from: clips[0]!.from, to: Math.max(...clips.map((clip) => clip.to)) };
-}
-
-export function teacherPlayingWord(result: CheckResult, time: number) {
+/** Every red, blue and gold word of one take, in reading order. */
+export function teacherMarkedWords(result: CheckResult, disputes: TeacherDispute[]): TeacherMarkedWord[] {
+  const disputed = new Map(disputes.map((dispute) => [dispute.word_key, dispute]));
+  const tips = new Map<string, { letter: string; like: string }>();
+  for (const tip of result.polish ?? []) for (const key of tip.keys) tips.set(key, { letter: tip.letter, like: tip.like });
+  const rows: TeacherMarkedWord[] = [];
   for (const word of result.words) {
-    const clip = teacherWordClip(result, word);
-    if (clip && clip.from <= time && time <= clip.to) return word.key;
+    if (word.status === "pending" || word.status === "in_progress") continue;
+    const dispute = disputed.get(word.key);
+    const tip = tips.get(word.key);
+    const colour: TeacherMarkColour | null = word.status === "unsure" ? "blue"
+      : word.status === "wrong" || word.status === "skipped" ? "red"
+        : tip ? "gold"
+          : dispute ? (dispute.mark === "unsure" ? "blue" : dispute.mark === "gold" ? "gold" : "red") : null;
+    if (!colour) continue;
+    const appStatus: TeacherLabel["app_status"] = tip && word.status === "correct" ? "gold" : word.status;
+    rows.push({
+      key: word.key,
+      text: word.text,
+      ayah: word.key.split(":").slice(0, 2).join(":"),
+      colour,
+      why: colour === "blue" ? "The app wasn't sure what was said here." : colour === "gold" ? teacherPolishText(tip ?? { letter: "", like: "" }) : teacherIssueText(word),
+      appStatus,
+      appIssue: word.issue ?? dispute?.issue ?? null,
+      ...(dispute ? { dispute } : {}),
+    });
   }
-  return null;
+  return rows;
+}
+
+/** "Al-Fātiḥah 1–7" for one take's picker row. */
+export function teacherTakeRange(session: Pick<TeacherSession, "passages" | "surah" | "first_ayah" | "last_ayah">, names: Map<number, string>) {
+  const passages = session.passages.length ? session.passages : session.surah && session.first_ayah && session.last_ayah ? [{ sura: session.surah, first: session.first_ayah, last: session.last_ayah }] : [];
+  return passages.map((passage) => `${names.get(passage.sura) ?? `Surah ${passage.sura}`} ${passage.first}${passage.last === passage.first ? "" : `–${passage.last}`}`).join(" · ") || "Passage unavailable";
 }
 
 export function teacherLabelText(label: Pick<TeacherLabel, "teacher_verdict" | "teacher_type">) {
