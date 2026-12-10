@@ -5903,20 +5903,20 @@ html[data-visual-phase="evening"] {
 
 /* Isolated experimental Home semantic palette; no changes to public themes. */
 :root {
-  --new-home-ink: #16202c;
-  --new-home-greeting: #1b2430;
-  --new-home-heading: #16202c;
+  --new-home-ink: #111827;
+  --new-home-greeting: #111827;
+  --new-home-heading: #111827;
   --new-home-subtitle: #4b5563;
   --new-home-caption: #4b5563;
-  --new-home-card-title: #1f2937;
+  --new-home-card-title: #111827;
   --new-home-muted: #8a93a0;
   --new-home-bell-ink: #9aa3ae;
-  --new-home-nav-muted: #6b7280;
+  --new-home-nav-muted: #4b5563;
   --new-home-card: #ffffff;
   --new-home-card-edge: transparent;
-  --new-home-dock-glass: #ffffff;
+  --new-home-dock-glass: rgb(255 255 255 / .96);
   --new-home-dock-edge: transparent;
-  --new-home-dock-shadow: 0 2px 4px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
+  --new-home-dock-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 14px 36px rgb(16 24 40 / .1);
   --new-home-mic-ink: #5e8c7a;
   --new-home-rule-ink: #3b4452;
   --new-home-rule-score: #6b7280;
@@ -5934,8 +5934,8 @@ html[data-visual-phase="evening"] {
   --font-new-home: "Mulish", var(--font-sans), sans-serif;
   --new-home-active: #16202c;
   --new-home-active-ink: #ffffff;
-  --new-home-active-shadow: 0 4px 12px rgb(22 32 44 / .25);
-  --new-home-shadow: 0 2px 4px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
+  --new-home-active-shadow: 0 6px 14px rgb(22 32 44 / .22);
+  --new-home-shadow: 0 1px 2px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
 }
 html.dark, [data-theme="dark"] {
   --new-home-ink: #edf1f5;
@@ -5946,12 +5946,12 @@ html.dark, [data-theme="dark"] {
   --new-home-card-title: #e2e7ed;
   --new-home-muted: #9aa6b4;
   --new-home-bell-ink: #9aa3ae;
-  --new-home-nav-muted: #a7b0bc;
+  --new-home-nav-muted: #b7c0cb;
   --new-home-card: #242b34;
   --new-home-card-edge: transparent;
-  --new-home-dock-glass: #242b34;
+  --new-home-dock-glass: rgb(36 43 52 / .96);
   --new-home-dock-edge: transparent;
-  --new-home-dock-shadow: 0 2px 4px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
+  --new-home-dock-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 14px 36px rgb(16 24 40 / .1);
   --new-home-mic-ink: #91b9a7;
   --new-home-rule-ink: #e2e7ed;
   --new-home-rule-score: #b7c0cb;
@@ -5968,6 +5968,6 @@ html.dark, [data-theme="dark"] {
   --new-home-adhkar-line: #e38ca0;
   --new-home-active: #16202c;
   --new-home-active-ink: #ffffff;
-  --new-home-active-shadow: 0 4px 12px rgb(4 8 14 / .3);
-  --new-home-shadow: 0 2px 4px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
+  --new-home-active-shadow: 0 6px 14px rgb(22 32 44 / .22);
+  --new-home-shadow: 0 1px 2px rgb(16 24 40 / .03), 0 12px 32px rgb(16 24 40 / .08);
 }
