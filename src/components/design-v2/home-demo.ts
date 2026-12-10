@@ -1,6 +1,9 @@
 import type { AdhkarToday, HifzToday, ReadingSpot, TajweedSummary } from "@/lib/home/home-data";
 
 export const HOME_DEMO_KEY = "home_demo";
+export function saveDemoPreference(storage: Pick<Storage, "setItem">, enabled: boolean): boolean {
+  try { storage.setItem(HOME_DEMO_KEY, enabled ? "1" : "0"); return true; } catch { return false; }
+}
 export function demoPreference(search: string): boolean | null {
   const value = new URLSearchParams(search).get("demo");
   return value === "1" ? true : value === "0" ? false : null;

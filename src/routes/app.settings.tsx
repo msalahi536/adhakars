@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
 import { VoiceLabUnlock } from "@/components/VoiceLabUnlock";
+import { useDesignV2, useHomeDemo, setHomeDemo } from "@/components/design-v2/design-gate";
+import { Switch } from "@/components/ui/switch";
 import { AI_CREDIT } from "@/lib/hifz-ai/notices";
 import { getDisplay, setDisplay, themes } from "@/lib/theme";
 import {
@@ -104,6 +106,8 @@ export const Route = createFileRoute("/app/settings")({
 });
 
 function Settings() {
+  const design = useDesignV2();
+  const demo = useHomeDemo();
   const [presetId, setPresetIdState] = useState<string>(DEFAULT_PRESET_ID);
   const [modeSetting, setModeSettingState] = useState<ModeSetting>("page");
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -332,6 +336,14 @@ function Settings() {
 
       <main className="scroll-area settings-scroll-area">
         <div className="mx-auto max-w-md px-5 py-3">
+          {design.enabled && <section className="mb-6" aria-label="New design preview">
+            <h2 className="label-caps mb-3">New design preview</h2>
+            <div className="settings-group"><div className="settings-row">
+              <span className="settings-icon"><Sparkles size={17} strokeWidth={1.8}/></span>
+              <div className="min-w-0 flex-1"><label htmlFor="home-demo-switch" className="settings-row-title">Demo data</label><div className="settings-row-desc">Show sample data on the new Home. Your real progress stays unchanged.</div></div>
+              <Switch id="home-demo-switch" aria-label="Demo data" checked={demo} onCheckedChange={setHomeDemo}/>
+            </div></div>
+          </section>}
           {/* APPEARANCE */}
           <section className="mb-6">
             <h2 className="label-caps mb-3 text-center">Appearance</h2>

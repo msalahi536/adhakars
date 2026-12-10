@@ -1,5 +1,17 @@
 import { expect, test } from "bun:test";
-import { demoPreference, DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
+import { demoPreference, saveDemoPreference, DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
+
+test("switching demo writes only the demo flag", () => {
+  const store = new Map([["quran-v2:recent", "real history"], ["hifz_state_v1", "real progress"]]);
+  const storage = { setItem: (key: string, value: string) => { store.set(key, value); } };
+  expect(saveDemoPreference(storage, true)).toBe(true);
+  expect(store.get("home_demo")).toBe("1");
+  expect(saveDemoPreference(storage, false)).toBe(true);
+  expect(store.get("home_demo")).toBe("0");
+  expect(store.get("quran-v2:recent")).toBe("real history");
+  expect(store.get("hifz_state_v1")).toBe("real progress");
+  expect(store.size).toBe(3);
+});
 
 test("only explicit demo values change the device preference", () => {
   expect(demoPreference("?design=preview&demo=1")).toBe(true);

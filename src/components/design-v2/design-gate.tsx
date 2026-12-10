@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { HOME_DEMO_KEY, demoPreference } from "./home-demo";
+import { HOME_DEMO_KEY, demoPreference, saveDemoPreference } from "./home-demo";
 
 const KEY = "design_v2";
 const EVENT = "design-v2-change";
@@ -15,6 +15,11 @@ function writeDesignV2(enabled: boolean) {
   } catch { return false; }
 }
 export function toggleDesignV2() { return writeDesignV2(!readDesignV2()); }
+export function setHomeDemo(enabled: boolean) {
+  try {
+    if (saveDemoPreference(window.localStorage, enabled)) window.dispatchEvent(new Event("home-demo-change"));
+  } catch { /* device storage unavailable */ }
+}
 export function useDesignV2() {
   const [enabled, setEnabled] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -33,9 +38,7 @@ export function DesignPreviewLink() {
   useEffect(() => {
     if (new URLSearchParams(search).get("design") === "preview") writeDesignV2(true);
     const demo = demoPreference(search);
-    if (demo !== null) {
-      try { window.localStorage.setItem(HOME_DEMO_KEY, demo ? "1" : "0"); window.dispatchEvent(new Event("home-demo-change")); } catch { /* device storage unavailable */ }
-    }
+    if (demo !== null) setHomeDemo(demo);
   }, [search]);
   return null;
 }
