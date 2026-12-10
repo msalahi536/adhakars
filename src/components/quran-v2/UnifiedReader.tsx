@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";
 import {toast} from "sonner";
@@ -34,7 +34,7 @@ import type {TajweedDispute,TajweedReaderBridge} from "@/lib/tajweed-beta";
 import {noteTajweedResult,startTajweedSession} from "@/lib/home/tajweed-day";
 import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import {useDesignV2} from "@/components/design-v2/design-gate";
-import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
+import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvMistakesPill,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
 import {withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
@@ -47,9 +47,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const client=useQueryClient();const chapters=useQuery(reciteChaptersOptions).data??[];
   const [page,setPage]=useState(initialPage??1),[loaded,setLoaded]=useState(!!initialPage);
   const [pageWindow,setPageWindow]=useState<PageWindow>(()=>openingWindow(initialPage??1));
-  const pendingScroll=useRef<{page:number;key?:string;top:number;landing:boolean}|null>(initialPage?{page:initialPage,top:0,landing:true}:null);
+  const pendingScroll=useRef<{page:number;key?:string;anchor?:string;top:number;landing:boolean;glow?:boolean}|null>(initialPage?{page:initialPage,top:0,landing:true}:null);
   const loadingBefore=useRef(false);
-  const [prefs,setPrefs]=useState<ReaderPreferences>({...DEFAULTS,layout:lesson?"Framed mushaf":"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})});
+  const [savedPrefs,setPrefs]=useState<ReaderPreferences>({...DEFAULTS,layout:lesson?"Framed mushaf":"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})});
   const [theme,setTheme]=useState("original"),[phase,setPhase]=useState<"morning"|"evening">("morning");
   const [chrome,setChrome]=useState(true),[tabbar,setTabbar]=useState(false),[hidden,setHidden]=useState(false),[revealed,setRevealed]=useState<Set<string>>(new Set());
   const [sheet,setSheet]=useState<"navigation"|"settings"|"mistakes"|"more"|"reciter"|"echo"|"sheikh"|"search"|null>(null);
@@ -59,7 +59,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [elsewhere,setElsewhere]=useState<(Elsewhere & {page:number})|null>(null),[recent,setRecent]=useState<ReadingLocation[]>([]),[bookmarks,setBookmarks]=useState<ReadingLocation[]>([]);
   const [reciter,setReciter]=useState(7),[error,setError]=useState(""),[translationMap,setTranslationMap]=useState<Record<string,string>>({});
   const [hizb,setHizb]=useState(1);
-  const designGate=useDesignV2();const design=designGate.enabled&&!lesson&&!beta;
+  const designGate=useDesignV2();const design=designGate.enabled&&!lesson&&!beta;const designRef=useRef(design);designRef.current=design;
+  // the new design opens one page per screen until the reader picks a mode themselves
+  const prefs=useMemo(()=>design&&!savedPrefs.pagingChosen?{...savedPrefs,paging:"swipe" as const}:savedPrefs,[design,savedPrefs]);
   const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|null>(null);
   useEffect(()=>{try{setDvThemeState(dvMushafTheme(localStorage.getItem(DV_THEME_KEY)));setDvTextStyleState(dvMushafStyle(localStorage.getItem(DV_STYLE_KEY)));}catch{/* storage may be restricted */}},[]);
   const setDvTheme=(t:DvMushafTheme)=>{setDvThemeState(t);try{localStorage.setItem(DV_THEME_KEY,t);}catch{/* storage may be restricted */}};
@@ -168,7 +170,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     window.addEventListener("adhkar:theme-change",sync);window.addEventListener("adhkar:visual-phase-change",sync);
     return()=>{window.removeEventListener("adhkar:theme-change",sync);window.removeEventListener("adhkar:visual-phase-change",sync);};
   },[]);
-  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next=withTajweedDefault(old,{...p,...(beta?{level:"strict" as const,strictHarakat:true}:{})});localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
+  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next=withTajweedDefault(old,{...p,...("paging" in p?{pagingChosen:true}:{}),...(beta?{level:"strict" as const,strictHarakat:true}:{})});localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
   async function go(s:number,v=1,p?:number,retain=false){
     const navigation=++navigationGeneration.current;locationGeneration.current++;
     if(jumpTimer.current)clearTimeout(jumpTimer.current);setElsewhere(null);setSheet(null);setError("");
@@ -176,11 +178,13 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       const data=await client.ensureQueryData(recitePageOptions(destination));if(navigation!==navigationGeneration.current)return;currentRef.current=data;setPage(destination);setPageWindow(openingWindow(destination));setLoaded(true);if(lesson)lesson.onPage?.(destination);
       const selected=data.verses.find(ayah=>ayah.chapter===s&&ayah.number===v)??data.verses[0];
       selectedReading.current=selected?.key??null;if(selected)setReadingKey(selected.key);
-      pendingScroll.current={page:destination,key:selected?.words.find(w=>!w.end)?.key,top:0,landing:true};
+      pendingScroll.current=designRef.current?(v>1?{page:destination,key:selected?.words.find(w=>!w.end)?.key,top:12,landing:true,glow:true}:p?{page:destination,top:0,landing:true}:{page:destination,anchor:`[data-q2-surah="${s}"]`,top:12,landing:true}):{page:destination,key:selected?.words.find(w=>!w.end)?.key,top:0,landing:true};
       if(retain){const ranges=continueRanges(data,loadedPage(sessionPage.current));sessionPassages.current.push(...ranges);if(await withBetaStrict(()=>voiceRef.current.continueAt(ranges)))sessionPage.current=destination;}
     }catch{setError("Couldn’t open that passage. Please try again.");}
   }
   gotoRef.current=go;
+  /** Continue lands softly: the saved ayah's line glows for 1.5s. */
+  const glowLine=(word:HTMLElement)=>{const line=word.closest<HTMLElement>(".q2-line");if(!line||!designRef.current)return;line.setAttribute("data-dv-landed","");window.setTimeout(()=>line.removeAttribute("data-dv-landed"),1500);};
   useEffect(()=>{if(initialPage){setPage(initialPage);setPageWindow(openingWindow(initialPage));pendingScroll.current={page:initialPage,top:0,landing:true};setLoaded(true);}else void go(chapterId,verse);},[chapterId,verse,initialPage]);
   const started=useRef(false);
   useEffect(()=>{if(loaded&&current&&initialMode&&!started.current){started.current=true;void requestVoice(initialMode,pageRanges(current));}},[loaded,current,initialMode]);
@@ -232,7 +236,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     const restore=()=>{
       const pending=pendingScroll.current;if(!pending)return;
       const article=body.querySelector<HTMLElement>(`[data-q2-page="${pending.page}"]`);
-      const target=pending.key?article?.querySelector<HTMLElement>(`[data-q2-word="${pending.key}"]`):article;
+      const target=pending.anchor?article?.querySelector<HTMLElement>(pending.anchor)??article:pending.key?article?.querySelector<HTMLElement>(`[data-q2-word="${pending.key}"]`):article;
       if(!target)return;
       const top=target.getBoundingClientRect().top-container.getBoundingClientRect().top;
       container.scrollTop=preservedScrollOffset(container.scrollTop,pending.top,top);
@@ -240,7 +244,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       if(ready){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
         if(pendingScroll.current!==pending)return;
         container.scrollTop=preservedScrollOffset(container.scrollTop,pending.top,target.getBoundingClientRect().top-container.getBoundingClientRect().top);
-        pendingScroll.current=null;const viewed=viewingPage();if(viewed)visible(viewed,1);
+        pendingScroll.current=null;const viewed=viewingPage();if(viewed)visible(viewed,1);if(pending.glow)glowLine(target);
       });}
     };
     const resize=new ResizeObserver(restore),mutation=new MutationObserver(restore);
@@ -291,11 +295,11 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
   const prevPhase=useRef(voice.phase);
   useEffect(()=>{const was=prevPhase.current;prevPhase.current=voice.phase;if(design&&voice.mode==="smart"&&(was==="active"||was==="finishing")&&voice.phase!=="active"&&voice.phase!=="finishing"&&result?.words.some(w=>w.status==="correct"||w.status==="wrong"||w.status==="skipped")){setChrome(true);setDvSheet("summary");}},[voice.phase,voice.mode,design,result]);
-  const dvPalette=dvTheme==="night"?{paper:"#14161A",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.night:"#E9E4D8",olive:"#B9A36A",control:"#202226"}:dvTheme==="white"?{paper:"#FFFFFF",ink:DV_SMOOTH_INK.white,olive:"var(--reader-opening-olive)",control:"#FFFFFF"}:{paper:"#FBF7EE",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.paper:"#1B1B1B",olive:"var(--reader-opening-olive)",control:"#FBF7EE"};
+  const dvPalette=dvTheme==="night"?{paper:"#14161A",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.night:"#E6E0D2",olive:"#B9A36A",control:"#202226"}:dvTheme==="white"?{paper:"#FFFFFF",ink:DV_SMOOTH_INK.white,olive:"var(--reader-opening-olive)",control:"#FFFFFF"}:{paper:"#FBF7EE",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.paper:"#1B1B1B",olive:"var(--reader-opening-olive)",control:"#FBF7EE"};
   const dvStyle=design?{"--m-bg":dvPalette.paper,"--m-paper":dvPalette.paper,"--m-ink":dvPalette.ink,"--q2-paper":dvPalette.paper,"--q2-ink":dvPalette.ink,"--q2-olive":dvPalette.olive,"--q2-control":dvPalette.control,"--reader-opening-paper":dvPalette.paper,"--reader-opening-ink":dvPalette.ink,"--rc-ink":dvPalette.ink,"--rc-paper":dvPalette.paper,background:dvPalette.paper,color:dvPalette.ink} as import("react").CSSProperties:undefined;
   const dispute=beta?async(input:Omit<TajweedDispute,"sessionId">)=>{if(!betaSessionId)throw new Error("Start a recitation first.");await beta.onDispute({...input,sessionId:betaSessionId});}:undefined;
   return <Portal><MushafThemeProvider theme={design?"original":theme} mode={design?(dvTheme==="night"?"evening":"morning"):phase} style={dvStyle} className={`q2-reader ${design?`dv-reader dv-mushaf-${dvTheme} dv-style-${dvTextStyle} mushaf-${dvTheme} ${voice.phase==="active"?"dv-is-reciting":""}`:""} ${beta?"q2-student-reader":""} q2-theme-${theme} q2-phase-${phase} ${chrome?"q2-chrome-visible":""}`}><div ref={root}>
-    {design?<><DvReaderHeader name={name} juz={first?.juz??1} page={page} back={leaveReader}/>{voice.phase==="active"&&voice.mode==="smart"&&<DvScoreChip result={result}/>}</>:<header className="q2-topbar" inert={!chrome}><div className="q2-header-left"><Button variant="ghost" size="icon" aria-label={beta?"Back to Tajweed beta":"Back to Quran"} onClick={leaveReader}><ChevronLeft/></Button></div><Button variant="ghost" className="q2-location" onClick={()=>beta?leaveReader():setSheet("navigation")}>{voice.phase==="active"&&voice.mode==="follow"?"Following the imam":<>{name}<small>Page {page} · Juz {first?.juz??1} · Hizb {hizb}</small></>}</Button><div className="q2-header-right">{!beta&&<Button variant="ghost" size="icon" aria-label="Search Quran" onClick={()=>setSheet("search")}><Search size={22}/></Button>}<Button variant="ghost" size="icon" aria-label="Reading appearance" onClick={()=>setSheet("settings")}>Aa</Button></div></header>}
+    {design?<><DvReaderHeader name={name} juz={first?.juz??1} page={page} back={leaveReader}/><div className="dv-score-row">{voice.phase==="active"&&voice.mode==="smart"&&<DvScoreChip result={result}/>}{voice.mode==="smart"&&result&&page===sessionPage.current&&<DvMistakesPill mistakes={mistakeCount(result)} tips={tips.length} open={()=>{setChrome(true);setDvSheet("summary");}}/>}</div></>:<header className="q2-topbar" inert={!chrome}><div className="q2-header-left"><Button variant="ghost" size="icon" aria-label={beta?"Back to Tajweed beta":"Back to Quran"} onClick={leaveReader}><ChevronLeft/></Button></div><Button variant="ghost" className="q2-location" onClick={()=>beta?leaveReader():setSheet("navigation")}>{voice.phase==="active"&&voice.mode==="follow"?"Following the imam":<>{name}<small>Page {page} · Juz {first?.juz??1} · Hizb {hizb}</small></>}</Button><div className="q2-header-right">{!beta&&<Button variant="ghost" size="icon" aria-label="Search Quran" onClick={()=>setSheet("search")}><Search size={22}/></Button>}<Button variant="ghost" size="icon" aria-label="Reading appearance" onClick={()=>setSheet("settings")}>Aa</Button></div></header>}
     {beta&&<Button variant="ghost" className="q2-beta-chip" onClick={beta.onEditProfile}>Beta · {beta.testerName}{beta.hasNewNotes&&<span aria-label="New teacher notes"/>}</Button>}
     {lesson&&<><div className="q2-lesson-pill">{lesson.pill}</div><div className="q2-lesson-tools">{lesson.tools}</div><SilenceMonitor stream={lesson.stream} onSilence={last=>lesson.onSilence?.(last)}/></>}
     <div className={`q2-scroll ${singlePage?"q2-paged":""}`} ref={scroll}

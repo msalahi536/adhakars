@@ -19,7 +19,7 @@ export function dvMushafStyle(raw: string | null | undefined): DvMushafStyle {
   return raw === "printed" ? "printed" : "smooth";
 }
 /** Ink for each theme in Smooth style. */
-export const DV_SMOOTH_INK: Record<DvMushafTheme, string> = { paper: "#1F1A12", white: "#111827", night: "#ECE6D8" };
+export const DV_SMOOTH_INK: Record<DvMushafTheme, string> = { paper: "#1F1A12", white: "#111827", night: "#E6E0D2" };
 type Word = { key: string; status: string };
 /** Session accuracy = correct / judged words; unsure, pending and in-progress words are ignored. */
 export function sessionAccuracy(words: readonly Word[] | null | undefined, minJudged = 5): number | null {

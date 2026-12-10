@@ -10,27 +10,34 @@ import type { Marks, RecitePage, ReciteWord } from "@/lib/recite/model";
 import { currentRecitationWord, mushafRows, type ReaderLayout } from "./reader-rules";
 import { liveWordState } from "./live-marks";
 import { SurahBanner } from "./SurahBanner";
-/** New-design fit: one size per page, the largest that lets the widest line fill the text width.
- *  Lines are measured centred, so a justified (stretched) line never hides its own natural width. */
-function fitDv(el:HTMLElement){
+/** Font size per text-width point: the same on every page, so every page and every way in looks alike.
+ *  Smooth is the widest measured Uthmanic Hafs line (22pt would overflow most pages); Printed is the narrowest measured QPC line ratio. */
+const DV_RATIO={smooth:.0455,printed:.0595};
+/** New-design fit: one size for all pages from the text width (capped by the 15-slot pitch); a rare
+ *  line that is still too wide shrinks on its own instead of the whole page. Lines are measured
+ *  centred, so a justified (stretched) line never hides its own natural width. */
+function fitDv(el:HTMLElement,smooth:boolean){
   const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];if(!lines.length)return;
-  const h=el.clientHeight;if(!h)return;
-  const slot=h/15;const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
-  const inner=(l:HTMLElement)=>l.clientWidth;
+  const h=el.clientHeight;
+  const width=lines[0]!.clientWidth;
   const extent=(l:HTMLElement)=>{
     const kids=[...l.querySelectorAll<HTMLElement>(".q2-word,.q2-marker,.dv-ayah-mark,.q2-opening-marker")];
     if(!kids.length)return 0;
     const boxes=kids.map(c=>c.getBoundingClientRect());
     return Math.max(...boxes.map(b=>b.right))-Math.min(...boxes.map(b=>b.left));
   };
+  // the cap comes from the screen, not the page, so content-height opening pages size like the rest
+  const screen=el.closest<HTMLElement>(".q2-scroll")?.clientHeight??h;
+  const size=Math.min(width*DV_RATIO[smooth?"smooth":"printed"],Math.max(h,screen-60)/15*.6);
+  el.style.setProperty("--q2-glyph-size",`${size}px`);
   // measure with nothing stretched: justify would widen every short line to the full width
   el.toggleAttribute("data-dv-fitting",true);
-  const fits=()=>lines.every(l=>extent(l)<=inner(l)+0.5);
-  let hi=Math.max(9,slot*.72),lo=8;
-  apply(hi);
-  if(!fits()){for(let i=0;i<12;i++){const mid=(lo+hi)/2;apply(mid);if(fits())lo=mid;else hi=mid;}apply(lo);}
-  const natural=lines.map(l=>extent(l));
-  for(const [i,l] of lines.entries())l.toggleAttribute("data-dv-short",natural[i]!<inner(l)*.82);
+  for(const l of lines)l.style.removeProperty("--q2-glyph-size");
+  for(const l of lines){
+    const natural=extent(l),inner=l.clientWidth;
+    if(natural>inner+.5)l.style.setProperty("--q2-glyph-size",`${size*inner/natural*.995}px`);
+    l.toggleAttribute("data-dv-short",natural<inner*.6);
+  }
   el.toggleAttribute("data-dv-fitting",false);
 }
 const BASMALA_WORDS=["بِسْمِ","اللَّهِ","الرَّحْمَٰنِ","الرَّحِيمِ"];
@@ -62,7 +69,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   },[query.data,onVisible,preview]);
   useLayoutEffect(()=>{
     const el=body.current;if(!el||(!font&&!failed&&!smooth)||layout==="Translation")return;
-    const fit=dv?()=>fitDv(el):()=>{
+    const fit=dv?()=>fitDv(el,smooth):()=>{
       const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];let lo=1,hi=(number<=2?56:38)*(size/26);
       const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
       for(let i=0;i<15;i++){const mid=(lo+hi)/2;apply(mid);if(lines.every(l=>l.scrollWidth<=l.clientWidth+1))lo=mid;else hi=mid;}apply(lo);
@@ -102,7 +109,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
       {number===2&&<div className="q2-basmala" data-q2-basmala={2} dir="rtl">{BASMALA_WORDS.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}
       {[...new Set(page.verses.flatMap(v=>v.words).map(w=>w.line))].sort((a,b)=>a-b).map(line=><div className={`q2-line q2-short-line ${number===1&&line===2?"q2-opening-basmala":""}`} key={line} dir="rtl">{run(page.verses.flatMap(v=>v.words).filter(w=>w.line===line))}</div>)}
     </>:mushafRows(page).map((row,i,rows)=>{
-      if(row.chapter)return <div key={row.line} className="q2-cartouche">{surahStrip(row.chapter)}</div>;
+      if(row.chapter)return <div key={row.line} className="q2-cartouche" data-q2-surah={row.chapter}>{surahStrip(row.chapter)}</div>;
       if(row.basmala)return <div key={row.line} className="q2-basmala" data-q2-basmala={rows[i-1]?.chapter||rows[i+1]?.words[0]?.key.split(":")[0]} dir="rtl">{BASMALA_WORDS.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>;
       return <div className="q2-line" key={row.line} dir="rtl">{run(row.words)}</div>;
     })}

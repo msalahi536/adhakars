@@ -112,6 +112,15 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
   </DvSheet>;
 }
 
+/** Reopens the summary: red dot + mistake count, gold tip count; hidden when there is nothing to review. */
+export function DvMistakesPill({ mistakes, tips, open }: { mistakes: number; tips: number; open: () => void }) {
+  if (!mistakes && !tips) return null;
+  return <button type="button" className="dv-mistakes-pill" onClick={open} aria-label={`Review ${plural(mistakes, "mistake", "mistakes")}${tips ? ` and ${plural(tips, "tip", "tips")}` : ""}`}>
+    {mistakes > 0 && <><i aria-hidden="true"/>{plural(mistakes, "mistake", "mistakes")}</>}
+    {tips > 0 && <b>{mistakes > 0 ? "+" : ""}{plural(tips, "tip", "tips")}</b>}
+  </button>;
+}
+
 export function DvSummarySheet({ result, recording, tips, surah, again, close, qari }: {
   result: CheckResult; recording: Blob | null; tips: TajweedHint[]; surah: (sura: number) => string;
   again: () => void; close: () => void; qari: (key: string) => void;

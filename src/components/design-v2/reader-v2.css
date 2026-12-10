@@ -26,9 +26,9 @@
   --dv-marker: rgba(140, 108, 52, 0.92);
 }
 .dv-reader.dv-mushaf-night {
-  --dv-r-glass: rgba(32, 34, 38, 0.55);
+  --dv-r-glass: rgba(36, 38, 44, 0.55);
   --dv-r-glass-border: rgba(255, 255, 255, 0.08);
-  --dv-r-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --dv-r-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
   --dv-r-icon: #c9c4b8;
   --dv-r-mic: #e9e4d8;
   --dv-r-mic-ink: #14161a;
@@ -60,8 +60,20 @@
 .dv-reader-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dv-reader-location { font: 500 12px/16px var(--font-new-home); color: var(--dv-r-header-muted); white-space: nowrap; }
 
+.dv-score-row { position: absolute; z-index: 7; left: 50%; translate: -50% 0; top: calc(env(safe-area-inset-top, 0px) + 14px); display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.dv-score-row > * { pointer-events: auto; }
+.dv-score-row:empty { display: none; }
+.dv-mistakes-pill {
+  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--dv-r-chip); backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--dv-r-glass-border); box-shadow: 0 4px 14px rgba(16, 24, 40, 0.08);
+  color: var(--dv-r-chip-ink); font: 600 12.5px/1 var(--font-new-home); transition: transform 120ms ease;
+}
+.dv-mistakes-pill:active { transform: scale(.95); }
+.dv-mistakes-pill i { width: 7px; height: 7px; border-radius: 50%; background: #e0525e; }
+.dv-mistakes-pill b { font-weight: 600; color: #b8902f; }
+.dv-mushaf-night .dv-mistakes-pill b { color: #d8b866; }
 .dv-score-chip {
-  position: absolute; z-index: 7; left: 50%; translate: -50% 0; top: calc(env(safe-area-inset-top, 0px) + 14px);
   display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px;
   background: var(--dv-r-chip); backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid var(--dv-r-glass-border); box-shadow: 0 4px 14px rgba(16, 24, 40, 0.08);
@@ -80,8 +92,9 @@
   padding: 0 10px; border-radius: 33px;
   background: var(--dv-r-glass); backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid var(--dv-r-glass-border); box-shadow: var(--dv-r-glass-shadow);
-  transition: opacity 240ms var(--dv-r-ease), transform 240ms var(--dv-r-ease);
 }
+.dv-reader-glass { transition: opacity 240ms var(--dv-r-ease), transform 240ms var(--dv-r-ease); }
+.dv-mushaf-night .dv-reader-glass { backdrop-filter: blur(22px) saturate(150%); }
 .dv-reader-glass > button { display: grid; place-items: center; height: 46px; border-radius: 23px; color: var(--dv-r-icon); transition: transform 120ms ease, background-color 120ms ease; }
 .dv-reader-glass > button:active { transform: scale(.94); }
 .dv-reader-glass > button:focus-visible, .dv-reader-mic:focus-visible, .dv-reader-back:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 2px; }
@@ -277,3 +290,24 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
   --tj-qalqalah: oklch(0.76 0.11 235);
   --tj-silent: oklch(0.58 0 0);
 }
+
+/* Mockup geometry (390pt): 22pt side margins, 40pt line pitch, muted gold ayah circles. */
+.dv-reader {
+  --dv-unit: calc(min(100vw, 480px) / 390);
+  --dv-pitch: min(calc(40 * var(--dv-unit)), calc((var(--dv-area-h) - 34px) / 15));
+}
+.dv-reader.dv-mushaf-night { --dv-marker: #b9a36a; --dv-gap-line: rgba(233, 228, 216, 0.10); }
+.dv-reader { --dv-gap-line: rgba(60, 45, 20, 0.10); }
+.dv-reader .q2-page.dv-page, .dv-reader .dv-page.q2-opening { padding-left: calc(22 * var(--dv-unit)); padding-right: calc(22 * var(--dv-unit)); }
+.dv-reader .dv-page .q2-page-body { flex: none; height: calc(15 * var(--dv-pitch)); margin-block: auto; }
+.dv-reader .dv-page:not(.q2-opening) .q2-page-body > .q2-line { flex: 1 1 0; }
+.dv-reader .dv-page .q2-line[data-dv-landed] { background: color-mix(in srgb, var(--dv-marker) 16%, transparent); border-radius: 6px; transition: background-color 400ms ease; }
+
+/* Scroll mode: pages only as tall as their content, 20pt gaps holding the page number between thin rules. */
+.dv-reader .q2-scroll:not(.q2-paged) .q2-page.dv-page { height: auto; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page .q2-page-body { margin-block: 0; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page.q2-opening .q2-page-body { height: auto; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page-number { height: 20px; margin: 0; gap: 10px; }
+.dv-reader .q2-scroll:not(.q2-paged) .dv-page-number::before, .dv-reader .q2-scroll:not(.q2-paged) .dv-page-number::after { content: ""; flex: 1; height: 1px; background: var(--dv-gap-line); }
+.dv-reader .q2-paged .q2-page.dv-page { padding-top: 12px; }
+.dv-reader .dv-page.q2-opening .dv-run { text-align: center !important; text-align-last: center !important; }

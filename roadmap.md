@@ -221,3 +221,5 @@
 - [x] Apply the layered cool blue-grey shadow (0 0 0 1px .03, 0 2px 6px .06, 0 10px 24px .10, 0 24px 48px -12px .12) to all four hidden Home cards, the navbar bar and the mic button; keep overflow visible on the grid and every wrapper above it and leave at least 24px around the grid so the shadow is never clipped.
 - [x] Continue card collision resolved per the owner’s choice: a 60x32 gauge aligns with the percentage baseline, with the full one-line caption below; phone and desktop browser checks passed.
 - [x] Replace the hidden Home Evening/Morning Adhkar line chart with the owner's exact 64x40 SVG (gradient #E98A9B 0.32/0.12/0, stroke #E5788C 2.6), right edge 14px from the card edge and bottom on the caption baseline, with a per-instance useId gradient id.
+- [x] New-design reader opening position: surah opens with its banner 12pt below the header (mid-page too, both modes); juz/page opens at the page top; only Continue lands on the saved ayah with a 1.5s highlight.
+- [x] New-design Scroll mode: content-height pages, 20pt gaps with centred page number and thin dividers.
