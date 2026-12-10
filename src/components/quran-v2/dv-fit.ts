@@ -2,16 +2,18 @@
  *
  *  Smooth (KFGQPC Uthmanic Hafs, `text_qpc_hafs`): one font size for every page, from the text width.
  *  Measured over the whole mushaf, a line at size 1 is 14–20em wide (median 16.3em) with normal
- *  spaces; at width/18.6 90% of lines fit, the rest first tighten their word spaces (down to
- *  0.14em from 0.22em, enough for all but ~2%) and only then shrink on their own. Every full line is justified, so all
- *  lines end flush on both sides like a printed page; a surah's last line stays centred.
+ *  spaces; at width/19 about 93% of lines fit. Every full line is justified (flush on both sides
+ *  like a printed page) and keeps at least 0.18em extra in each word gap, so a long line shrinks
+ *  (up to 14%) rather than looking crammed beside its neighbours; past that it tightens its
+ *  spaces (to 0.14em from 0.22em) and only then shrinks more. A surah's last line stays centred.
  *
  *  Printed (QPC V2 page fonts): the page font is drawn so every full line has the same width,
  *  so one size per page is fitted to its widest line.
  *
  *  Opening pages (1–2) use a larger size, like the printed mushaf's decorated opening. */
-export const DV_SMOOTH_EM = 18.6;
+export const DV_SMOOTH_EM = 19;
 const MAX_TIGHTEN_EM = 0.08;
+const MIN_EXTRA_EM = 0.18;
 
 const extent = (l: HTMLElement) => {
   const kids = [...l.querySelectorAll<HTMLElement>(".q2-word,.q2-marker,.dv-ayah-mark,.q2-opening-marker")];
@@ -58,12 +60,22 @@ export function fitDvPage(el: HTMLElement, smooth: boolean, opening: boolean) {
   for (const l of lines) {
     let natural = extent(l);
     const inner = l.clientWidth;
-    if (smooth && natural > inner + 0.5) {
-      const gaps = l.querySelectorAll(".q2-word,.dv-ayah-mark").length - 1;
-      if (gaps > 0) {
-        const tighten = Math.min(MAX_TIGHTEN_EM, (natural - inner) / gaps / size + 0.005);
+    const gaps = l.querySelectorAll(".q2-word,.dv-ayah-mark").length - 1;
+    // every justified line keeps word gaps of at least the normal space + MIN_EXTRA_EM, so a long
+    // line shrinks (up to 14%) instead of looking crammed beside its neighbours
+    const room = inner - Math.max(0, gaps) * MIN_EXTRA_EM * size;
+    if (smooth && natural > room + 0.5 && !opening) {
+      const own = Math.max(0.86, room / natural);
+      l.style.setProperty("--q2-glyph-size", `${size * own}px`);
+      natural = extent(l);
+      if (natural > inner + 0.5 && gaps > 0) {
+        const tighten = Math.min(MAX_TIGHTEN_EM, (natural - inner) / gaps / (size * own) + 0.005);
         l.style.setProperty("word-spacing", `${-tighten}em`);
         natural = extent(l);
+      }
+      if (natural > inner + 0.5) {
+        l.style.setProperty("--q2-glyph-size", `${(size * own * inner) / natural * 0.995}px`);
+        natural = inner;
       }
     }
     if (natural > inner + 0.5) {
