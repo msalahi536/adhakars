@@ -31,6 +31,7 @@ import {paintLiveWords} from "./live-marks";
 import {MaddMeter} from "./MaddMeter";
 import {addedWordKeys,mistakeCount} from "@/components/recite/ai-feedback";
 import type {TajweedDispute,TajweedReaderBridge} from "@/lib/tajweed-beta";
+import {noteTajweedResult,startTajweedSession} from "@/lib/home/tajweed-day";
 import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
@@ -89,7 +90,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const betaExit=useRef(false);
   const [betaSessionId,setBetaSessionId]=useState("");
   const voice=useReaderVoice({
-    update:r=>{if(resetPending.current)return;const next:Marks={};for(const w of r.words)next[w.key]=w.status;const rewound=r.words.filter(w=>w.status==="pending"&&liveMarks.current[w.key]&&liveMarks.current[w.key]!=="pending").map(w=>w.key);if(rewound.length){setRevealed(old=>{const fresh=new Set(old);for(const key of rewound)fresh.delete(key);return fresh;});setHighlight(old=>old&&rewound.includes(old)?null:old);}liveMarks.current=next;const added=addedWordKeys(r);liveAdded.current=new Set(added);liveOpener.current={sura:Number((r.startKey||r.words[0]?.key||"").split(":")[0]),state:r.openers?.basmala,words:r.openers?.basmalaWords??0};liveTips.current=new Set((r.polish??[]).flatMap(t=>t.keys));if(root.current)paintLiveWords(root.current,next,true,null,liveAdded.current,liveOpener.current,liveTips.current);for(const k of added){if(!seenAdded.current.has(k)){seenAdded.current.add(k);feedback("small");}}setResult(r);setMarks(next);if(beta||debugEnabled())debugUpdates.current.push({elapsed:(performance.now()-debugStart.current)/1000,result:structuredClone(r)});for(const w of r.words){if((w.status==="wrong"||w.status==="skipped")&&seenMarks.current.get(w.key)!==w.status)feedback(w.status==="wrong"?"wrong":"skip");seenMarks.current.set(w.key,w.status);}},
+    update:r=>{if(resetPending.current)return;noteTajweedResult(r);const next:Marks={};for(const w of r.words)next[w.key]=w.status;const rewound=r.words.filter(w=>w.status==="pending"&&liveMarks.current[w.key]&&liveMarks.current[w.key]!=="pending").map(w=>w.key);if(rewound.length){setRevealed(old=>{const fresh=new Set(old);for(const key of rewound)fresh.delete(key);return fresh;});setHighlight(old=>old&&rewound.includes(old)?null:old);}liveMarks.current=next;const added=addedWordKeys(r);liveAdded.current=new Set(added);liveOpener.current={sura:Number((r.startKey||r.words[0]?.key||"").split(":")[0]),state:r.openers?.basmala,words:r.openers?.basmalaWords??0};liveTips.current=new Set((r.polish??[]).flatMap(t=>t.keys));if(root.current)paintLiveWords(root.current,next,true,null,liveAdded.current,liveOpener.current,liveTips.current);for(const k of added){if(!seenAdded.current.has(k)){seenAdded.current.add(k);feedback("small");}}setResult(r);setMarks(next);if(beta||debugEnabled())debugUpdates.current.push({elapsed:(performance.now()-debugStart.current)/1000,result:structuredClone(r)});for(const w of r.words){if((w.status==="wrong"||w.status==="skipped")&&seenMarks.current.get(w.key)!==w.status)feedback(w.status==="wrong"?"wrong":"skip");seenMarks.current.set(w.key,w.status);}},
     elsewhere:p=>{
       const token=++locationGeneration.current;
       if(jumpTimer.current)clearTimeout(jumpTimer.current);
@@ -176,6 +177,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const started=useRef(false);
   useEffect(()=>{if(loaded&&current&&initialMode&&!started.current){started.current=true;void requestVoice(initialMode,pageRanges(current));}},[loaded,current,initialMode]);
   useEffect(()=>{autoSaveMushaf();},[]);
+  useEffect(()=>{if(voice.phase==="active")startTajweedSession();},[voice.phase]);
   useEffect(()=>()=>{if(jumpTimer.current)clearTimeout(jumpTimer.current);audio.current?.pause();cancelHifzFeedback();},[]);
   useEffect(()=>{
     if(!result||!current)return;let alive=true;
