@@ -1,0 +1,52 @@
+/* One sheet system for the new design (behaviour in sheets.ts).
+   Every bottom sheet: same corner radius, same grabber, same spring up / ease down, same light
+   dimmed backdrop, follows the finger when swiped down. */
+:root {
+  --hs-spring: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet curve */
+  --hs-in: 440ms;
+  --hs-out: 280ms;
+}
+
+:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)[data-state] {
+  left: 50%; translate: -50% 0; --tw-translate-y: 0px;
+  border-radius: 26px 26px 0 0;
+  padding-top: 26px;
+  transform: translateY(var(--hs-drag, 0px));
+  transition: transform 300ms var(--hs-spring);
+  will-change: transform;
+  overscroll-behavior: contain;
+}
+:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)[data-state].is-dragging { transition: none; }
+
+/* the same grabber on every sheet */
+:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)::before {
+  content: ""; position: absolute; top: 8px; left: 50%; translate: -50% 0;
+  width: 36px; height: 5px; border-radius: 3px; background: rgba(22, 32, 44, 0.16); pointer-events: none;
+}
+.dv-sheet-grabber, .rp-grabber { display: none !important; }
+.rp-sheet { padding-top: 26px; }
+
+/* the same motion in and out (fill backwards/forwards only, so a drag can move the sheet after) */
+:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)[data-state="open"] { animation: hs-up var(--hs-in) var(--hs-spring) backwards !important; }
+:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)[data-state="closed"] { animation: hs-down var(--hs-out) var(--hs-spring) forwards !important; }
+@keyframes hs-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes hs-down { from { transform: translateY(var(--hs-drag, 0px)); } to { transform: translateY(100%); } }
+
+/* a light backdrop that fades with the sheet, instead of the 80% black default */
+body:has(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)) div[data-state].fixed.inset-0[class*="bg-black"] {
+  background: rgba(10, 14, 22, 0.28) !important; backdrop-filter: none !important;
+}
+body:has(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)) div[data-state="open"].fixed.inset-0[class*="bg-black"] { animation: hs-fade-in var(--hs-in) ease both !important; }
+body:has(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)) div[data-state="closed"].fixed.inset-0[class*="bg-black"] { animation: hs-fade-out var(--hs-out) ease both !important; }
+@keyframes hs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hs-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* the close X stays, quieter and the same everywhere */
+:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet) > button:last-child[class*="absolute"] {
+  top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(22, 32, 44, 0.07); opacity: 1; color: #475569;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)[data-state] { animation-duration: 1ms !important; }
+}
