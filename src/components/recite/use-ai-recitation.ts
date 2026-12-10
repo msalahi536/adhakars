@@ -14,7 +14,9 @@ function friendlyError(error: unknown) {
   if (name === "NotFoundError") return "We couldn’t find a microphone. Connect one, then retry.";
   return "The recitation checker couldn’t start or finish. Check your connection for the download, then retry.";
 }
-export function useAiRecitation(page: number, enabled: boolean, keys: string[], retainStream = false) {
+/** `level` (optional): checking level for the live session; omitted keeps the default (standard) check. */
+export function useAiRecitation(page: number, enabled: boolean, keys: string[], retainStream = false, level?: { strictHarakat?: boolean; beginner?: boolean }) {
+  const checking = useRef(level); checking.current = level;
   const [phase, setPhase] = useState<"idle" | "download" | "loading" | "listening" | "stopping" | "finished" | "error">("idle");
   const [progress, setProgress] = useState(0);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -82,7 +84,7 @@ export function useAiRecitation(page: number, enabled: boolean, keys: string[], 
       if (!range) throw new Error("No passage selected");
       try { recorder.current = captureRecording(mic); } catch { recorder.current = null; }
       debugStart.current = performance.now();
-      const current = await ai.startListening({ ...range, passages: ranges, stream: mic, keepStream: keep.current,
+      const current = await ai.startListening({ ...range, passages: ranges, stream: mic, keepStream: keep.current, ...checking.current,
         onProgress: setProgress,
         onUpdate: (value) => { if (id === generation.current) receive(value); },
         onError: (error) => { if (id === generation.current) { recorder.current?.discard(); recorder.current = null; capture.current?.getTracks().forEach((t) => t.stop()); capture.current = null; const failed = session.current; session.current = null; if (failed) cleanup.current = failed.stop().catch(() => undefined); setStream(null); setError(friendlyError(error)); setPhase("error"); } },

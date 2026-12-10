@@ -46,4 +46,15 @@ body:has([role=dialog].hx-panel) > [data-state=open]:not([role=dialog]) { z-inde
 .rc-supplied [data-echo=true] .rc-word-ink { opacity:1; background:color-mix(in oklab,var(--m-mark) 16%,transparent); }
 .rc-supplied.rc-echo-hidden [data-echo=true] .rc-word-ink { opacity:0; }
 @keyframes hx-moment { from {opacity:0;transform:translateY(10px)} to {opacity:1;transform:translateY(0)} }
-@media(prefers-reduced-motion:reduce) { .hx-milestone-inner {animation:none} }
+@media(prefers-reduced-motion:reduce) { .hx-milestone-inner {animation:none} }/* Recite with a Sheikh */
+.hx-sheikh-hint { margin:-4px 0 4px; color:var(--muted-foreground); font-size:12px; }
+.hx-sheikh-stage { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); font-size:13px; transition:background-color .2s ease,border-color .2s ease; }
+.hx-sheikh-stage small { color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
+.hx-sheikh-you { border-color:var(--accent); background:color-mix(in oklab,var(--accent) 12%,transparent); }
+.hx-sheikh-fix { border-color:#b8860b; background:color-mix(in oklab,#b8860b 12%,transparent); }
+.hx-sheikh-paused { border-style:dashed; }
+.hx-sheikh-word { border-radius:3px; transition:color .15s ease,background-color .15s ease; }
+.hx-sheikh-wrong, .hx-sheikh-skipped { color:var(--destructive); background:color-mix(in oklab,var(--destructive) 14%,transparent); }
+.hx-sheikh-unsure { color:#1D4ED8; background:#DCE8FF; }
+[data-theme="dark"] .hx-sheikh-unsure { color:#B9D0FF; background:#1E2E55; }
+.hx-sheikh-correct { color:color-mix(in oklab,var(--accent) 80%,var(--foreground)); }

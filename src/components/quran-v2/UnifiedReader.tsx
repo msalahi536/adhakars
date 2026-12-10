@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,X} from "lucide-react";
+import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";
 import {toast} from "sonner";
 import {Portal} from "@/components/Portal";
 import {BottomNav} from "@/components/BottomNav";
@@ -18,6 +18,7 @@ import {play as feedback,cancelHifzFeedback,unlockHifzFeedbackAudio} from "@/lib
 import {VoiceBars} from "@/components/quran-voice/VoiceBars";
 import {VoiceConsent} from "@/components/quran-voice/VoiceConsent";
 import {EchoMode} from "@/components/hifz/EchoMode";
+import {SheikhMode} from "@/components/hifz/SheikhMode";
 import {ReaderPage} from "./ReaderPage";
 import {ReaderMistakes,ReaderNavigation,ReaderReciters,ReaderSettings,ReaderSheet,type ReaderPreferences,type ReadingLocation} from "./ReaderSheets";
 import {adjacentPage,continueRanges,micRanges,nextLayout,pageInView,pageRanges,sessionRanges,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
@@ -47,7 +48,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [prefs,setPrefs]=useState<ReaderPreferences>({...DEFAULTS,layout:lesson?"Framed mushaf":"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})});
   const [theme,setTheme]=useState("original"),[phase,setPhase]=useState<"morning"|"evening">("morning");
   const [chrome,setChrome]=useState(true),[tabbar,setTabbar]=useState(false),[hidden,setHidden]=useState(false),[revealed,setRevealed]=useState<Set<string>>(new Set());
-  const [sheet,setSheet]=useState<"navigation"|"settings"|"mistakes"|"more"|"reciter"|"echo"|"search"|null>(null);
+  const [sheet,setSheet]=useState<"navigation"|"settings"|"mistakes"|"more"|"reciter"|"echo"|"sheikh"|"search"|null>(null);
   const [result,setResult]=useState<CheckResult|null>(null),[marks,setMarks]=useState<Marks>({}),[tips,setTips]=useState<TajweedHint[]>([]),[highlight,setHighlight]=useState<string|null>(null);
   const [confirmReset,setConfirmReset]=useState(false),[resetting,setResetting]=useState(false);
   const liveMarks=useRef<Marks>({}),liveTips=useRef<Set<string>>(new Set()),liveAdded=useRef<Set<string>>(new Set()),liveOpener=useRef<{sura:number;state?:"saying"|"said";words?:number}|null>(null),seenAdded=useRef(new Set<string>()),resetPending=useRef(false),sessionPage=useRef<number|null>(null);
@@ -315,7 +316,8 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     {sheet==="reciter"&&<ReaderReciters selected={reciter} select={id=>{setReciter(id);const existing=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");localStorage.setItem("adhkar:quran",JSON.stringify({...existing,reciter:id}));setSheet(null);}} close={()=>setSheet(null)}/>}
     {sheet==="mistakes"&&<ReaderMistakes result={result} recording={voice.recording} tips={tips} chapters={chapters} correct={correct} highlight={setHighlight} passages={sessionPassages.current} updates={debugUpdates.current} reset={()=>setConfirmReset(true)} listening={voice.phase==="active"||voice.phase==="finishing"} stopMic={()=>void voice.stop()} dispute={dispute} close={()=>setSheet(null)}/>}
     {sheet==="search"&&<ReaderSheet title="Find an ayah" close={()=>setSheet(null)}><ReaderSearch chapters={chapters} go={go}/><Button onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("search");}}><Mic size={18}/>Recite anything</Button></ReaderSheet>}
-    {sheet==="more"&&<ReaderSheet title="Reader" close={()=>setSheet(null)}><div className="q2-menu">{!lesson&&voice.phase==="active"&&<Button variant="ghost" onClick={()=>setConfirmReset(true)}><RotateCcw/>Reset mistakes</Button>}<Button variant="ghost" onClick={()=>setSheet("echo")}><Repeat/>Echo mode</Button><Button variant="ghost" onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("follow");}}><Mic/>Follow the imam</Button><Button variant="ghost" onClick={()=>setSheet("reciter")}><Play/>Reciter</Button><Button variant="ghost" onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("search");}}><Search/>Find an ayah</Button><Button variant="ghost" onClick={bookmark}><Bookmark/>Bookmark this page</Button><Button variant="ghost" onClick={()=>setSheet("navigation")}><Bookmark/>Bookmarks</Button></div></ReaderSheet>}
+    {sheet==="more"&&<ReaderSheet title="Reader" close={()=>setSheet(null)}><div className="q2-menu">{!lesson&&voice.phase==="active"&&<Button variant="ghost" onClick={()=>setConfirmReset(true)}><RotateCcw/>Reset mistakes</Button>}<Button variant="ghost" onClick={()=>{voice.cancel();quranPlayer.pause();setSheet("sheikh");}}><Users/>Recite with a Sheikh</Button><Button variant="ghost" onClick={()=>setSheet("echo")}><Repeat/>Echo mode</Button><Button variant="ghost" onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("follow");}}><Mic/>Follow the imam</Button><Button variant="ghost" onClick={()=>setSheet("reciter")}><Play/>Reciter</Button><Button variant="ghost" onClick={()=>{setSheet(null);if(lesson?.stream){toast("Stop your lesson microphone first");return;}void requestVoice("search");}}><Search/>Find an ayah</Button><Button variant="ghost" onClick={bookmark}><Bookmark/>Bookmark this page</Button><Button variant="ghost" onClick={()=>setSheet("navigation")}><Bookmark/>Bookmarks</Button></div></ReaderSheet>}
+    {sheet==="sheikh"&&<SheikhMode keys={current?.verses.map(v=>v.key)??[]} reciter={reciter} level={{strictHarakat:prefs.level==="strict"||(!prefs.level&&prefs.strictHarakat),beginner:prefs.level==="beginner"}} close={()=>setSheet(null)} highlight={(keys,h)=>{setHidden(h);setHighlight(keys[0]?`${keys[0]}:1`:null);}}/>}
     {sheet==="echo"&&<EchoMode modern keys={current?.verses.map(v=>v.key)??[]} reciter={reciter} close={()=>setSheet(null)} highlight={(keys,h)=>{setHidden(h);setHighlight(keys[0]?`${keys[0]}:1`:null);}}/>}
     {confirmReset&&<ReaderSheet title="Clear all mistakes from this session?" close={()=>{if(!resetting)setConfirmReset(false);}}><div className="q2-segments"><Button variant="outline" disabled={resetting} onClick={()=>setConfirmReset(false)}>Cancel</Button><Button disabled={resetting} onClick={()=>void resetSession()}><RotateCcw size={16}/>{resetting?"Clearing…":"Clear mistakes"}</Button></div></ReaderSheet>}
     {lesson?.overlays}
