@@ -35,7 +35,7 @@ import {noteTajweedResult,startTajweedSession} from "@/lib/home/tajweed-day";
 import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import {useDesignV2} from "@/components/design-v2/design-gate";
 import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
-import {DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
+import {withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
 const wordPages=new Map<string,Promise<number>>();
@@ -163,12 +163,12 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     return()=>window.removeEventListener("pagehide",saveBeforeLeaving);
   },[beta]);
   useEffect(()=>{
-    try{const saved=JSON.parse(localStorage.getItem(beta?"tajweed:reader-preferences":"quran-v2:preferences")??"null");if(saved)setPrefs({...DEFAULTS,...saved,layout:lesson?"Framed mushaf":beta?"Mushaf text":saved.layout??"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})});else if(beta)setPrefs(old=>({...old,level:"strict",strictHarakat:true}));setRecent(JSON.parse(localStorage.getItem("quran-v2:recent")??"[]"));setBookmarks(JSON.parse(localStorage.getItem("quran-v2:bookmarks")??"[]"));const p=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");setReciter(p.reciter??7);}catch{/* Defaults remain usable. */}
+    try{const saved=JSON.parse(localStorage.getItem(beta?"tajweed:reader-preferences":"quran-v2:preferences")??"null");if(saved)setPrefs(withTajweedDefault({...DEFAULTS,...saved,layout:lesson?"Framed mushaf":beta?"Mushaf text":saved.layout??"Mushaf text",...(beta?{level:"strict" as const,strictHarakat:true}:{})}));else setPrefs(old=>withTajweedDefault(old,beta?{level:"strict",strictHarakat:true}:{}));setRecent(JSON.parse(localStorage.getItem("quran-v2:recent")??"[]"));setBookmarks(JSON.parse(localStorage.getItem("quran-v2:bookmarks")??"[]"));const p=JSON.parse(localStorage.getItem("adhkar:quran")??"{}");setReciter(p.reciter??7);}catch{/* Defaults remain usable. */}
     const sync=()=>{setTheme(mushafThemeId(getPresetId()));setPhase(resolveVisualPhase("/app/quran"));};sync();
     window.addEventListener("adhkar:theme-change",sync);window.addEventListener("adhkar:visual-phase-change",sync);
     return()=>{window.removeEventListener("adhkar:theme-change",sync);window.removeEventListener("adhkar:visual-phase-change",sync);};
   },[]);
-  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next={...old,...p,...(beta?{level:"strict" as const,strictHarakat:true}:{})};localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
+  const change=(p:Partial<ReaderPreferences>)=>setPrefs(old=>{const next=withTajweedDefault(old,{...p,...(beta?{level:"strict" as const,strictHarakat:true}:{})});localStorage.setItem(beta?"tajweed:reader-preferences":"quran-v2:preferences",JSON.stringify(next));return next;});
   async function go(s:number,v=1,p?:number,retain=false){
     const navigation=++navigationGeneration.current;locationGeneration.current++;
     if(jumpTimer.current)clearTimeout(jumpTimer.current);setElsewhere(null);setSheet(null);setError("");

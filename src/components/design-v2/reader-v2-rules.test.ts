@@ -19,3 +19,16 @@ describe("new reader rules", () => {
     expect(DV_SMOOTH_INK).toEqual({ paper: "#1F1A12", white: "#111827", night: "#ECE6D8" });
   });
 });
+
+import { withTajweedDefault } from "./reader-v2-rules";
+test("tajweed colours follow the level until the reader chooses", () => {
+  const base = { tajweed: false, level: "standard" };
+  expect(withTajweedDefault(base).tajweed).toBe(false);
+  expect(withTajweedDefault(base, { level: "beginner" }).tajweed).toBe(false);
+  const strict = withTajweedDefault(base, { level: "strict" });
+  expect(strict.tajweed).toBe(true);
+  const off = withTajweedDefault(strict, { tajweed: false });
+  expect(off.tajweedChosen).toBe(true);
+  expect(withTajweedDefault(off, { level: "strict" }).tajweed).toBe(false);
+  expect(withTajweedDefault(withTajweedDefault(base, { tajweed: true }), { level: "beginner" }).tajweed).toBe(true);
+});

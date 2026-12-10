@@ -47,3 +47,10 @@ export function ayatRangeLabel(ayat: { aya: number }[]): string {
   return first === last ? `${first}` : `${first}–${last}`;
 }
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Tajweed colours follow the checking level (on only for strict) until the reader flips the toggle themselves. */
+export function withTajweedDefault<T extends { tajweed: boolean; tajweedChosen?: boolean; level?: string }>(prefs: T, patch: Partial<T> = {}): T {
+  const next = { ...prefs, ...patch };
+  if ("tajweed" in patch) return { ...next, tajweedChosen: true };
+  return next.tajweedChosen ? next : { ...next, tajweed: next.level === "strict" };
+}
