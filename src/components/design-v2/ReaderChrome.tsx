@@ -1,0 +1,155 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, List, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
+import { findReciter, reciterName, reciterPhoto } from "@/lib/quran";
+import { localReciterPhoto } from "@/lib/reciter-photos";
+import { VoiceBars } from "@/components/quran-voice/VoiceBars";
+import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
+import { clipFor, wordTimeline } from "@/lib/hifz-ai/replay";
+import { mistakeCount } from "@/components/recite/ai-feedback";
+import type { ReaderPreferences } from "@/components/quran-v2/ReaderSheets";
+import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
+import { ayatRangeLabel, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafTheme } from "./reader-v2-rules";
+import "./reader-v2.css";
+
+export function DvSheet({ title, close, children, className = "" }: { title: string; close: () => void; children: ReactNode; className?: string }) {
+  return <Dialog open onOpenChange={v => { if (!v) close(); }}>
+    <DialogContent className={`q2-sheet dv-sheet ${className}`}>
+      <span className="dv-sheet-grabber" aria-hidden="true"/>
+      <DialogTitle className="dv-sheet-title">{title}</DialogTitle>
+      <DialogDescription className="sr-only">{title}</DialogDescription>
+      {children}
+    </DialogContent>
+  </Dialog>;
+}
+
+export function DvReaderHeader({ name, juz, page, back }: { name: string; juz: number; page: number; back: () => void }) {
+  return <header className="dv-reader-header">
+    <button type="button" className="dv-reader-back" aria-label="Back to Quran" onClick={back}><ChevronLeft size={20} strokeWidth={1.8}/><span>{name}</span></button>
+    <span className="dv-reader-location">Juz {juz} · Page {page}</span>
+  </header>;
+}
+
+export function DvScoreChip({ result }: { result: CheckResult | null }) {
+  const value = sessionAccuracy(result?.words);
+  if (value === null) return null;
+  return <div className="dv-score-chip" role="status" aria-label={`Session accuracy ${value}%`}><i aria-hidden="true"/>{value}%</div>;
+}
+
+export function DvReaderBar({ list, options, play, playing, eye, hidden, mic, longPress, active, disabled, stream }: {
+  list: () => void; options: () => void; play: () => void; playing: boolean; eye: () => void; hidden: boolean;
+  mic: () => void; longPress: () => void; active: boolean; disabled: boolean; stream: MediaStream | null;
+}) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null), fired = useRef(false);
+  const cancel = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => cancel, []);
+  return <nav className={`dv-reader-bar ${active ? "is-reciting" : ""}`} aria-label="Reader actions">
+    <div className="dv-reader-glass">
+      <button type="button" aria-label="Go to surah, juz or page" onClick={list}><List size={22} strokeWidth={1.5}/></button>
+      <button type="button" aria-label="Mushaf options" className="dv-aa" onClick={options}>Aa</button>
+      <span className="dv-mic-slot" aria-hidden="true"/>
+      <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} onClick={play}>{playing ? <Pause size={22} strokeWidth={1.5}/> : <Play size={22} strokeWidth={1.5}/>}</button>
+      <button type="button" aria-label={hidden ? "Show words" : "Hide words"} aria-pressed={hidden} onClick={eye}>{hidden ? <EyeOff size={22} strokeWidth={1.5}/> : <Eye size={22} strokeWidth={1.5}/>}</button>
+    </div>
+    <button type="button" className="dv-reader-mic" disabled={disabled}
+      aria-label={active ? "Stop recitation" : "Start smart recite"}
+      onPointerDown={() => { fired.current = false; cancel(); if (!active) timer.current = setTimeout(() => { fired.current = true; longPress(); }, 500); }}
+      onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
+      onContextMenu={e => { e.preventDefault(); if (!active) { fired.current = true; longPress(); } }}
+      onClick={() => { if (fired.current) { fired.current = false; return; } mic(); }}>
+      {active ? <><span className="dv-mic-wave"><VoiceBars stream={stream}/></span><span className="dv-mic-stop"><Square size={10} fill="currentColor"/></span></> : <Mic size={24} strokeWidth={1.7}/>}
+    </button>
+  </nav>;
+}
+
+export function DvMicActions({ sheikh, echo, close }: { sheikh: () => void; echo: () => void; close: () => void }) {
+  return <DvSheet title="Recite" close={close}>
+    <div className="dv-action-list">
+      <button type="button" onClick={sheikh}><Users size={20} strokeWidth={1.5}/><span>Recite with a Sheikh<small>Take turns or repeat after the qari</small></span><ChevronRight size={16}/></button>
+      <button type="button" onClick={echo}><Repeat size={20} strokeWidth={1.5}/><span>Echo mode<small>Listen, then repeat each ayah</small></span><ChevronRight size={16}/></button>
+    </div>
+  </DvSheet>;
+}
+
+export function DvOptionsSheet({ theme, setTheme, prefs, change, reciter, openReciter, close }: {
+  theme: DvMushafTheme; setTheme: (t: DvMushafTheme) => void; prefs: ReaderPreferences; change: (p: Partial<ReaderPreferences>) => void;
+  reciter: number; openReciter: () => void; close: () => void;
+}) {
+  const r = findReciter(reciter), name = reciterName(r), photo = localReciterPhoto(name) ?? reciterPhoto(r);
+  const toggle = (key: "tajweed" | "highlight" | "translation", label: string) =>
+    <label className="dv-toggle">{label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={v => change({ [key]: v })}/></label>;
+  return <DvSheet title="Mushaf" close={close}>
+    <h3>Theme</h3>
+    <div className="dv-theme-row" role="radiogroup" aria-label="Mushaf theme">
+      {DV_MUSHAF_THEMES.map(t => <button type="button" role="radio" aria-checked={theme === t.id} key={t.id} className={`dv-theme dv-theme-${t.id} ${theme === t.id ? "is-on" : ""}`} onClick={() => setTheme(t.id)}>
+        <span className="dv-theme-dot">{theme === t.id && <Check size={12} strokeWidth={3}/>}</span>{t.label}
+      </button>)}
+    </div>
+    <h3>Mode</h3>
+    <div className="dv-mode-row" role="radiogroup" aria-label="Reading mode">
+      <button type="button" role="radio" aria-checked={prefs.paging === "swipe"} className={prefs.paging === "swipe" ? "is-on" : ""} onClick={() => change({ paging: "swipe", ...(prefs.layout === "Translation" ? { layout: "Mushaf text" as const } : {}) })}>Pages<small>15-line mushaf</small></button>
+      <button type="button" role="radio" aria-checked={prefs.paging === "scroll"} className={prefs.paging === "scroll" ? "is-on" : ""} onClick={() => change({ paging: "scroll", ...(prefs.layout === "Framed mushaf" ? { layout: "Mushaf text" as const } : {}) })}>Scroll<small>Continuous vertical</small></button>
+    </div>
+    {toggle("tajweed", "Tajweed colors")}
+    {toggle("highlight", "Word-by-word highlight")}
+    {toggle("translation", "Translation under each ayah")}
+    <div className="dv-size">
+      <div className="dv-size-head"><span>Arabic text size</span><span className="dv-size-preview" lang="ar" dir="rtl" style={{ fontSize: `${prefs.size}px` }}>بِسۡمِ ٱللَّهِ</span></div>
+      <Slider aria-label="Arabic text size" min={18} max={44} step={1} value={[prefs.size]} onValueChange={([v]) => { if (v) change({ size: v }); }}/>
+    </div>
+    <h3>Reciter</h3>
+    <button type="button" className="dv-reciter-row" onClick={openReciter}>
+      <span className="dv-reciter-photo">{photo ? <img src={photo} alt="" width="28" height="28"/> : name.split(" ").map(n => n[0]).slice(0, 2).join("")}</span>
+      <span>{name}</span><ChevronRight size={16}/>
+    </button>
+  </DvSheet>;
+}
+
+export function DvSummarySheet({ result, recording, tips, surah, again, close, qari }: {
+  result: CheckResult; recording: Blob | null; tips: TajweedHint[]; surah: (sura: number) => string;
+  again: () => void; close: () => void; qari: (key: string) => void;
+}) {
+  const ayat = judgedAyat(result.words), accuracy = sessionAccuracy(result.words, 1);
+  const mistakes = result.words.filter(w => w.status === "wrong" || w.status === "skipped");
+  const count = mistakeCount(result);
+  const audio = useRef<HTMLAudioElement | null>(null), url = useRef<string | null>(null);
+  const [playingKey, setPlayingKey] = useState<string | null>(null);
+  useEffect(() => () => { audio.current?.pause(); if (url.current) URL.revokeObjectURL(url.current); }, []);
+  const you = (key: string) => {
+    if (!recording) return;
+    const clip = clipFor(wordTimeline(result), result, key);
+    if (!clip) return;
+    if (!url.current) url.current = URL.createObjectURL(recording);
+    audio.current?.pause();
+    const a = new Audio(url.current); audio.current = a; setPlayingKey(key);
+    a.currentTime = clip.from;
+    const stop = () => { if (a.currentTime >= clip.to) { a.pause(); setPlayingKey(null); a.removeEventListener("timeupdate", stop); } };
+    a.addEventListener("timeupdate", stop); a.addEventListener("ended", () => setPlayingKey(null));
+    void a.play().catch(() => setPlayingKey(null));
+  };
+  const title = ayat.length ? `${surah(ayat[0]!.sura)} ${ayatRangeLabel(ayat)}` : "Recitation";
+  return <DvSheet title={title} close={close} className="dv-summary">
+    <p className="dv-summary-score">{accuracy === null ? "—" : `${accuracy}%`}</p>
+    <p className="dv-summary-label">Tajweed accuracy</p>
+    <div className="dv-summary-chips">
+      <span>{plural(ayat.length, "ayah", "ayat")}</span>
+      <span className="is-mistake"><i/>{plural(count, "mistake", "mistakes")}</span>
+      <span className="is-tip"><i/>{plural(tips.length, "tip", "tips")}</span>
+    </div>
+    <div className="dv-summary-list">
+      {mistakes.map(w => <section key={w.key} className="dv-summary-row">
+        <div><strong lang="ar" dir="rtl">{w.text}</strong><small>{mistakeExplanation(w)}</small></div>
+        <div className="dv-summary-buttons">
+          <button type="button" disabled={!recording} aria-pressed={playingKey === w.key} onClick={() => you(w.key)}><Volume2 size={13}/>You</button>
+          <button type="button" onClick={() => qari(w.key)}><Volume2 size={13}/>Qari</button>
+        </div>
+      </section>)}
+    </div>
+    <div className="dv-summary-actions">
+      <button type="button" className="dv-outline" onClick={again}>Recite again</button>
+      <button type="button" className="dv-primary" onClick={close}>Done</button>
+    </div>
+  </DvSheet>;
+}

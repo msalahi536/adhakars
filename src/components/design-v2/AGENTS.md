@@ -19,3 +19,4 @@
 - The skinny shared mini player reserves its content plus progress height in collection clearance and clips only its own artwork/progress inside its corners; real portraits resolve locally first, then through the existing Quran portrait source before initials.
 
 - Home and Quran Hub share PageHeader title/avatar geometry; the Hub scopes its single-line header depth without changing Home, and shared content width tokens align the mini player with the collection container.
+- The design_v2 reader skin lives in design-v2/ReaderChrome.tsx and is switched inside UnifiedReader only when design is on and there is no lesson/beta, so Hifz lessons and the Tajweed beta keep their chrome; themes override mushaf tokens via the provider style.
