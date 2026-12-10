@@ -85,7 +85,7 @@ export function NowPlaying({ open, close }: { open: boolean; close: () => void }
       const prefs = JSON.parse(localStorage.getItem("adhkar:quran") ?? "{}"); localStorage.setItem("adhkar:quran", JSON.stringify({ ...prefs, reciter: id })); window.dispatchEvent(new Event("adhkar:quran-prefs"));
       await playHubSurah(chapter, p.chapterName, ayah);
       if (!quranPlayer.get().audio) throw new Error("Audio unavailable");
-      setSheet(null);
+      // the picker stays open: the check moves and the recitation carries on with the new voice
     } catch { toast.error("This reciter’s audio could not be loaded. Please try another reciter."); } finally { setChanging(false); }
   };
   const swipeStart = (e: PointerEvent<HTMLElement>) => {
