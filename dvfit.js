@@ -38,9 +38,8 @@
     probe.remove();
     return h;
   }
-  function dvSmoothSize(width, pitch, opening) {
-    const size = width / DV_SMOOTH_EM;
-    return Math.min(opening ? size * 1.22 : size, pitch * (opening ? 0.78 : 0.62));
+  function dvSmoothSize(width, pitch) {
+    return Math.min(width / DV_SMOOTH_EM, pitch * 0.62);
   }
   function fitDvPage(el, smooth, opening) {
     const lines = [...el.querySelectorAll(".q2-line")];
@@ -56,14 +55,14 @@
       l.style.removeProperty("word-spacing");
     }
     let size;
-    if (smooth) {
-      size = dvSmoothSize(width, pitch, opening);
-      el.style.setProperty("--q2-glyph-size", `${size}px`);
-    } else {
-      size = 40;
-      el.style.setProperty("--q2-glyph-size", `${size}px`);
+    const base = smooth ? dvSmoothSize(width, pitch) : 40;
+    el.style.setProperty("--q2-glyph-size", `${base}px`);
+    if (smooth && !opening)
+      size = base;
+    else {
       const widest = Math.max(...lines.map(extent));
-      size = Math.min(widest ? size * width / widest : size, pitch * (opening ? 0.78 : 0.66));
+      const target = opening ? width * 0.88 : width;
+      size = Math.min(widest ? base * target / widest : base, pitch * (opening ? 0.8 : 0.66));
       el.style.setProperty("--q2-glyph-size", `${size}px`);
     }
     for (const l of lines) {
