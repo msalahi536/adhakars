@@ -1,0 +1,11 @@
+.student-mark-legend{display:grid;gap:8px;margin:12px 0 18px;font-size:12px;line-height:1.5;text-align:left;}
+.student-mark-legend p{display:flex;align-items:baseline;gap:8px;margin:0;}
+.student-mark-legend i{width:8px;height:8px;flex:none;border-radius:50%;background:currentColor;}
+.student-mark-red{color:#B42318;}
+.student-mark-blue{color:#1D4ED8;}
+.student-mark-gold{color:#8A5A00;}
+.q2-reader.q2-student-reader .q2-word.q2-unsure{color:#1D4ED8!important;background:#DCE8FF!important;}
+[data-theme="dark"] .student-mark-red{color:#FFB4AB;}
+[data-theme="dark"] .student-mark-blue{color:#B9D0FF;}
+[data-theme="dark"] .student-mark-gold{color:#FFE09A;}
+[data-theme="dark"] .q2-reader.q2-student-reader .q2-word.q2-unsure{color:#B9D0FF!important;background:#1E2E55!important;}

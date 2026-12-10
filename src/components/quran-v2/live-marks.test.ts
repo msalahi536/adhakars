@@ -29,3 +29,15 @@ test("a polish tip paints a recited word gold, never a wrong or unheard one", ()
   expect(words[1].classList.contains("q2-wrong")).toBe(true);
   expect(words[2].classList.contains("q2-tip")).toBe(false);
 });
+
+test("unsure words receive the student blue marker, never a mistake, and pending clears it", () => {
+  const classes = new Set<string>();
+  const node = { dataset: { q2Word: "1:1:1" }, classList: { toggle: (name:string, on:boolean) => { if(on) classes.add(name); else classes.delete(name); }, remove: (...names:string[]) => names.forEach(n=>classes.delete(n)) } };
+  const page = { classList: { contains:()=>false }, querySelectorAll:()=>[node] };
+  const root = { querySelectorAll:(q:string)=>q.includes("basmala")?[]:q.includes("[data-q2-word]")?[node]:[page] } as unknown as ParentNode;
+  paintLiveWords(root, {"1:1:1":"unsure"}, true);
+  expect(classes.has("q2-unsure")).toBe(true);
+  expect(classes.has("q2-wrong")).toBe(false);
+  paintLiveWords(root, {"1:1:1":"pending"}, true);
+  expect(classes.has("q2-unsure")).toBe(false);
+});

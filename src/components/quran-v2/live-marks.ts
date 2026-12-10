@@ -38,6 +38,7 @@ export function paintLiveWords(root: ParentNode, marks: Marks, active: boolean, 
       node.classList.toggle("q2-recited", state.recited);
       node.classList.toggle("q2-current", key === current);
       node.classList.toggle("q2-wrong", state.mistake);
+      node.classList.toggle("q2-unsure", status === "unsure" && !state.mistake);
       node.classList.toggle("q2-tip", state.recited && tipped.has(key));
       node.classList.remove("q2-skipped", "q2-added");
       node.classList.toggle("q2-highlight", state.highlightable && key === highlight);

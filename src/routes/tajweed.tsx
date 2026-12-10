@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Check, CheckCircle2, ChevronRight, Loader2, Mic, Search, UserRound } from "lucide-react";
 import { toast } from "sonner";
+import { StudentMarkLegend } from "@/components/quran-v2/StudentMarkLegend";
 import { UnifiedReader } from "@/components/quran-v2/UnifiedReader";
 import { matchesSurahSearch } from "@/components/quran-v2/reader-rules";
 import { Button } from "@/components/ui/button";
@@ -205,6 +206,7 @@ function TajweedBetaPage() {
         <Button variant="outline" className="tajweed-profile-chip" onClick={openProfile}><UserRound size={14}/>Beta · {profile.name}{hasUnreadTeacherNotes(feedback, notesSeen)&&<i aria-label="New teacher notes"/>}</Button>
       </header>
       <TeacherNotes sessions={feedback} />
+      <StudentMarkLegend />
       <SurahPicker select={setSelected} />
     </div>
     <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} name={nameDraft} setName={setNameDraft} saving={nameSaving} save={async () => {
@@ -351,7 +353,8 @@ function TakeSummary({ summary, close }: { summary: Summary | null; close: () =>
       {summary.status === "saving" ? <Loader2 className="animate-spin"/> : summary.status === "error" ? <Mic/> : <CheckCircle2/>}
       <DialogTitle>{summary.status === "saving" ? "Saving your recitation…" : summary.status === "error" ? "This take couldn’t be saved" : summary.status === "queued" ? "Saved on this device ✓" : "Saved ✓"}</DialogTitle>
       <DialogDescription>{summary.status === "error" ? "Please keep this page open and try another take when your connection returns." : summary.status === "queued" ? "It will sync automatically when you’re back online. Your teacher may review it after that." : summary.status === "saving" ? "You can close this and keep reciting." : "Your teacher may review this."}</DialogDescription>
-      <div className="tajweed-summary-counts"><span><strong>{summary.words}</strong>Words recited</span><span><strong>{summary.red}</strong>Red</span><span><strong>{summary.grey}</strong>Unsure</span><span><strong>{summary.gold}</strong>Gold</span></div>
+      <div className="tajweed-summary-counts"><span><strong>{summary.words}</strong>Words recited</span><span><strong>{summary.red}</strong>Red</span><span><strong>{summary.grey}</strong>Blue · unsure</span><span><strong>{summary.gold}</strong>Gold · tips</span></div>
+      <StudentMarkLegend />
       <Button onClick={close}>Continue</Button>
     </>}
   </DialogContent></Dialog>;
