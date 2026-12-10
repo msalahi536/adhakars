@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ayatRangeLabel, dvMushafTheme, judgedAyat, sessionAccuracy } from "./reader-v2-rules";
+import { ayatRangeLabel, DV_SMOOTH_INK, dvMushafStyle, dvMushafTheme, judgedAyat, sessionAccuracy } from "./reader-v2-rules";
 const w = (key: string, status: string) => ({ key, status });
 describe("new reader rules", () => {
   test("accuracy ignores unsure words and hides under 5 judged", () => {
@@ -12,4 +12,10 @@ describe("new reader rules", () => {
     expect(ayatRangeLabel(ayat)).toBe("1–12");
   });
   test("unknown theme falls back to paper", () => { expect(dvMushafTheme("x")).toBe("paper"); expect(dvMushafTheme("night")).toBe("night"); });
+  test("smooth is the default style and only printed opts out", () => {
+    expect(dvMushafStyle(null)).toBe("smooth");
+    expect(dvMushafStyle("nonsense")).toBe("smooth");
+    expect(dvMushafStyle("printed")).toBe("printed");
+    expect(DV_SMOOTH_INK).toEqual({ paper: "#1F1A12", white: "#111827", night: "#ECE6D8" });
+  });
 });

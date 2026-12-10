@@ -35,7 +35,7 @@ import {noteTajweedResult,startTajweedSession} from "@/lib/home/tajweed-day";
 import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLocation} from "@/lib/recite/offline";
 import {useDesignV2} from "@/components/design-v2/design-gate";
 import {DvMicActions,DvOptionsSheet,DvReaderBar,DvReaderHeader,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
-import {DV_THEME_KEY,dvMushafTheme,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
+import {DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
 const wordPages=new Map<string,Promise<number>>();
@@ -60,9 +60,10 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [reciter,setReciter]=useState(7),[error,setError]=useState(""),[translationMap,setTranslationMap]=useState<Record<string,string>>({});
   const [hizb,setHizb]=useState(1);
   const designGate=useDesignV2();const design=designGate.enabled&&!lesson&&!beta;
-  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|null>(null);
-  useEffect(()=>{try{setDvThemeState(dvMushafTheme(localStorage.getItem(DV_THEME_KEY)));}catch{/* storage may be restricted */}},[]);
+  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|null>(null);
+  useEffect(()=>{try{setDvThemeState(dvMushafTheme(localStorage.getItem(DV_THEME_KEY)));setDvTextStyleState(dvMushafStyle(localStorage.getItem(DV_STYLE_KEY)));}catch{/* storage may be restricted */}},[]);
   const setDvTheme=(t:DvMushafTheme)=>{setDvThemeState(t);try{localStorage.setItem(DV_THEME_KEY,t);}catch{/* storage may be restricted */}};
+  const setDvTextStyle=(s:DvMushafStyle)=>{setDvTextStyleState(s);try{localStorage.setItem(DV_STYLE_KEY,s);}catch{/* storage may be restricted */}};
   const [readingKey,setReadingKey]=useState(`${chapterId}:${verse}`);
   const selectedReading=useRef<string|null>(`${chapterId}:${verse}`);
   const query=useQuery(recitePageOptions(page));const current=query.data;const currentRef=useRef(current);currentRef.current=current;
@@ -290,10 +291,10 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
   const prevPhase=useRef(voice.phase);
   useEffect(()=>{const was=prevPhase.current;prevPhase.current=voice.phase;if(design&&voice.mode==="smart"&&(was==="active"||was==="finishing")&&voice.phase!=="active"&&voice.phase!=="finishing"&&result?.words.some(w=>w.status==="correct"||w.status==="wrong"||w.status==="skipped")){setChrome(true);setDvSheet("summary");}},[voice.phase,voice.mode,design,result]);
-  const dvPalette=dvTheme==="night"?{paper:"#14161A",ink:"#E9E4D8",olive:"#B9A36A",control:"#202226"}:dvTheme==="white"?{paper:"#FFFFFF",ink:"#111827",olive:"var(--reader-opening-olive)",control:"#FFFFFF"}:{paper:"#FBF7EE",ink:"#1B1B1B",olive:"var(--reader-opening-olive)",control:"#FBF7EE"};
+  const dvPalette=dvTheme==="night"?{paper:"#14161A",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.night:"#E9E4D8",olive:"#B9A36A",control:"#202226"}:dvTheme==="white"?{paper:"#FFFFFF",ink:DV_SMOOTH_INK.white,olive:"var(--reader-opening-olive)",control:"#FFFFFF"}:{paper:"#FBF7EE",ink:dvTextStyle==="smooth"?DV_SMOOTH_INK.paper:"#1B1B1B",olive:"var(--reader-opening-olive)",control:"#FBF7EE"};
   const dvStyle=design?{"--m-bg":dvPalette.paper,"--m-paper":dvPalette.paper,"--m-ink":dvPalette.ink,"--q2-paper":dvPalette.paper,"--q2-ink":dvPalette.ink,"--q2-olive":dvPalette.olive,"--q2-control":dvPalette.control,"--reader-opening-paper":dvPalette.paper,"--reader-opening-ink":dvPalette.ink,"--rc-ink":dvPalette.ink,"--rc-paper":dvPalette.paper,background:dvPalette.paper,color:dvPalette.ink} as import("react").CSSProperties:undefined;
   const dispute=beta?async(input:Omit<TajweedDispute,"sessionId">)=>{if(!betaSessionId)throw new Error("Start a recitation first.");await beta.onDispute({...input,sessionId:betaSessionId});}:undefined;
-  return <Portal><MushafThemeProvider theme={design?"original":theme} mode={design?(dvTheme==="night"?"evening":"morning"):phase} style={dvStyle} className={`q2-reader ${design?`dv-reader dv-mushaf-${dvTheme} mushaf-${dvTheme} ${voice.phase==="active"?"dv-is-reciting":""}`:""} ${beta?"q2-student-reader":""} q2-theme-${theme} q2-phase-${phase} ${chrome?"q2-chrome-visible":""}`}><div ref={root}>
+  return <Portal><MushafThemeProvider theme={design?"original":theme} mode={design?(dvTheme==="night"?"evening":"morning"):phase} style={dvStyle} className={`q2-reader ${design?`dv-reader dv-mushaf-${dvTheme} dv-style-${dvTextStyle} mushaf-${dvTheme} ${voice.phase==="active"?"dv-is-reciting":""}`:""} ${beta?"q2-student-reader":""} q2-theme-${theme} q2-phase-${phase} ${chrome?"q2-chrome-visible":""}`}><div ref={root}>
     {design?<><DvReaderHeader name={name} juz={first?.juz??1} page={page} back={leaveReader}/>{voice.phase==="active"&&voice.mode==="smart"&&<DvScoreChip result={result}/>}</>:<header className="q2-topbar" inert={!chrome}><div className="q2-header-left"><Button variant="ghost" size="icon" aria-label={beta?"Back to Tajweed beta":"Back to Quran"} onClick={leaveReader}><ChevronLeft/></Button></div><Button variant="ghost" className="q2-location" onClick={()=>beta?leaveReader():setSheet("navigation")}>{voice.phase==="active"&&voice.mode==="follow"?"Following the imam":<>{name}<small>Page {page} · Juz {first?.juz??1} · Hizb {hizb}</small></>}</Button><div className="q2-header-right">{!beta&&<Button variant="ghost" size="icon" aria-label="Search Quran" onClick={()=>setSheet("search")}><Search size={22}/></Button>}<Button variant="ghost" size="icon" aria-label="Reading appearance" onClick={()=>setSheet("settings")}>Aa</Button></div></header>}
     {beta&&<Button variant="ghost" className="q2-beta-chip" onClick={beta.onEditProfile}>Beta · {beta.testerName}{beta.hasNewNotes&&<span aria-label="New teacher notes"/>}</Button>}
     {lesson&&<><div className="q2-lesson-pill">{lesson.pill}</div><div className="q2-lesson-tools">{lesson.tools}</div><SilenceMonitor stream={lesson.stream} onSilence={last=>lesson.onSilence?.(last)}/></>}
@@ -307,7 +308,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       onPointerUpCapture={e=>{const p=pointer.current;pointer.current=null;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;pageTurn.current?.style.removeProperty("--q2-drag");if(singlePage&&swiped.current){e.stopPropagation();void turn(swipeDestination(page,dx,dy),dx);return;}if(!(e.target as HTMLElement).closest("button")&&Math.hypot(dx,dy)<10&&e.timeStamp-p.t<300){setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}}}
       onClickCapture={e=>{if(swiped.current){e.preventDefault();e.stopPropagation();swiped.current=false;}}}>
       <div key={singlePage?page:"scroll"} ref={pageTurn} className={`q2-page-turn ${singlePage&&turnDirection?`q2-turn-${turnDirection}`:""}`} onAnimationEnd={()=>setTurnDirection(null)}>
-      {loaded?pages.map(n=><ReaderPage key={n} number={n} chapters={chapters} dv={design&&prefs.layout!=="Translation"} {...prefs} reciting={lesson?!!lesson.stream:false} marks={lesson?.marks??EMPTY_MARKS} hidden={(lesson?.hidden??false)||hidden} revealed={revealed} highlight={lesson?.highlight??null} peek={lesson?.peeked} lessonKeys={lesson?.keys} translations={translationMap} onVisible={lesson||singlePage?undefined:visible} onWord={onReaderWord}/>):<div className="q2-loading">Opening Quran…</div>}
+      {loaded?pages.map(n=><ReaderPage key={n} number={n} chapters={chapters} dv={design&&prefs.layout!=="Translation"} mushafStyle={dvTextStyle} {...prefs} reciting={lesson?!!lesson.stream:false} marks={lesson?.marks??EMPTY_MARKS} hidden={(lesson?.hidden??false)||hidden} revealed={revealed} highlight={lesson?.highlight??null} peek={lesson?.peeked} lessonKeys={lesson?.keys} translations={translationMap} onVisible={lesson||singlePage?undefined:visible} onWord={onReaderWord}/>):<div className="q2-loading">Opening Quran…</div>}
       </div>
       {!singlePage&&pageWindow.last<604&&<Button variant="ghost" className="q2-load-next" onClick={()=>setPageWindow(old=>extendWindow(old,"after"))}>Next page <ChevronLeft size={15}/></Button>}
     </div>
@@ -323,7 +324,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       {beta&&beta.saveState!=="idle"&&<small className="q2-beta-saving" role="status">{beta.saveState==="saved"?"Saved ✓":beta.saveState==="queued"?"Saved on this device · will sync":"Saving…"}</small>}
     </div>
     {design&&<DvReaderBar list={()=>setSheet("navigation")} options={()=>setDvSheet("options")} play={play} playing={player.playing} eye={()=>setHidden(v=>!v)} hidden={hidden} mic={mic} longPress={()=>setDvSheet("mic")} active={voice.phase==="active"} disabled={voice.phase==="loading"||voice.phase==="finishing"} stream={voice.stream}/>}
-    {design&&dvSheet==="options"&&<DvOptionsSheet theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
+    {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="mic"&&<DvMicActions sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="summary"&&result&&<DvSummarySheet result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={correct} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}

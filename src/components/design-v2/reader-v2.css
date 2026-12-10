@@ -1,4 +1,10 @@
 /* New-design Quran reader chrome, scoped to .dv-reader (design_v2 only). */
+/* Smooth style: KFGQPC Uthmanic Script Hafs, one file for the whole mushaf text. */
+@font-face {
+  font-family: "UthmanicHafs";
+  src: url("https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");
+  font-display: block;
+}
 .dv-reader {
   --dv-r-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --dv-r-glass: rgba(255, 252, 246, 0.62);
@@ -17,6 +23,7 @@
   --dv-frame: rgba(150, 120, 60, 0.35);
   --dv-hide-bar: rgba(60, 45, 20, 0.10);
   --dv-page-muted: #8a8478;
+  --dv-marker: rgba(140, 108, 52, 0.92);
 }
 .dv-reader.dv-mushaf-night {
   --dv-r-glass: rgba(32, 34, 38, 0.55);
@@ -32,8 +39,9 @@
   --dv-frame: rgba(185, 163, 106, 0.30);
   --dv-hide-bar: rgba(233, 228, 216, 0.10);
   --dv-page-muted: #8f8a7f;
+  --dv-marker: rgba(185, 163, 106, 0.85);
 }
-.dv-reader.dv-mushaf-white { --dv-frame: rgba(17, 24, 39, 0.12); --dv-page-muted: #9aa3ae; }
+.dv-reader.dv-mushaf-white { --dv-frame: rgba(17, 24, 39, 0.12); --dv-page-muted: #9aa3ae; --dv-marker: rgba(75, 85, 99, 0.72); }
 .dv-reader, .dv-reader > div { background: var(--q2-paper) !important; }
 .dv-reader .q2-scroll { top: var(--dv-header-h); background: var(--q2-paper); padding: 0 0 calc(92px + env(safe-area-inset-bottom, 0px)); scroll-padding-top: 0; }
 .dv-reader .q2-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); }
@@ -167,8 +175,8 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 .dv-corner-juz { left: 10px; }
 .dv-corner-surah { right: 10px; font-family: var(--font-arabic); font-size: 11px; }
 .dv-reader .dv-page .q2-page-body { display: grid; grid-template-rows: repeat(15, minmax(0, 1fr)); height: 100%; min-height: 0; padding: 0; gap: 0; }
-.dv-reader .dv-page .q2-line { min-height: 0; height: 100%; line-height: 1; justify-content: space-between; overflow: visible; border: 0; padding: 0 6px; }
-.dv-reader .dv-page .q2-line[data-dv-short] { justify-content: center; gap: .18em; }
+.dv-reader .dv-page .q2-line { min-height: 0; height: 100%; line-height: 1; overflow: visible; border: 0; padding: 0 6px; display: flex; align-items: center; }
+.dv-reader .dv-page .q2-line[data-dv-short] { gap: .18em; }
 .dv-reader .dv-page .q2-cartouche { height: 100%; min-height: 0; padding: 2px 0; }
 .dv-reader .dv-page .q2-cartouche .q2-opening-cartouche { height: 100%; max-height: 42px; width: 96%; }
 .dv-reader .dv-page .q2-cartouche .q2-opening-cartouche > span { font-size: min(22px, calc(var(--dv-area-h) / 34)); }
@@ -234,3 +242,27 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-reader .dv-page.q2-opening .q2-line { padding: .28em 0; }
 .dv-page-number { height: 14px; margin-top: 4px; }
 .dv-page-number span { border: 0; padding: 0; height: auto; min-width: 0; border-radius: 0; background: none; font: 500 11px/1 var(--font-new-home); color: var(--dv-page-muted); }
+
+/* ---- mushaf text style: each line is one continuous run, never spread word by word ---- */
+.dv-run { display: block; width: 100%; white-space: nowrap; text-align: center; text-align-last: center; line-height: 1.5; }
+.dv-style-smooth .dv-run { text-align: justify; text-align-last: justify; }
+.dv-reader .dv-page .q2-line[data-dv-short] .dv-run { text-align: center; text-align-last: center; }
+/* while fitting, nothing is stretched: a short line must show its own natural width */
+.dv-reader .dv-page .q2-page-body[data-dv-fitting] .dv-run { text-align: center !important; text-align-last: center !important; }
+/* the end-of-ayah sign is text in the same font, in the theme's muted gold */
+.dv-ayah-mark { display: inline-block; font-family: "UthmanicHafs", var(--font-arabic); font-size: 1em; line-height: 1; color: var(--dv-marker); white-space: nowrap; }
+.dv-style-smooth .q2-basmala { font-family: "UthmanicHafs", var(--font-arabic); }
+
+/* ---- tajweed groups colour the words (Dar al-Ma'rifah palette from :root) ---- */
+.dv-reader .dv-page .q2-word { color: var(--rc-word-tajweed, inherit) !important; }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-necessary { --rc-word-tajweed: var(--tj-necessary); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-obligatory { --rc-word-tajweed: var(--tj-obligatory); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-permissible { --rc-word-tajweed: var(--tj-permissible); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-normal { --rc-word-tajweed: var(--tj-normal); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-ghunnah { --rc-word-tajweed: var(--tj-ghunnah); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-qalqalah { --rc-word-tajweed: var(--tj-qalqalah); }
+.dv-reader .dv-page .q2-word.rc-qcf-tj-silent { --rc-word-tajweed: var(--tj-silent); }
+/* the live recitation marks always outrank a tajweed colour */
+.dv-reader .dv-page .q2-word.q2-wrong, .dv-reader .dv-page .q2-word.q2-skipped { color: var(--q2-error) !important; }
+.dv-reader .dv-page .q2-word.q2-recited, .dv-reader .dv-page .q2-word.q2-current { color: var(--q2-live-ink) !important; }
+.dv-reader .dv-page .q2-word.q2-tip { color: var(--q2-tip) !important; }

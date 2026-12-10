@@ -21,3 +21,5 @@
 - Home and Quran Hub share PageHeader title/avatar geometry; the Hub scopes its single-line header depth without changing Home, and shared content width tokens align the mini player with the collection container.
 - The design_v2 reader skin lives in design-v2/ReaderChrome.tsx and is switched inside UnifiedReader only when design is on and there is no lesson/beta, so Hifz lessons and the Tajweed beta keep their chrome; themes override mushaf tokens via the provider style.
 - New-design mushaf pages use ReaderPage `dv`: one glyph size per screen derived from line width (0.0595×, the narrowest measured Madani ratio) and capped by the 15-slot height, with a per-page shrink only as an overflow safety net.
+
+- The reader's mushaf text style is a device choice (Smooth Uthmanic run vs Printed QPC run) rendered by ReaderPage's run(); fitDv measures lines with justification disabled so a short line keeps its natural width and only genuinely full lines stretch.

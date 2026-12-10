@@ -7,6 +7,19 @@ export const DV_THEME_KEY = "design_v2:mushaf-theme";
 export function dvMushafTheme(raw: string | null | undefined): DvMushafTheme {
   return raw === "white" || raw === "night" ? raw : "paper";
 }
+/** Mushaf text style: "smooth" sets each line as one Uthmanic-script run, "printed" keeps the QPC page fonts. */
+export type DvMushafStyle = "smooth" | "printed";
+export const DV_MUSHAF_STYLES: { id: DvMushafStyle; label: string; hint: string }[] = [
+  { id: "smooth", label: "Smooth", hint: "Uthmanic script" },
+  { id: "printed", label: "Printed", hint: "Printed page fonts" },
+];
+export const DV_STYLE_KEY = "design_v2:mushaf-style";
+/** New users get Smooth; only an explicit "printed" keeps the page fonts. */
+export function dvMushafStyle(raw: string | null | undefined): DvMushafStyle {
+  return raw === "printed" ? "printed" : "smooth";
+}
+/** Ink for each theme in Smooth style. */
+export const DV_SMOOTH_INK: Record<DvMushafTheme, string> = { paper: "#1F1A12", white: "#111827", night: "#ECE6D8" };
 type Word = { key: string; status: string };
 /** Session accuracy = correct / judged words; unsure, pending and in-progress words are ignored. */
 export function sessionAccuracy(words: readonly Word[] | null | undefined, minJudged = 5): number | null {

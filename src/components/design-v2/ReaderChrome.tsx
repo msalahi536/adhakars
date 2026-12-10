@@ -11,7 +11,7 @@ import { clipFor, wordTimeline } from "@/lib/hifz-ai/replay";
 import { mistakeCount } from "@/components/recite/ai-feedback";
 import type { ReaderPreferences } from "@/components/quran-v2/ReaderSheets";
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
-import { ayatRangeLabel, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafTheme } from "./reader-v2-rules";
+import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
 
 export function DvSheet({ title, close, children, className = "" }: { title: string; close: () => void; children: ReactNode; className?: string }) {
@@ -73,7 +73,8 @@ export function DvMicActions({ sheikh, echo, close }: { sheikh: () => void; echo
   </DvSheet>;
 }
 
-export function DvOptionsSheet({ theme, setTheme, prefs, change, reciter, openReciter, close }: {
+export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, prefs, change, reciter, openReciter, close }: {
+  mushafStyle: DvMushafStyle; setMushafStyle: (s: DvMushafStyle) => void;
   theme: DvMushafTheme; setTheme: (t: DvMushafTheme) => void; prefs: ReaderPreferences; change: (p: Partial<ReaderPreferences>) => void;
   reciter: number; openReciter: () => void; close: () => void;
 }) {
@@ -81,6 +82,10 @@ export function DvOptionsSheet({ theme, setTheme, prefs, change, reciter, openRe
   const toggle = (key: "tajweed" | "highlight" | "translation", label: string) =>
     <label className="dv-toggle">{label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={v => change({ [key]: v })}/></label>;
   return <DvSheet title="Mushaf" close={close}>
+    <h3>Style</h3>
+    <div className="dv-mode-row" role="radiogroup" aria-label="Mushaf text style">
+      {DV_MUSHAF_STYLES.map(s => <button type="button" role="radio" aria-checked={mushafStyle === s.id} key={s.id} className={mushafStyle === s.id ? "is-on" : ""} onClick={() => setMushafStyle(s.id)}>{s.label}<small>{s.hint}</small></button>)}
+    </div>
     <h3>Theme</h3>
     <div className="dv-theme-row" role="radiogroup" aria-label="Mushaf theme">
       {DV_MUSHAF_THEMES.map(t => <button type="button" role="radio" aria-checked={theme === t.id} key={t.id} className={`dv-theme dv-theme-${t.id} ${theme === t.id ? "is-on" : ""}`} onClick={() => setTheme(t.id)}>
