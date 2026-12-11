@@ -34,7 +34,8 @@
 .ns-action > svg:first-child { width: calc(22 * var(--ns-unit)); height: calc(22 * var(--ns-unit)); flex-shrink: 0; color: var(--ns-green); }
 .ns-action > svg:last-child { flex-shrink: 0; width: calc(12 * var(--ns-unit)); color: var(--ns-muted); margin-left: auto; }
 .ns-action > span { min-width: 0; flex: 1; }
-.ns-action strong, .ns-action small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-action strong, .ns-count { flex-shrink: 0; font-style: normal; font-size: calc(13 * var(--ns-unit)); font-weight: 600; color: var(--ns-muted); font-variant-numeric: tabular-nums; }
+.ns-action small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ns-action strong { font-weight: 600; font-size: calc(15 * var(--ns-unit)); line-height: calc(20 * var(--ns-unit)); }
 .ns-action small { font-size: calc(12 * var(--ns-unit)); line-height: calc(17 * var(--ns-unit)); color: var(--ns-muted); }
 .ns-today { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; border-radius: calc(22 * var(--ns-unit)); background: var(--new-home-card); box-shadow: var(--ns-shadow); padding: calc(12 * var(--ns-unit)) calc(16 * var(--ns-unit)); }
