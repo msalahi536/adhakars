@@ -4,6 +4,7 @@ import { RecitationMiniPlayer } from "@/components/RecitationMiniPlayer";
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
+import "@/components/design-v2/dark.css";
 import { NewDock } from "@/components/design-v2/NewDock";
 import { NewQuranMiniPlayer } from "@/components/design-v2/NewQuranMiniPlayer";
 import { useQuranPlayer } from "@/lib/quran-player";

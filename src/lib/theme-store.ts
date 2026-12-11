@@ -109,7 +109,10 @@ export const applyThemeForRoute = (pathname: string, sectionKey?: SectionKey) =>
     delete element.dataset.personalTokenKeys;
   }
   const visualPhase = resolveVisualPhase(pathname);
-  const mode: Mode = visualPhase === "evening" ? "dark" : "light";
+  // The new design (design_v2 device flag) is dark only; it never changes the adhkar phase.
+  const designDark = readLS("design_v2") === "1";
+  const mode: Mode = designDark || visualPhase === "evening" ? "dark" : "light";
+  if (typeof document !== "undefined") document.documentElement.classList.toggle("dv-dark", designDark);
   const base = getSeed();
   const section = sectionKey ?? sectionForRoute(pathname);
   const isCustom = getPresetId() === "custom";
@@ -161,7 +164,9 @@ export const PRE_PAINT_SCRIPT = `(function(){try{
 var p=location.pathname;
  var pref=localStorage.getItem('${K_MODE}');
  var phase=(pref==='morning'||pref==='evening')?pref:(p.indexOf('/app/evening')===0||(p.indexOf('/app/sleep')===0&&localStorage.getItem('sleepMode')!=='wake')?'evening':'morning');
-var mode=phase==='evening'?'dark':'light';
+var dv=localStorage.getItem('design_v2')==='1';
+var mode=(dv||phase==='evening')?'dark':'light';
+if(dv)document.documentElement.classList.add('dv-dark');
 var section=(p==='/app'||p==='/app/')?'morning':(p.indexOf('/app/evening')===0?'evening':(p.indexOf('/app/salah')===0?'salah':(p.indexOf('/app/tasbih')===0?'tasbih':'default')));
 document.documentElement.setAttribute('data-theme-mode',mode);
 document.documentElement.setAttribute('data-theme', mode==='dark'?'dark':'dawn');
