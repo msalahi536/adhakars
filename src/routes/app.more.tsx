@@ -16,6 +16,8 @@ import { TasbihIcon } from "@/components/BottomNav";
 import { useHifzBeta } from "@/lib/hifz-beta";
 import { useQuranV2 } from "@/lib/quran-v2";
 import { Programs } from "@/components/quran-v2/Programs";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewMore } from "@/components/design-v2/NewMore";
 
 
 // Completed days follow the active palette accent.
@@ -122,9 +124,11 @@ function More() {
     };
   }, []);
 
+  const design = useDesignV2();
   const todayDate = consistency.days[consistency.days.length - 1]?.date;
   const weeksConsistent = Math.floor(daysOfRem / 7);
 
+  if (design.enabled) return <NewMore/>;
   return (
     <>
       <header

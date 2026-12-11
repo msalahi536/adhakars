@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, Bookmark, ChevronRight } from "lucide-react";
 import { Portal } from "@/components/Portal";
 import { triggerHaptic } from "@/lib/theme";
 
@@ -47,9 +47,25 @@ async function loadSunnah(): Promise<Sunnah | null> {
 }
 
 /** Daily Sunnah entry for the More page, with its full reading in a bottom sheet. */
-export function SunnahOfTheDay() {
+const K_SAVED = "adhkar:saved-sunnah";
+function readSaved(): Sunnah[] {
+  try { return JSON.parse(localStorage.getItem(K_SAVED) || "[]"); } catch { return []; }
+}
+
+/** Daily Sunnah entry for the More page (variant "dv" is the new design's typographic block), with its full reading in a bottom sheet. */
+export function SunnahOfTheDay({ variant }: { variant?: "dv" } = {}) {
   const [item, setItem] = useState<Sunnah | null>(null);
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { if (item) setSaved(readSaved().some(s => s.translation === item.translation)); }, [item]);
+  const toggleSave = () => {
+    if (!item) return;
+    const rest = readSaved().filter(s => s.translation !== item.translation);
+    const next = saved ? rest : [item, ...rest];
+    try { localStorage.setItem(K_SAVED, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    setSaved(!saved);
+    void triggerHaptic("light");
+  };
 
   useLayoutEffect(() => {
     const cached = cachedSunnah();
@@ -88,6 +104,38 @@ export function SunnahOfTheDay() {
 
   if (!item) return null;
 
+  const sheet = open && (
+    <Portal>
+      <div className="sunnah-sheet-backdrop" onClick={() => setOpen(false)}>
+        <div className="sunnah-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Sunnah of the day">
+          <div className="sunnah-sheet-handle" />
+          <div className="sunnah-float-kicker">Sunnah of the day</div>
+          <p className="sunnah-sheet-arabic" dir="rtl" lang="ar">{item.arabic}</p>
+          <p className="sunnah-sheet-text">{item.translation}</p>
+          {item.reference && <p className="sunnah-sheet-ref">{item.reference}</p>}
+          <div className="sunnah-sheet-actions">
+            <button className="sunnah-sheet-btn" onClick={() => setOpen(false)}>Close</button>
+          </div>
+        </div>
+      </div>
+    </Portal>
+  );
+
+  if (variant === "dv") {
+    const date = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    return (
+      <section className="nm-sunnah" aria-label="Sunnah of the day">
+        <p className="nm-sunnah-label"><span>Sunnah of the day</span> · {date}</p>
+        <button className="nm-sunnah-text" onClick={show}>{item.translation}</button>
+        <p className="nm-sunnah-ref">{item.reference && <>{item.reference} · </>}<button onClick={show}>Read more ›</button></p>
+        <button className={`nm-sunnah-save${saved ? " is-saved" : ""}`} onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save this sunnah"}>
+          <Bookmark size={20} strokeWidth={1.7} {...(saved ? { fill: "currentColor" } : {})}/>
+        </button>
+        {sheet}
+      </section>
+    );
+  }
+
   return (
     <>
       <button
@@ -109,22 +157,7 @@ export function SunnahOfTheDay() {
         </span>
       </button>
 
-      {open && (
-        <Portal>
-          <div className="sunnah-sheet-backdrop" onClick={() => setOpen(false)}>
-            <div className="sunnah-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Sunnah of the day">
-              <div className="sunnah-sheet-handle" />
-              <div className="sunnah-float-kicker">Sunnah of the day</div>
-              <p className="sunnah-sheet-arabic" dir="rtl" lang="ar">{item.arabic}</p>
-              <p className="sunnah-sheet-text">{item.translation}</p>
-              {item.reference && <p className="sunnah-sheet-ref">{item.reference}</p>}
-              <div className="sunnah-sheet-actions">
-                <button className="sunnah-sheet-btn" onClick={() => setOpen(false)}>Close</button>
-              </div>
-            </div>
-          </div>
-        </Portal>
-      )}
+      {sheet}
     </>
   );
 }
