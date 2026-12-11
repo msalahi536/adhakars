@@ -153,7 +153,9 @@ function RootComponent() {
     const reapply = () => applyThemeForRoute(window.location.pathname);
     window.addEventListener("adhkar:theme-change", reapply);
     window.addEventListener("adhkar:visual-phase-change", reapply);
+    window.addEventListener("design-v2-change", reapply);
     return () => {
+      window.removeEventListener("design-v2-change", reapply);
       window.removeEventListener("adhkar:theme-change", reapply);
       window.removeEventListener("adhkar:visual-phase-change", reapply);
     };
