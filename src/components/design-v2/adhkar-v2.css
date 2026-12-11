@@ -8,7 +8,8 @@
 .na-head .nl-subtitle { margin-top: calc(2 * var(--u)); }
 .na-page .adhkar-card-stage { margin-top: calc(18 * var(--u)); overflow: visible; }
 
-.na-card { border-radius: calc(26 * var(--u)); background: var(--new-home-card); box-shadow: var(--new-home-shadow); color: var(--new-home-ink); }
+.na-page .dhikr-card.na-card { border: 0 !important; border-radius: calc(26 * var(--u)); background: var(--new-home-card) !important; box-shadow: var(--new-home-shadow) !important; color: var(--new-home-ink); }
+.na-page .na-card .adhkar-card-footer { background: transparent !important; }
 .na-scroll { padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); }
 .na-card .adhkar-arabic { margin: 0 0 calc(4 * var(--u)); color: var(--new-home-ink); text-align: center; line-height: 1.9; }
 .na-card .adhkar-divider { color: rgb(169 183 191 / .55); opacity: 1; margin: calc(8 * var(--u)) auto calc(14 * var(--u)); }
