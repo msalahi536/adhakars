@@ -12,6 +12,7 @@ export function dockTab(pathname: string): number | null {
   const path = pathname.replace(/\/$/, "");
   const index = DOCK_TABS.findIndex(tab => tab.to === path);
   if (index < 0 && MORE_PAGES.includes(path)) return 3;
+  if (index < 0 && (path === "/app/morning" || path === "/app/evening")) return 0;
   return index < 0 ? null : index;
 }
 export function dockOffset(index: number) { return index * INACTIVE_SLOT; }

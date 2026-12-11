@@ -19,9 +19,12 @@ type Props = {
   specialLabel?: string;
   isPersonalDua?: boolean;
   referenceLayout?: boolean;
+  /** New design (dark): no audio strip, full text in a scrolling card, footer with source, speaker and a large counter. */
+  variant?: "dv";
 };
 
-export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, isPersonalDua, referenceLayout = false }: Props) {
+export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, isPersonalDua, referenceLayout = false, variant }: Props) {
+  const dv = variant === "dv";
   const [tapped, setTapped] = useState(false);
   const [bursts, setBursts] = useState<number[]>([]);
   const [justCompleted, setJustCompleted] = useState(false);
@@ -72,10 +75,10 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
 
   return (
     <div
-      className={`dhikr-card relative flex w-full flex-col overflow-hidden ${referenceLayout ? "adhkar-reference-card" : "h-full"}`}
-      style={{ background: "var(--card)", color: "var(--card-foreground)", border: "1px solid var(--border)", boxShadow: "var(--card-shadow, 0 4px 16px rgba(0,0,0,0.08))" }}
+      className={`dhikr-card relative flex w-full flex-col overflow-hidden ${dv ? "na-card h-full" : referenceLayout ? "adhkar-reference-card" : "h-full"}`}
+      style={dv ? undefined : { background: "var(--card)", color: "var(--card-foreground)", border: "1px solid var(--border)", boxShadow: "var(--card-shadow, 0 4px 16px rgba(0,0,0,0.08))" }}
     >
-      <AudioStrip dhikrId={dhikr.id} />
+      {!dv && <AudioStrip dhikrId={dhikr.id} />}
 
       {isSpecial && specialLabel && (
         <div
@@ -87,11 +90,11 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
       )}
 
       {/* Scrollable content area */}
-      <div className={`relative min-h-0 flex-1 ${referenceLayout ? "adhkar-reference-body" : ""}`}>
+      <div className={`relative min-h-0 flex-1 ${referenceLayout && !dv ? "adhkar-reference-body" : ""}`}>
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className={`hide-scrollbar px-7 pb-4 pt-5 ${referenceLayout ? "adhkar-reference-content" : "h-full overflow-y-auto"}`}
+          className={`hide-scrollbar ${dv ? "na-scroll" : "px-7 pb-4 pt-5"} ${referenceLayout && !dv ? "adhkar-reference-content" : "h-full overflow-y-auto"}`}
           style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
         >
           {dhikr.arabicMulti ? (
@@ -138,7 +141,7 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
             </div>
           )}
 
-          {!referenceLayout && hasTranslation && display.showTranslation && dhikr.translation && !dhikr.arabicMulti && (
+          {!referenceLayout && !dv && hasTranslation && display.showTranslation && dhikr.translation && !dhikr.arabicMulti && (
             <div className="mt-4">
               <div className="label-caps mb-1">Translation</div>
               <p className="text-[13px] opacity-90" style={{ lineHeight: 1.55 }}>
@@ -147,7 +150,7 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
             </div>
           )}
 
-          {!referenceLayout && hasCommentary && (
+          {!referenceLayout && !dv && hasCommentary && (
             <div className="mt-4">
               <div className="label-caps mb-1">Commentary</div>
               <p className="text-[13px] opacity-90" style={{ lineHeight: 1.55 }}>
@@ -158,19 +161,18 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
         </div>
 
         {/* Bottom fade hint */}
-        {!referenceLayout && <div
+        {(!referenceLayout || dv) && <div
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 transition-opacity duration-200"
+          className={`pointer-events-none absolute bottom-0 left-0 right-0 h-10 transition-opacity duration-200 ${dv ? "na-fade" : ""}`}
           style={{
             opacity: showBottomFade ? 1 : 0,
-            background:
-              "linear-gradient(to bottom, color-mix(in oklab, var(--card) 0%, transparent), var(--card))",
+            ...(dv ? {} : { background: "linear-gradient(to bottom, color-mix(in oklab, var(--card) 0%, transparent), var(--card))" }),
           }}
         />}
       </div>
 
       {/* Sticky footer */}
-       <div className="adhkar-card-footer flex items-end justify-between gap-3">
+       <div className={`adhkar-card-footer flex items-end justify-between gap-3 ${dv ? "na-foot" : ""}`}>
            <div className="adhkar-source-column flex min-w-0 flex-col">
             {dhikr.source && (
               <SourceBadge
@@ -179,6 +181,7 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
               />
             )}
          </div>
+        {dv && <span className="na-listen" data-no-swipe><ListenButton dhikrId={dhikr.id} size={40} /></span>}
 
         {isPersonalDua ? (
           <button
@@ -195,7 +198,7 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
             Done
           </button>
         ) : (
-           <RepeatCounter count={count} target={dhikr.target} complete={complete} tapped={tapped && !justCompleted} bursts={bursts} justCompleted={justCompleted} onClick={handleTap} size={referenceLayout ? 84 : 88} />
+           <RepeatCounter count={count} target={dhikr.target} complete={complete} tapped={tapped && !justCompleted} bursts={bursts} justCompleted={justCompleted} onClick={handleTap} size={dv ? 96 : referenceLayout ? 84 : 88} />
         )}
       </div>
       {dhikr.source && (
