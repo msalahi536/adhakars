@@ -14,7 +14,7 @@
 
 .na-page .dhikr-card.na-card { border: 0 !important; border-radius: calc(26 * var(--u)); background: var(--new-home-card) !important; box-shadow: var(--new-home-shadow) !important; color: var(--new-home-ink); }
 .na-page .na-card .adhkar-card-footer { background: transparent !important; }
-.na-scroll { padding: calc(22 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)); }
+.na-scroll { padding: calc(22 * var(--u)) calc(16 * var(--u)) calc(48 * var(--u)); }
 .na-page .na-card .adhkar-arabic, .na-page .na-card .adhkar-arabic.is-large { margin: 0; color: var(--new-home-ink); text-align: right; font-size: calc(21 * var(--u)) !important; line-height: 1.85; }
 .na-page .na-card .adhkar-arabic.is-large { font-size: calc(25 * var(--u)) !important; }
 /* A plain hairline between the Arabic and the English, as in the mockup. */
@@ -23,7 +23,9 @@
 .na-page .na-card .adhkar-transliteration { margin-bottom: calc(12 * var(--u)); color: var(--dv-secondary, #a2acb6); font-family: var(--font-new-home); font-size: calc(13 * var(--u)); line-height: 1.5; text-align: left; }
 .na-page .na-card .adhkar-translation { color: var(--new-home-ink); font-family: var(--font-new-home); font-size: calc(14 * var(--u)); line-height: 1.5; text-align: left; }
 .na-card .label-caps { color: var(--dv-tertiary, #8d96a1); }
-.na-card .na-fade { height: calc(44 * var(--u)); background: linear-gradient(to bottom, rgb(23 32 42 / 0), rgb(23 32 42 / .96)); border-radius: 0; }
+/* Soft fade: mask the text itself instead of laying a coloured band over the glass. */
+.na-page .na-card .na-fade { display: none; }
+.na-page .na-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 64px), transparent 100%); }
 
 .na-card .na-foot { align-items: flex-end !important; gap: calc(10 * var(--u)); margin: 0; padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); }
 .na-card .na-foot .adhkar-source-column { gap: calc(8 * var(--u)); align-items: flex-start; }
