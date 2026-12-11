@@ -41,8 +41,8 @@ html.dv-dark {
   --new-home-active: var(--dv-glass-raised);
   --new-home-active-ink: #ffffff;
   --new-home-active-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .1);
-  --new-home-sage: #72a29c;
-  --new-home-gauge-ink: #72a29c;
+  --new-home-sage: #8d9ea6;
+  --new-home-gauge-ink: #8d9ea6;
   --new-home-amber: #d6c2a6;
   --new-home-purple: #9c9cc6;
   --new-home-pink: #b39aa6;
@@ -101,7 +101,7 @@ html.dv-dark .ns-row.is-next button { color: var(--dv-ink); }
 html.dv-dark .ns-row-main button { color: var(--dv-icon); }
 html.dv-dark .ns-row-main button[aria-pressed="false"] { color: var(--dv-icon); }
 html.dv-dark .ns-row > small { color: var(--dv-tertiary); }
-html.dv-dark .ns-until.is-on i { background: #72a29c; }
+html.dv-dark .ns-until.is-on i { background: #8d9ea6; }
 html.dv-dark .ns-footer .ns-month { color: var(--dv-secondary); }
 html.dv-dark .ns-today > header span { color: var(--dv-secondary); }
 html.dv-dark .ns-action > .ns-chev, html.dv-dark .ns-footer .ns-month svg { color: var(--dv-tertiary); }
@@ -187,7 +187,7 @@ html.dv-dark .dl-queue-note, html.dv-dark .dl-queue-name small, html.dv-dark .dl
 html.dv-dark .dl-sheet .dl-queue-note, html.dv-dark .dl-queue-num { color: var(--dv-tertiary); }
 html.dv-dark .dl-queue-glyph { color: rgb(244 248 251 / .85); }
 html.dv-dark .dl-autoplay i { background: rgb(255 255 255 / .16); }
-html.dv-dark .dl-autoplay[aria-checked=true] i { background: #72a29c; }
+html.dv-dark .dl-autoplay[aria-checked=true] i { background: #8d9ea6; }
 
 /* Reciter picker */
 html.dv-dark .rp-sheet { background: var(--dv-sheet); color: var(--dv-ink); }

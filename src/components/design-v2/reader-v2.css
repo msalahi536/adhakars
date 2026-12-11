@@ -17,7 +17,7 @@
   --dv-r-header-muted: #6b7280;
   --dv-r-chip: rgba(255, 255, 255, 0.78);
   --dv-r-chip-ink: #111827;
-  --dv-r-dot: #7fa393;
+  --dv-r-dot: #8d9ea6;
   --dv-header-h: calc(env(safe-area-inset-top, 0px) + 50px);
   --dv-area-h: calc(100dvh - var(--dv-header-h) - 92px - env(safe-area-inset-bottom, 0px));
   --dv-frame: rgba(150, 120, 60, 0.35);
@@ -137,16 +137,16 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 .dv-theme-paper { background: #fbf7ee; color: #1b1b1b; }
 .dv-theme-white { background: #ffffff; color: #111827; }
 .dv-theme-night { background: #14161a; color: #e9e4d8; border-color: #14161a; }
-.dv-theme.is-on { border-color: #7fa393; box-shadow: 0 0 0 1px #7fa393; }
+.dv-theme.is-on { border-color: #8d9ea6; box-shadow: 0 0 0 1px #8d9ea6; }
 .dv-theme-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .55; }
-.dv-theme.is-on .dv-theme-dot { background: #7fa393; border-color: #7fa393; color: #fff; opacity: 1; }
+.dv-theme.is-on .dv-theme-dot { background: #8d9ea6; border-color: #8d9ea6; color: #fff; opacity: 1; }
 .dv-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 10px; background: #f1f3f5; }
 .dv-mode-row button { padding: 7px 0; border-radius: 8px; font: 600 13px/16px var(--font-new-home); color: #374151; }
 .dv-mode-row button small { display: block; font: 500 10px/13px var(--font-new-home); color: #9aa3ae; }
 .dv-mode-row button.is-on { background: #16202c; color: #fff; }
 .dv-mode-row button.is-on small { color: rgba(255,255,255,.65); }
 .dv-toggle { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font: 500 13.5px/18px var(--font-new-home); border-bottom: 1px solid #f1f3f5; }
-.dv-toggle [role="switch"][data-state="checked"] { background: #7fa393; }
+.dv-toggle [role="switch"][data-state="checked"] { background: #8d9ea6; }
 .dv-memorize-toggle { gap: 16px; padding: 10px 0; }
 .dv-memorize-toggle > span { min-width: 0; }
 .dv-memorize-toggle small { display: block; margin-top: 4px; color: #6b7280; font: 500 11.5px/16px var(--font-new-home); }
@@ -187,7 +187,7 @@ body:has(.q2-sheet) .dv-reader-bar, body:has(.q2-sheet) .dv-reader-header { visi
 .dv-saved-mistakes .dv-mistake-jump strong { font-family: UthmanicHafs, var(--font-arabic); font-size: 22px; }
 .dv-mistake-repeat { margin-top: 3px; }
 .dv-mistakes-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 12px; text-align: center; }
-.dv-mistakes-empty > svg { color: #7fa393; }
+.dv-mistakes-empty > svg { color: #8d9ea6; }
 .dv-mistakes-empty strong { font: 600 16px/22px var(--font-new-home); }
 .dv-mistakes-empty p { max-width: 300px; color: #6b7280; font: 500 13px/19px var(--font-new-home); margin: 0; }
 .dv-mistakes-footer { border-top: 1px solid #f1f3f5; padding-top: 14px; margin-top: 10px; text-align: center; font: 500 13px/18px var(--font-new-home); color: #6b7280; }
@@ -355,7 +355,7 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
    centring -50% and the bottom sheets rose off the top of the phone. Tailwind's own variable is kept. */
 .dv-sheet, .dv-goto { --tw-translate-y: 0px !important; }
 /* "Counts toward your hifz review" row in the after-reciting sheet */
-.dv-summary-credit { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #eef4ef; color: #3f6b4e; font-size: 13px; }
+.dv-summary-credit { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #eef1f3; color: #4a5a63; font-size: 13px; }
 
 /* ---- bar pass: mic centred in the bar, bar lifted off the bottom edge, eye back in the bar ---- */
 .dv-reader-bar { bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 14px)); }

@@ -101,6 +101,16 @@ export const sectionForRoute = (pathname: string): SectionKey => {
   return "default";
 };
 
+const DV_ACCENT = "#8d9ea6";
+const DV_GROUND = "#0d171f";
+/** The derived palette nudges the accent's saturation; the new design wants the exact slate. */
+const DV_EXACT: Record<string, string> = {
+  "--accent": DV_ACCENT, "--primary": DV_ACCENT, "--nav-active": DV_ACCENT, "--ring-fill": DV_ACCENT,
+  "--index-badge-bg": DV_ACCENT, "--dot-active": DV_ACCENT, "--translit": "#a9b7bf",
+  "--btn-surface": "rgba(141, 158, 166, 0.18)", "--arrow-bg": "rgba(141, 158, 166, 0.18)", "--source-bg": "rgba(141, 158, 166, 0.18)",
+  "--border": "rgba(141, 158, 166, 0.14)",
+};
+
 export const applyThemeForRoute = (pathname: string, sectionKey?: SectionKey) => {
   if (typeof document !== 'undefined') {
     const element = document.documentElement;
@@ -142,9 +152,13 @@ export const applyThemeForRoute = (pathname: string, sectionKey?: SectionKey) =>
   };
 
 
-  const tokens = deriveTokens({ seed, mode, custom });
+  // The new design uses one slate accent (#8D9EA6) on the navy ground everywhere, so every classic
+  // screen, popup and accent inside it matches instead of picking up a preset's green.
+  const tokens = designDark
+    ? { ...deriveTokens({ seed: DV_ACCENT, mode: "dark", custom: { background: DV_GROUND, accent: DV_ACCENT, header: DV_GROUND } }), ...DV_EXACT }
+    : deriveTokens({ seed, mode, custom });
   applyTokens(tokens, mode);
-  if (presetId === PERSONAL_PRESET && pathname.startsWith('/app') && typeof document !== 'undefined') {
+  if (!designDark && presetId === PERSONAL_PRESET && pathname.startsWith('/app') && typeof document !== 'undefined') {
     const appearance = resolveAppearance(readAppearance(), visualPhase, pageForAppearance(pathname));
     const personal = paletteTokens(normalizePalette(appearance.colors ?? {}, visualPhase), visualPhase);
     document.documentElement.dataset.personalTokenKeys = Object.keys(personal).join(',');
