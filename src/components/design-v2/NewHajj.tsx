@@ -31,7 +31,7 @@ export function NewHajj() {
   const list = mode === "hajj" ? STATIONS : STATIONS.filter(x => !x.hajj);
   const idx = Math.min(s.station, list.length - 1);
   const st = list[idx];
-  const top = () => document.querySelector(".nh-page")?.scrollTo({ top: 0 });
+  const top = () => document.querySelector(".nj-page")?.scrollTo({ top: 0 });
   const go = (v: View) => { setView(v); setLearn(null); void triggerHaptic("light"); top(); };
   const goStation = (i: number) => { update({ station: i }); top(); void triggerHaptic("light"); };
   const toggle = (id: string) => {
@@ -49,30 +49,30 @@ export function NewHajj() {
   };
   const prepDone = PREP_CHECKLIST.filter((_, i) => s.checks.includes(`prep-${i}`)).length;
 
-  return <><HomeSky tone="quran"/><main className="new-library np-page nr-page nh-page" data-testid="new-hajj">
+  return <><HomeSky tone="quran"/><main className="new-library np-page nr-page nj-page" data-testid="new-hajj">
     {view === "home" ? <LibraryTop/> : <div className="nl-top nr-top">
       <button type="button" className="nl-circle" aria-label="Back" onClick={back}><ChevronLeft/></button>
-      {view === "station" && <span className="nh-top-progress"><small>Station {idx + 1} of {list.length}</small><i><b style={{ width: `${((idx + 1) / list.length) * 100}%` }}/></i></span>}
-      {view === "counter" && <span className="nr-top-label nh-top-center">{st.name} · Station {idx + 1} of {list.length}</span>}
+      {view === "station" && <span className="nj-top-progress"><small>Station {idx + 1} of {list.length}</small><i><b style={{ width: `${((idx + 1) / list.length) * 100}%` }}/></i></span>}
+      {view === "counter" && <span className="nr-top-label nj-top-center">{st.name} · Station {idx + 1} of {list.length}</span>}
     </div>}
 
     {view === "home" && <>
       <h1 className="nl-title">Hajj & Umrah</h1>
       <p className="nl-subtitle">One step at a time</p>
-      <div className="np-tabs nh-mode" style={{ ["--i" as string]: mode === "hajj" ? 1 : 0 }}>
+      <div className="np-tabs nj-mode" style={{ ["--i" as string]: mode === "hajj" ? 1 : 0 }}>
         {mode && <span className="np-tab-pill" aria-hidden="true"/>}
         {(["umrah", "hajj"] as const).map(m => <button key={m} type="button" className={mode === m ? "is-on" : ""} aria-pressed={mode === m}
           onClick={() => { update({ mode: m, station: mode === m ? s.station : 0 }); void triggerHaptic("light"); }}>{m === "hajj" ? "Hajj" : "Umrah"}</button>)}
       </div>
       <div className="np-stack">
-        {mode ? <section className="np-card nh-next">
+        {mode ? <section className="np-card nj-next">
           <h2>Your next step</h2>
-          <p className="nh-of">Station {idx + 1} of {list.length}{st.day ? ` · ${st.day}` : ""}</p>
-          <p className="nh-name">{st.name}</p>
+          <p className="nj-of">Station {idx + 1} of {list.length}{st.day ? ` · ${st.day}` : ""}</p>
+          <p className="nj-name">{st.name}</p>
           <p className="np-sub">{saw(st.subtitle)}</p>
           <span className="nr-pill"><MapPin/>{st.location}</span>
           <button type="button" className="nr-btn is-primary" onClick={() => go("station")}>Continue <ArrowRight/></button>
-        </section> : <section className="np-card nh-next">
+        </section> : <section className="np-card nj-next">
           <h2>What are you preparing for?</h2>
           <p className="np-sub">Pick Umrah or Hajj above to start the guide. You can change this any time.</p>
         </section>}
@@ -95,8 +95,8 @@ export function NewHajj() {
       <h1 className="nl-title">Prepare</h1>
       <p className="nl-subtitle">Before you depart</p>
       <div className="np-stack">
-        <section className="np-card nh-todo">
-          <div className="nh-todo-head"><h2>Checklist</h2><span>{prepDone} of {PREP_CHECKLIST.length}</span></div>
+        <section className="np-card nj-todo">
+          <div className="nj-todo-head"><h2>Checklist</h2><span>{prepDone} of {PREP_CHECKLIST.length}</span></div>
           <ol>{PREP_CHECKLIST.map((l, i) => <Todo key={i} n={i + 1} label={l} on={s.checks.includes(`prep-${i}`)} onToggle={() => toggle(`prep-${i}`)}/>)}</ol>
         </section>
         <p className="np-hint">The single most useful preparation is learning the rites before you arrive.</p>
@@ -122,30 +122,30 @@ export function NewHajj() {
 }
 
 function Journey({ list, idx, done, onPick }: { list: Station[]; idx: number; done: (x: Station) => boolean; onPick: (i: number) => void }) {
-  return <div className="nh-journey" style={{ ["--n" as string]: list.length }}>
-    <div className="nh-dots">
+  return <div className="nj-journey" style={{ ["--n" as string]: list.length }}>
+    <div className="nj-dots">
       {list.map((x, i) => <button key={x.id} type="button" aria-label={`${x.name}${i === idx ? ", current" : ""}`}
         className={`${i === idx ? "is-cur" : ""}${done(x) ? " is-done" : ""}`} onClick={() => onPick(i)}>
         {done(x) && i !== idx && <Check/>}
       </button>)}
     </div>
-    <p className="nh-cur" style={{ ["--x" as string]: list.length > 1 ? idx / (list.length - 1) : 0 }}><strong>{list[idx].name}</strong><small>Current</small></p>
+    <p className="nj-cur" style={{ ["--x" as string]: list.length > 1 ? idx / (list.length - 1) : 0 }}><strong>{list[idx].name}</strong><small>Current</small></p>
   </div>;
 }
 
 function Todo({ n, label, on, onToggle }: { n: number; label: string; on: boolean; onToggle: () => void }) {
   return <li><button type="button" aria-pressed={on} onClick={onToggle}>
-    <span className="nh-n">{n}</span><span className="nh-todo-label">{saw(label)}</span><span className={`nh-box${on ? " is-on" : ""}`}>{on && <Check/>}</span>
+    <span className="nj-n">{n}</span><span className="nj-todo-label">{saw(label)}</span><span className={`nj-box${on ? " is-on" : ""}`}>{on && <Check/>}</span>
   </button></li>;
 }
 
 function Fold({ title, warn, children }: { title: string; warn?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  return <section className={`np-card nh-fold${open ? " is-open" : ""}`}>
+  return <section className={`np-card nj-fold${open ? " is-open" : ""}`}>
     <button type="button" aria-expanded={open} onClick={() => { setOpen(o => !o); void triggerHaptic("light"); }}>
-      {warn && <CircleAlert className="nh-warn"/>}<span>{title}</span><ChevronDown/>
+      {warn && <CircleAlert className="nj-warn"/>}<span>{title}</span><ChevronDown/>
     </button>
-    {open && <div className="nh-fold-body">{children}</div>}
+    {open && <div className="nj-fold-body">{children}</div>}
   </section>;
 }
 
@@ -154,38 +154,38 @@ function StationView({ st, idx, last, hajj, checks, toggle, count, openCounter, 
   count: number; openCounter: () => void; prev: () => void; next: () => void;
 }) {
   const umrahEnd = st.id === "halq";
-  return <div key={st.id} className="nh-station">
+  return <div key={st.id} className="nj-station">
     <h1 className="nl-title">{st.name}</h1>
     <p className="nl-subtitle">{saw(st.subtitle)}</p>
-    <span className="nr-pill nh-loc"><MapPin/>{st.location}</span>
+    <span className="nr-pill nj-loc"><MapPin/>{st.location}</span>
     <div className="np-stack">
-      {st.intro && <p className="np-sub nh-intro">{saw(st.intro)}</p>}
-      {st.counter && <button type="button" className="np-card nh-counter-row" onClick={openCounter}>
-        <span className="nh-mini-ring" style={{ ["--p" as string]: Math.min(count, 7) / 7 }}><b>{Math.min(count, 7)}</b></span>
+      {st.intro && <p className="np-sub nj-intro">{saw(st.intro)}</p>}
+      {st.counter && <button type="button" className="np-card nj-counter-row" onClick={openCounter}>
+        <span className="nj-mini-ring" style={{ ["--p" as string]: Math.min(count, 7) / 7 }}><b>{Math.min(count, 7)}</b></span>
         <span><strong>{st.counter === "sai" ? "Sa'i counter" : "Tawaf counter"}</strong><small>{count >= 7 ? "Seven circuits complete" : `${count} of 7 · tap to open, then tap to count`}</small></span>
         <ArrowRight className="nl-chev"/>
       </button>}
-      <section className="np-card nh-todo">
-        <div className="nh-todo-head"><h2>What to do</h2></div>
+      <section className="np-card nj-todo">
+        <div className="nj-todo-head"><h2>What to do</h2></div>
         <ol>{st.checklist.map((l, i) => <Todo key={i} n={i + 1} label={l} on={checks.includes(`${st.id}-${i}`)} onToggle={() => toggle(`${st.id}-${i}`)}/>)}</ol>
       </section>
-      {st.miqat && <section className="np-card nh-miqat">
+      {st.miqat && <section className="np-card nj-miqat">
         <h2>The five mawaqit</h2>
         <ul>{MIQAT_LIST.map(m => <li key={m.name}><strong>{m.name}</strong><span>{m.for}</span></li>)}</ul>
       </section>}
       {st.items.map(it => <Recitation key={it.id} item={it} source={it.source} narration={it.narration}/>)}
       {(st.notes?.length || st.miqat || st.source) && <Fold title="Details and evidence">
-        {st.source && <p className="nh-src">Source: {st.source}</p>}
+        {st.source && <p className="nj-src">Source: {st.source}</p>}
         {st.notes?.map((n, i) => <p key={i}>{saw(n)}</p>)}
         {st.miqat && <Recitation item={MIQAT} source={MIQAT.source} narration={MIQAT.narration} compact/>}
       </Fold>}
       {st.notSunnah && <Fold title="Not from the Sunnah" warn><p>{saw(st.notSunnah)}</p></Fold>}
-      {umrahEnd && <section className="np-card nh-complete">
+      {umrahEnd && <section className="np-card nj-complete">
         <Sparkles/><h2>Your Umrah is complete</h2>
         <p className="np-sub">All prohibitions of ihram are now lifted. May Allah accept it from you.</p>
       </section>}
     </div>
-    <div className="nh-nav">
+    <div className="nj-nav">
       <button type="button" className="nl-circle" aria-label="Previous station" disabled={idx === 0} onClick={prev}><ChevronLeft/></button>
       <button type="button" className="nr-btn is-primary" onClick={next}>
         {last ? <><RotateCcw/> Start over</> : <>{umrahEnd && hajj ? "Continue to Hajj" : "Next station"} <ArrowRight/></>}
@@ -208,20 +208,20 @@ function Counter({ st, value, set }: { st: Station; value: number; set: (v: numb
     void triggerHaptic(v >= total ? "heavy" : "medium");
   };
   const dua = sai ? st.items[1] ?? st.items[0] : st.items[0];
-  return <div className="nh-counter">
-    <div role="button" tabIndex={0} className="nh-ring" aria-label={complete ? "Seven circuits complete" : `Circuit ${value + 1} of 7. Tap when you finish it`}
+  return <div className="nj-counter">
+    <div role="button" tabIndex={0} className="nj-ring" aria-label={complete ? "Seven circuits complete" : `Circuit ${value + 1} of 7. Tap when you finish it`}
       onClick={tap} onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tap(); } }}>
       <svg viewBox="0 0 310 310" aria-hidden="true">
-        <defs><linearGradient id="nh-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6f818a"/><stop offset="1" stopColor="#c4d0d6"/></linearGradient></defs>
-        <circle className="nh-track" cx="155" cy="155" r={R}/>
-        <circle className="nh-arc" cx="155" cy="155" r={R} stroke="url(#nh-arc)" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(value, total) / total)} style={{ opacity: value > 0 ? 1 : 0 }}/>
+        <defs><linearGradient id="nj-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6f818a"/><stop offset="1" stopColor="#c4d0d6"/></linearGradient></defs>
+        <circle className="nj-track" cx="155" cy="155" r={R}/>
+        <circle className="nj-arc" cx="155" cy="155" r={R} stroke="url(#nj-arc)" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(value, total) / total)} style={{ opacity: value > 0 ? 1 : 0 }}/>
       </svg>
-      {complete ? <span className="nh-count"><Check className="nh-done"/></span> : <span className="nh-count">{value + 1}</span>}
-      <span className="nh-of7">{complete ? "Done" : `of ${total}`}</span>
+      {complete ? <span className="nj-count"><Check className="nj-done"/></span> : <span className="nj-count">{value + 1}</span>}
+      <span className="nj-of7">{complete ? "Done" : `of ${total}`}</span>
     </div>
-    <p className="nh-dir">{dir}</p>
-    <div className="nh-pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i < value ? "is-on" : ""}/>)}</div>
-    <div className="nt-controls nh-ctl">
+    <p className="nj-dir">{dir}</p>
+    <div className="nj-pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i < value ? "is-on" : ""}/>)}</div>
+    <div className="nt-controls nj-ctl">
       <button type="button" aria-label="Undo one" disabled={value === 0} onClick={() => { set(value - 1); void triggerHaptic("light"); }}><Undo2/></button>
       <span aria-hidden="true"/>
       <button type="button" aria-label="Reset" disabled={value === 0} onClick={() => { set(0); void triggerHaptic("light"); }}><RotateCcw/></button>
@@ -237,7 +237,7 @@ function LearnView({ open, setOpen }: { open: string | null; setOpen: (id: strin
   if (sec) return <>
     <h1 className="nl-title">{sec.title}</h1>
     <p className="nl-subtitle">{sec.sub}</p>
-    <div className="np-legacy nr-article nh-learn-body">{sec.body}</div>
+    <div className="np-legacy nr-article nj-learn-body">{sec.body}</div>
   </>;
   return <>
     <h1 className="nl-title">Learn</h1>
