@@ -91,6 +91,7 @@ function AppLayout() {
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
   const showSettings = !pathname.startsWith("/app/settings");
+  const newLibrary = design.enabled && (pathname === "/app/hadith" || pathname === "/app/tafsir") && Object.values((search ?? {}) as Record<string, unknown>).every(v => v === undefined);
 
   // Derive phase and backgrounds directly during render to prevent transition flashes
   const backgrounds = { ...backgroundsForPreset(activePresetId), ...(activePresetId === PERSONAL_PRESET ? personalBackgrounds : {}) };
@@ -364,7 +365,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${newHome || newHub || newSalah || newMore ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
+    <div className={`app-shell ${newHome || newHub || newSalah || newMore || newLibrary ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
       <div
         className="app-background app-background-morning"
         style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}
@@ -376,7 +377,7 @@ function AppLayout() {
         aria-hidden="true"
       />
       <div className="app-content-frame">
-        {showSettings && !newHome && !newHub && !newSalah && !newMore && <SettingsButton />}
+        {showSettings && !newHome && !newHub && !newSalah && !newMore && !newLibrary && <SettingsButton />}
         <Outlet />
       </div>
       {design.enabled ? <NewQuranMiniPlayer /> : <QuranMiniPlayer />}
