@@ -211,3 +211,5 @@ html.dv-dark :is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet) > button:
 html.dv-dark body:has(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)) div[data-state].fixed.inset-0[class*="bg-black"] { background: rgb(0 0 0 / .5) !important; }
 html.dv-dark .qh-sheet { background: var(--dv-sheet); color: var(--dv-ink); }
 /* Legacy popups inside the new design (Salah sheets, Sunnah sheet, dialogs) already follow the dark app tokens. */
+html.dv-dark .dl-art { background: var(--dv-glass); box-shadow: var(--dv-glass-shadow); }
+html.dv-dark .dl-top button:first-child { border: 0; }
