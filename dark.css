@@ -121,3 +121,93 @@ html.dv-dark .qh-modes { transform: translateY(calc(-2 * var(--qh-unit))); }
 html.dv-dark .qh-modes svg { color: #c0b4a2; }
 html.dv-dark .qh-continue-title svg { color: var(--dv-icon); }
 html.dv-dark .qh-modes small, html.dv-dark .qh-continue-title small { color: var(--dv-tertiary); }
+
+/* ---------- Popups: every new-design sheet goes dark too ---------- */
+html.dv-dark { --dv-sheet: #18212b; --dv-sheet-edge: rgb(255 255 255 / .08); --dv-fill: rgb(255 255 255 / .07); --dv-fill-strong: rgb(255 255 255 / .12); }
+html.dv-dark :is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)::before { background: rgb(255 255 255 / .22); }
+
+/* Reader sheets (options, mic, summary, mistakes, tafsir) and Go to */
+html.dv-dark .dv-sheet, html.dv-dark .dv-goto { background: var(--dv-sheet) !important; color: var(--dv-ink) !important; box-shadow: inset 0 1px 0 var(--dv-sheet-edge), 0 -10px 40px rgb(0 0 0 / .5) !important; }
+html.dv-dark .dv-sheet-grabber { background: rgb(255 255 255 / .22); }
+html.dv-dark .dv-sheet h3, html.dv-dark .dv-goto h3, html.dv-dark .dv-goto small, html.dv-dark .dv-goto .q2-nav-row small, html.dv-dark .dv-goto .q2-juz-heading { color: var(--dv-secondary) !important; }
+html.dv-dark .dv-theme { border-color: rgb(255 255 255 / .12); }
+html.dv-dark .dv-theme-white { color: #111827; }
+html.dv-dark .dv-theme-night { border-color: rgb(255 255 255 / .12); }
+html.dv-dark .dv-mode-row, html.dv-dark .dv-summary-chips span, html.dv-dark .dv-mistakes-group-head > button { background: var(--dv-fill); color: var(--dv-ink); }
+html.dv-dark .dv-mode-row button { color: var(--dv-secondary); }
+html.dv-dark .dv-mode-row button small { color: var(--dv-tertiary); }
+html.dv-dark .dv-mode-row button.is-on, html.dv-dark .dv-primary, html.dv-dark .dv-goto .q2-segments > button[class*="bg-primary"] { background: #f4f8fb; color: #0d171f; }
+html.dv-dark .dv-mode-row button.is-on small { color: rgb(13 23 31 / .6); }
+html.dv-dark .dv-toggle, html.dv-dark .dv-summary-row, html.dv-dark .dv-mistakes-footer { border-color: var(--dv-divider); }
+html.dv-dark .dv-memorize-toggle small, html.dv-dark .dv-summary-label, html.dv-dark .dv-summary-row small, html.dv-dark .dv-mistakes-subtitle, html.dv-dark .dv-mistakes-empty p, html.dv-dark .dv-mistakes-footer, html.dv-dark .dv-action-list small { color: var(--dv-secondary); }
+html.dv-dark .dv-mistakes-footer p { color: var(--dv-ink); }
+html.dv-dark .dv-size-preview { color: var(--dv-ink); }
+html.dv-dark .dv-reciter-photo { background: var(--dv-fill-strong); color: var(--dv-ink); }
+html.dv-dark .dv-action-list button { background: var(--dv-fill); color: var(--dv-ink); }
+html.dv-dark .dv-summary-chips .is-mistake { background: rgb(217 67 79 / .18); color: #f2a3aa; }
+html.dv-dark .dv-summary-chips .is-tip { background: rgb(212 165 55 / .18); color: #e8cb84; }
+html.dv-dark .dv-summary-row strong { color: #f08b95; }
+html.dv-dark .dv-summary-buttons button, html.dv-dark .dv-outline { border-color: rgb(255 255 255 / .16); color: var(--dv-ink); }
+html.dv-dark .dv-goto .q2-recent > button { background: var(--dv-fill); color: var(--dv-ink); box-shadow: inset 0 0 0 1px var(--dv-sheet-edge); }
+html.dv-dark .dv-goto .q2-recent small { color: var(--dv-secondary); }
+html.dv-dark .dv-goto .q2-segments > button { background: var(--dv-fill); color: var(--dv-secondary); }
+html.dv-dark .dv-goto .q2-search { background: var(--dv-fill); border-color: rgb(255 255 255 / .1); }
+html.dv-dark .dv-goto .q2-search input { color: var(--dv-ink); }
+html.dv-dark .dv-goto .q2-nav-row { color: var(--dv-ink); border-color: var(--dv-divider); }
+html.dv-dark .dv-goto .q2-number { background: var(--dv-fill); color: var(--dv-secondary); }
+
+/* Now Playing, Follow along and the queue */
+html.dv-dark .dl-player { --dl-ink: #f4f8fb; --dl-slate: #a2acb6; background: var(--dv-ground); color: var(--dv-ink); }
+html.dv-dark .dl-art::before { background: radial-gradient(closest-side, rgb(120 150 200 / .14), transparent); }
+html.dv-dark .dl-calligraphy { color: rgb(244 248 251 / .9); }
+html.dv-dark .dl-ornament { color: rgb(244 248 251 / .28); }
+html.dv-dark .dl-player .dl-current { color: rgb(244 248 251 / .5); }
+html.dv-dark .dl-progress-track { background: rgb(255 255 255 / .14); }
+html.dv-dark .dl-progress-track i { background: rgb(244 248 251 / .9); }
+html.dv-dark .dl-progress-track b { background: rgb(255 255 255 / .25); }
+html.dv-dark .dl-player .is-on { color: #9cc3e6; }
+html.dv-dark .dl-controls .dl-play.is-large { background: #f4f8fb; color: #0d171f; box-shadow: 0 12px 26px -12px rgb(0 0 0 / .7); }
+html.dv-dark .dl-follow { background: rgb(255 255 255 / .02); }
+html.dv-dark .dl-ayah { color: rgb(244 248 251 / .28); }
+html.dv-dark .dl-ayah .is-later { color: rgb(244 248 251 / .5); }
+html.dv-dark .dl-ayah .is-word { color: #ffffff; text-shadow: 0 0 14px rgb(165 200 255 / .7), 0 0 2px rgb(165 200 255 / .5); }
+html.dv-dark .dl-ayah.is-current .dl-medallion { border-color: rgb(244 248 251 / .7); }
+html.dv-dark .dl-end { color: rgb(244 248 251 / .5); }
+html.dv-dark .dl-book, html.dv-dark .dl-follow-top > button:not(.dl-follow-close) { background: var(--dv-fill-strong); color: var(--dv-ink); box-shadow: inset 0 0 0 1px var(--dv-sheet-edge); }
+html.dv-dark .dl-follow-top > .dl-follow-close { color: rgb(244 248 251 / .8); }
+html.dv-dark .dl-follow-title { color: rgb(244 248 251 / .85); }
+html.dv-dark .dl-follow-title small { color: rgb(244 248 251 / .5); }
+html.dv-dark .dl-player .dl-mode { background: var(--dv-fill); color: var(--dv-secondary); }
+html.dv-dark .dl-segments { background: var(--dv-fill); }
+html.dv-dark .dl-segments button[aria-pressed=true] { background: var(--dv-fill-strong); color: var(--dv-ink); box-shadow: none; }
+html.dv-dark .dl-sheet { background: var(--dv-sheet); color: var(--dv-ink); box-shadow: inset 0 1px 0 var(--dv-sheet-edge), 0 -10px 40px rgb(0 0 0 / .5); }
+html.dv-dark .dl-sheet > button:not(:last-child) { border-color: var(--dv-divider); }
+html.dv-dark .dl-stepper input { background: var(--dv-fill); color: var(--dv-ink); }
+html.dv-dark .dl-queue-note, html.dv-dark .dl-queue-name small, html.dv-dark .dl-autoplay small { color: var(--dv-secondary); }
+html.dv-dark .dl-sheet .dl-queue-note, html.dv-dark .dl-queue-num { color: var(--dv-tertiary); }
+html.dv-dark .dl-queue-glyph { color: rgb(244 248 251 / .85); }
+html.dv-dark .dl-autoplay i { background: rgb(255 255 255 / .16); }
+html.dv-dark .dl-autoplay[aria-checked=true] i { background: #72a29c; }
+
+/* Reciter picker */
+html.dv-dark .rp-sheet { background: var(--dv-sheet); color: var(--dv-ink); }
+html.dv-dark .rp-grabber { background: rgb(255 255 255 / .22); }
+html.dv-dark .rp-search { background: var(--dv-fill); color: var(--dv-secondary); }
+html.dv-dark .rp-search input { color: var(--dv-ink); }
+html.dv-dark .rp-search input::placeholder { color: var(--dv-tertiary); }
+html.dv-dark .rp-list h3 { color: var(--dv-tertiary); }
+html.dv-dark .rp-card { background: var(--dv-fill); box-shadow: inset 0 0 0 1px var(--dv-sheet-edge); }
+html.dv-dark .rp-row + .rp-row::before { background: var(--dv-divider); }
+html.dv-dark .rp-pick:active, html.dv-dark .rp-row:active { background: var(--dv-fill); }
+html.dv-dark .rp-photo { background: linear-gradient(145deg, #2c3a4b, #1e2836); color: #9cc3e6; }
+html.dv-dark .rp-copy small, html.dv-dark .rp-empty { color: var(--dv-secondary); }
+html.dv-dark .rp-check, html.dv-dark .rp-row.is-selected strong { color: var(--dv-ink); }
+html.dv-dark .rp-preview { background: var(--dv-fill-strong); color: var(--dv-ink); }
+html.dv-dark .rp-preview.is-on { background: #f4f8fb; color: #0d171f; }
+html.dv-dark .rp-preview::before { background: conic-gradient(#f4f8fb calc(var(--p) * 360deg), rgb(255 255 255 / .14) 0); }
+
+/* Shared sheet chrome (sheets.css) and the backdrop */
+html.dv-dark :is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet) > button:last-child[class*="absolute"] { background: var(--dv-fill); color: var(--dv-secondary); }
+html.dv-dark body:has(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)) div[data-state].fixed.inset-0[class*="bg-black"] { background: rgb(0 0 0 / .5) !important; }
+html.dv-dark .qh-sheet { background: var(--dv-sheet); color: var(--dv-ink); }
+/* Legacy popups inside the new design (Salah sheets, Sunnah sheet, dialogs) already follow the dark app tokens. */
