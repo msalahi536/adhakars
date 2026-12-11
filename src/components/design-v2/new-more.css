@@ -16,7 +16,7 @@
 
 .nm-sunnah { position: relative; padding-right: calc(64 * var(--nm-unit)); }
 .nm-sunnah-label { margin: 0; font-size: calc(11 * var(--nm-unit)); line-height: calc(16 * var(--nm-unit)); font-weight: 600; letter-spacing: .08em; color: var(--dv-tertiary, #8d96a1); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nm-sunnah-label span { color: #8fa8a0; }
+.nm-sunnah-label span { color: #8d9ea6; }
 .nm-sunnah-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: calc(9.4 * var(--nm-unit)); padding: 0; border: 0; background: none; text-align: left; color: var(--new-home-heading); font-size: calc(20 * var(--nm-unit)); line-height: calc(25 * var(--nm-unit)); font-weight: 700; letter-spacing: calc(-.2 * var(--nm-unit)); cursor: pointer; }
 .nm-sunnah-ref { margin: calc(5.3 * var(--nm-unit)) 0 0; font-size: calc(13 * var(--nm-unit)); line-height: calc(18 * var(--nm-unit)); color: var(--dv-tertiary, #8d96a1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nm-sunnah-ref button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -45,5 +45,5 @@
 .nm-hajj { --a: #cba972; --b: #9c7b44; }
 .nm-period { --a: #e08aa4; --b: #b45c79; }
 .nm-beta { position: absolute; top: calc(10 * var(--nm-unit)); right: calc(10 * var(--nm-unit)); padding: calc(2 * var(--nm-unit)) calc(8 * var(--nm-unit)); border-radius: 999px; background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: var(--dv-secondary, #a2acb6); font-size: calc(10.5 * var(--nm-unit)); line-height: calc(14 * var(--nm-unit)); font-weight: 600; }
-.new-more :focus-visible { outline: 2px solid #72a29c; outline-offset: 3px; }
+.new-more :focus-visible { outline: 2px solid #8d9ea6; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .nm-tile, .nm-sunnah-save { transition: none; } }
