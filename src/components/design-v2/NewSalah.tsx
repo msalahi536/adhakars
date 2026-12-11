@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, BellOff, ChevronRight, Compass, MapPin } from "lucide-react";
+import { Bell, BellOff, Compass, MapPin } from "lucide-react";
 import { HomeSky } from "@/components/home/HomeSky";
 import { formatMinutes, PRAYER_LABELS, SALAH_IDS, type PrayerSettings, type Slot } from "@/lib/prayer-times";
 import { PageHeader } from "./PageHeader";
@@ -28,7 +28,7 @@ export type NewSalahProps = {
 };
 
 function Beads() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><ellipse cx="12" cy="9.5" rx="6.5" ry="7.5" strokeDasharray="1 3" strokeLinecap="round"/><path d="M8 16l-2 4m0-2-3 2m3-2 1 4" strokeLinecap="round"/></svg>;
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9.7" cy="15.4" r="1.35"/><circle cx="6.8" cy="13.3" r="1.35"/><circle cx="5.4" cy="9.9" r="1.35"/><circle cx="6.1" cy="6.3" r="1.35"/><circle cx="8.5" cy="3.6" r="1.35"/><circle cx="12.0" cy="2.6" r="1.35"/><circle cx="15.5" cy="3.6" r="1.35"/><circle cx="17.9" cy="6.3" r="1.35"/><circle cx="18.6" cy="9.9" r="1.35"/><circle cx="17.2" cy="13.3" r="1.35"/><circle cx="14.3" cy="15.4" r="1.35"/><path d="M9.2 15.6 7.4 20.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none"/><circle cx="7" cy="21" r="1.5"/></svg>;
 }
 
 export function NewSalah(props: NewSalahProps) {
@@ -44,7 +44,7 @@ export function NewSalah(props: NewSalahProps) {
       </PageHeader>
       <section className="ns-hero" aria-label="Next prayer">
         <p>{!settings.location ? "Fajr in:" : nextSalah ? `${nextSalah.label} in` : loading ? "Loading prayer times" : "No times yet"}</p>
-        <div className="ns-countdown" data-testid="salah-countdown">{countdown}</div>
+        <div className="ns-countdown" data-testid="salah-countdown">{countdown.replace(/^0(?=\d:)/, "")}</div>
         <button className="ns-alert" onClick={props.onMuteNext} disabled={!nextSalah} aria-pressed={dismissed}>
           <BellIcon size={15} strokeWidth={1.6} {...(BellIcon === Bell ? { fill: "currentColor" } : {})}/>
           <span>{!settings.location ? "Sample countdown" : nextSalah ? `${formatMinutes(nextSalah.minutes)} · ${dismissed ? "Muted once" : nextEnabled ? "Adhan on" : "Adhan off"}` : "Waiting for prayer times"}</span>
@@ -54,10 +54,10 @@ export function NewSalah(props: NewSalahProps) {
       {!settings.location && <div className="ns-location">{props.locationSetup}</div>}
       <div className="ns-actions">
         <button className="ns-action" onClick={props.onAdhkar} aria-label={`Open after ${prayerLabel} adhkar`}>
-          <Beads/><span><strong>Adhkar</strong><small>After {prayerLabel} · {progress.done} of {progress.total}</small></span><ChevronRight size={14}/>
+          <Beads/><span><strong>Adhkar</strong><small>After {prayerLabel}</small></span><em className="ns-count">{progress.done}/{progress.total}</em>
         </button>
         <button className="ns-action" onClick={props.onAdhanSettings}>
-          <Bell size={22} fill="currentColor" strokeWidth={1.2}/><span><strong>Adhan Settings</strong><small>Sound &amp; alerts</small></span><ChevronRight size={14}/>
+          <Bell size={22} fill="currentColor" strokeWidth={1.2}/><span><strong>Adhan Settings</strong><small>Sound &amp; alerts</small></span>
         </button>
       </div>
     </div>
