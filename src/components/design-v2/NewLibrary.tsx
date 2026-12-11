@@ -1,10 +1,11 @@
 /* New-design (dark) home screens for the Hadith and Tafsir libraries. Presentation only: the routes own
    search state, navigation and data; deeper views (lists, chapters, readers) keep their existing screens. */
-import type { FormEvent, ReactNode } from "react";
+import type { ComponentType, FormEvent, ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Bookmark, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Clock, Globe, HandHeart, Heart, HeartPulse, Hourglass,
   Library, Moon, Search, SlidersHorizontal, Sparkles, Users, Wallet, HandHelping, Mountain, PlayCircle,
+  BedDouble, Car, X, Cloud, CloudRain, Compass, Flame, House, Shield, Sun, Sunrise, Wheat,
 } from "lucide-react";
 import { HomeSky } from "@/components/home/HomeSky";
 import "./library.css";
@@ -117,4 +118,62 @@ function FeaturedRow({ b, tone = "green", plain }: { b: TafsirBookLite; tone?: "
       <span className="nl-pills"><em><BookOpen/>Complete</em><em><Globe/>{b.lang}</em></span></span>
     <ChevronRight className="nl-chev"/>
   </Link>;
+}
+
+/* ---------------- Duas ---------------- */
+
+/** Praying hands (no lucide equivalent), drawn in the same 2px line style. */
+function PrayingHands(props: { className?: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={props.className} aria-hidden="true">
+    <path d="M12 4.5c-.9 0-1.6.7-1.6 1.6v6.2l-2.8 3.1a2.2 2.2 0 0 0-.3 2.4L8.6 20H12"/>
+    <path d="M12 4.5c.9 0 1.6.7 1.6 1.6v6.2l2.8 3.1a2.2 2.2 0 0 1 .3 2.4L15.4 20H12"/>
+    <path d="M12 4.5V20M5.5 10.5 4 12M18.5 10.5 20 12"/>
+  </svg>;
+}
+
+export const DUA_FEELINGS = [
+  { label: "Anxious", Icon: Cloud },
+  { label: "Grateful", Icon: Sun },
+  { label: "Sad", Icon: CloudRain },
+  { label: "Lost", Icon: Compass },
+  { label: "Angry", Icon: Flame },
+  { label: "Hopeful", Icon: Sunrise },
+] as const;
+
+/** Topic tiles open a library category, or a search where the library has no category of its own. */
+export const DUA_TOPICS: { label: string; Icon: ComponentType<{ className?: string }>; cat?: string; q?: string }[] = [
+  { label: "Prayer", Icon: PrayingHands, cat: "Prayer & worship" },
+  { label: "Daily life", Icon: House, cat: "Daily life & home" },
+  { label: "Travel", Icon: Car, q: "travel" },
+  { label: "Health", Icon: HeartPulse, cat: "Health, illness & pain" },
+  { label: "Family", Icon: Users, cat: "Family, marriage & children" },
+  { label: "Sustenance", Icon: Wheat, cat: "Debt, work & provision" },
+  { label: "Protection", Icon: Shield, cat: "Fear, enemies & protection" },
+  { label: "Forgiveness", Icon: HandHeart, cat: "Sin, repentance & doubt" },
+  { label: "Sleep", Icon: BedDouble, q: "sleep" },
+];
+
+export function NewDuaHome({ q, setQ, onFeeling, onTopic, onSaved, results }: {
+  q: string; setQ: (v: string) => void; onFeeling: (label: string) => void; results?: ReactNode;
+  onTopic: (t: (typeof DUA_TOPICS)[number]) => void; onSaved: () => void;
+}) {
+  return <><HomeSky tone="quran"/><main className="new-library nl-duas" data-testid="new-duas">
+    <LibraryTop/>
+    <div className="nl-title-row">
+      <h1 className="nl-title">Dua Library</h1>
+      <button type="button" className="nl-saved" onClick={onSaved}><Bookmark/>Saved</button>
+    </div>
+    <p className="nl-subtitle">Authentic duas for every moment</p>
+    <label className="nl-search"><Search/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search duas, topics, or situations…" aria-label="Search for a dua"/>
+      {q && <button type="button" className="nl-clear" onClick={() => setQ("")} aria-label="Clear search"><X/></button>}</label>
+    {results ?? <>
+    <h2 className="nl-section nl-feel-title">What are you feeling?</h2>
+    <div className="nl-feelings">
+      {DUA_FEELINGS.map(({ label, Icon }) => <button type="button" key={label} className="nl-card nl-feel" onClick={() => onFeeling(label)}><Icon/>{label}</button>)}
+    </div>
+    <h2 className="nl-section nl-topic-title">Browse by topic</h2>
+    <div className="nl-dua-topics">
+      {DUA_TOPICS.map(t => <button type="button" key={t.label} className="nl-card nl-dua-topic" onClick={() => onTopic(t)}><t.Icon/><span>{t.label}</span></button>)}
+    </div></>}
+  </main></>;
 }

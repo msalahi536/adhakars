@@ -23,4 +23,5 @@ test("the active slot is 87px and the others evenly fill the same bar without ov
 });test("the Hadith and Tafsir libraries keep the dock with More selected", () => {
   expect(dockTab("/app/hadith")).toBe(3);
   expect(dockTab("/app/tafsir/")).toBe(3);
+  expect(dockTab("/app/duas")).toBe(3);
 });

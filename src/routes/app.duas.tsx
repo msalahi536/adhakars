@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import { ListenButton } from "@/components/ListenButton";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewDuaHome } from "@/components/design-v2/NewLibrary";
 import { ArabicText, OrnamentalDivider, Pagination, Transliteration } from "@/components/AdhkarPrimitives";
 import { triggerHaptic } from "@/lib/theme";
 import { CATEGORIES, DUAS, EMOTIONAL_CATS, getFavs, searchDuas, setFavs, sourceLabel, type Dua, type Fav } from "@/lib/dua-library";
@@ -34,7 +36,11 @@ const saw = (t: string) => t.split("ﷺ").flatMap((p, i) => (i ? [<span key={i} 
 type Tab = "library" | "saved";
 
 
+/** Feelings whose word isn't in the duas' keywords search a closer term (Grateful finds the duas of gratitude). */
+const FEELING_TERMS: Record<string, string> = { grateful: "gratitude", lost: "confus", hopeful: "hope" };
+
 function DuaLibrary() {
+  const design = useDesignV2();
   const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("library");
   const [q, setQ] = useState("");
@@ -68,7 +74,7 @@ function DuaLibrary() {
     setF(next); setFavs(next); void triggerHaptic("light");
   };
 
-  const results = useMemo(() => searchDuas(q), [q]);
+  const results = useMemo(() => searchDuas(FEELING_TERMS[q.trim().toLowerCase()] ?? q), [q]);
   const isFriday = mounted && now?.getDay() === 5;
   const catList = useMemo(() => {
     if (cat === "jum") return JUMUAH_DUAS;
@@ -80,6 +86,17 @@ function DuaLibrary() {
 
   const go = (t: Tab) => { setTab(t); setCat(null); void triggerHaptic("light"); document.querySelector(".period-scroll-area")?.scrollTo({ top: 0 }); };
   const card = (d: Dua, extra?: React.ReactNode) => <DuaCard key={d.id} d={d} fav={favIds.has(d.id)} onFav={() => toggleFav(d.id)} extra={extra} />;
+
+  if (design.enabled && tab === "library" && !cat) {
+    return <NewDuaHome q={q} setQ={setQ} onSaved={() => go("saved")}
+      results={q.trim() ? <div className="nl-dua-results">
+        {results.length > 0 && emotional && <p className="dl-comfort">Allah does not burden a soul beyond that it can bear. (2:286)</p>}
+        {results.length === 0 && <p className="dl-empty">No matching dua found. Try a different word.</p>}
+        {results.map((d) => card(d))}
+      </div> : null}
+      onFeeling={(label) => { setQ(label); void triggerHaptic("light"); }}
+      onTopic={(t) => { if (t.cat) setCat(t.cat); else if (t.q) setQ(t.q); void triggerHaptic("light"); }}/>;
+  }
 
   return (
     <>
