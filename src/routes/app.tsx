@@ -3,6 +3,8 @@ import { QuranMiniPlayer } from "@/components/QuranMiniPlayer";
 import { RecitationMiniPlayer } from "@/components/RecitationMiniPlayer";
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
+import { NewLaunch } from "@/components/design-v2/NewLaunch";
+import { NewOnboarding, isOnboarded } from "@/components/design-v2/NewOnboarding";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
 import "@/components/design-v2/dark.css";
 import { NewDock } from "@/components/design-v2/NewDock";
@@ -80,6 +82,9 @@ function AppLayout() {
   const [personalBackgrounds, setPersonalBackgrounds] = useState<Partial<Record<VisualPhase, string>>>({});
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const design = useDesignV2();
+  // New design: first-launch onboarding (once per device).
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  useEffect(() => { setNeedsOnboarding(design.enabled && !isOnboarded()); }, [design.enabled]);
   const newHome = design.enabled && (pathname === "/app" || pathname === "/app/");
   const newDock = design.enabled && dockTab(pathname) !== null;
   const newSalah = design.enabled && pathname === "/app/salah";
@@ -383,6 +388,8 @@ function AppLayout() {
       {design.enabled ? <NewQuranMiniPlayer /> : <QuranMiniPlayer />}
       {!newHome && <RecitationMiniPlayer />}
       {newDock ? <NewDock /> : <BottomNav />}
+      {needsOnboarding && <NewOnboarding onDone={() => setNeedsOnboarding(false)} />}
+      {design.enabled && <NewLaunch ready={ready} />}
       <AdhanPlayer
         visible={adhan.visible}
         prayer={adhan.prayer}
