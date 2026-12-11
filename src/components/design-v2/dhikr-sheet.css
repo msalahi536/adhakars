@@ -22,7 +22,7 @@ body:has(.dhs) div[data-state].fixed.inset-0[class*="bg-black"] { background: rg
 
 .dhs-dhikr { margin-top: calc(24 * var(--u)); }
 .dhs-part + .dhs-part { margin-top: calc(22 * var(--u)); }
-.dhs-ar { margin: 0; white-space: pre-line; text-align: right; font-size: calc(23 * var(--u)); line-height: 1.9; color: #f4f8fb; }
+.dhs-ar { margin: 0; white-space: pre-line; text-align: right; font-size: calc(23 * var(--u)) !important; line-height: 1.9 !important; color: #f4f8fb; }
 .dhs-translit { margin: calc(12 * var(--u)) 0 0; font-size: calc(13.5 * var(--u)); line-height: 1.55; font-style: italic; color: #a2acb6; }
 .dhs-trans { margin: calc(12 * var(--u)) 0 0; font-size: calc(15 * var(--u)); line-height: 1.55; color: #eef2f5; }
 
@@ -48,4 +48,4 @@ body:has(.dhs) div[data-state].fixed.inset-0[class*="bg-black"] { background: rg
 .dhs-narr > button svg:last-child { color: #8d96a1; transition: transform 180ms ease; }
 .dhs-narr.is-open > button svg:last-child { transform: rotate(180deg); }
 .dhs-narr-body { padding: 0 calc(14 * var(--u)) calc(14 * var(--u)); }
-.dhs-narr-ar { margin: calc(12 * var(--u)) 0 0; text-align: right; font-size: calc(18 * var(--u)); line-height: 1.9; color: #c3ccd3; white-space: pre-line; }
+.dhs-narr-ar { margin: calc(12 * var(--u)) 0 0; text-align: right; font-size: calc(18 * var(--u)) !important; line-height: 1.9 !important; color: #c3ccd3; white-space: pre-line; }
