@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { BookOpen, Bookmark, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { Portal } from "@/components/Portal";
 import { triggerHaptic } from "@/lib/theme";
 
@@ -47,25 +47,10 @@ async function loadSunnah(): Promise<Sunnah | null> {
 }
 
 /** Daily Sunnah entry for the More page, with its full reading in a bottom sheet. */
-const K_SAVED = "adhkar:saved-sunnah";
-function readSaved(): Sunnah[] {
-  try { return JSON.parse(localStorage.getItem(K_SAVED) || "[]"); } catch { return []; }
-}
-
 /** Daily Sunnah entry for the More page (variant "dv" is the new design's typographic block), with its full reading in a bottom sheet. */
 export function SunnahOfTheDay({ variant }: { variant?: "dv" } = {}) {
   const [item, setItem] = useState<Sunnah | null>(null);
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState(false);
-  useEffect(() => { if (item) setSaved(readSaved().some(s => s.translation === item.translation)); }, [item]);
-  const toggleSave = () => {
-    if (!item) return;
-    const rest = readSaved().filter(s => s.translation !== item.translation);
-    const next = saved ? rest : [item, ...rest];
-    try { localStorage.setItem(K_SAVED, JSON.stringify(next)); } catch { /* storage unavailable */ }
-    setSaved(!saved);
-    void triggerHaptic("light");
-  };
 
   useLayoutEffect(() => {
     const cached = cachedSunnah();
@@ -128,9 +113,6 @@ export function SunnahOfTheDay({ variant }: { variant?: "dv" } = {}) {
         <p className="nm-sunnah-label"><span>Sunnah of the day</span> · {date}</p>
         <button className="nm-sunnah-text" onClick={show}>{item.translation}</button>
         <p className="nm-sunnah-ref">{item.reference && <>{item.reference} · </>}<button onClick={show}>Read more ›</button></p>
-        <button className={`nm-sunnah-save${saved ? " is-saved" : ""}`} onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save this sunnah"}>
-          <Bookmark size={20} strokeWidth={1.7} {...(saved ? { fill: "currentColor" } : {})}/>
-        </button>
         {sheet}
       </section>
     );
