@@ -26,4 +26,5 @@ test("the active slot is 87px and the others evenly fill the same bar without ov
   expect(dockTab("/app/duas")).toBe(3);
   expect(dockTab("/app/qibla")).toBe(3);
   expect(dockTab("/app/tasbih")).toBe(3);
+  expect(dockTab("/app/period")).toBe(3);
 });

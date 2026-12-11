@@ -64,19 +64,20 @@ function Row({ title, sub, checked, onChange }: { title: string; sub: string; ch
 
 const resched = () => void import("@/lib/smart-notifications").then((m) => m.rescheduleFertilityNotifications());
 
-export function FertilitySettingsCard({ settings }: { settings: FertilitySettings }) {
+export function FertilitySettingsCard({ settings, variant }: { settings: FertilitySettings; variant?: "dv" }) {
+  const dv = variant === "dv";
   const [disclaimer, setDisclaimer] = useState(false);
   const update = (patch: Partial<FertilitySettings>) => { setFertilitySettings(patch); resched(); };
   return (
-    <div className="period-card">
-      <div className="period-eyebrow">Fertility Tracking</div>
-      <Row title="Track Fertile Window" sub="Estimate your fertile days based on cycle data. This is an estimate only, not medical advice."
+    <div className={dv ? "period-card np-fert" : "period-card"}>
+      {!dv && <div className="period-eyebrow">Fertility Tracking</div>}
+      <Row title={dv ? "Track fertile window" : "Track Fertile Window"} sub={dv ? "An estimate only, not medical advice" : "Estimate your fertile days based on cycle data. This is an estimate only, not medical advice."}
         checked={settings.enabled}
         onChange={(v) => { if (v && !getFertilitySettings().acknowledged) setDisclaimer(true); else update({ enabled: v }); }} />
       {settings.enabled && (
         <>
-          <Row title="Fertile Window Alerts" sub="Get notified when your fertile window begins" checked={settings.alerts} onChange={(v) => update({ alerts: v })} />
-          <Row title="Trying to Conceive" sub="Extra encouragement and duas for conception" checked={settings.ttc} onChange={(v) => update({ ttc: v })} />
+          <Row title={dv ? "Fertile window alerts" : "Fertile Window Alerts"} sub="Get notified when your fertile window begins" checked={settings.alerts} onChange={(v) => update({ alerts: v })} />
+          <Row title={dv ? "Trying to conceive" : "Trying to Conceive"} sub="Extra encouragement and duas for conception" checked={settings.ttc} onChange={(v) => update({ ttc: v })} />
         </>
       )}
       <Dialog open={disclaimer} onOpenChange={setDisclaimer}>
