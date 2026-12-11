@@ -43,11 +43,11 @@ html.dv-dark {
   --new-home-active-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .1);
   --new-home-sage: #8d9ea6;
   --new-home-gauge-ink: #8d9ea6;
-  --new-home-amber: #d6c2a6;
+  --new-home-amber: #8d9ea6;
   --new-home-purple: #9c9cc6;
   --new-home-pink: #b39aa6;
   --new-home-adhkar-line: #c096a2;
-  --new-home-prayer-dot: #c9a27c;
+  --new-home-prayer-dot: #8d9ea6;
   --new-home-prayer-dot-empty: rgb(255 255 255 / .16);
   --new-home-bar: #424866;
   --new-home-bar-max: #9690c6;
@@ -118,7 +118,7 @@ html.dv-dark .nh-dots i.is-filled { background: var(--new-home-prayer-dot); }
 html.dv-dark .qh-overview > .dv-page-header { transform: translateY(calc(-4 * var(--qh-unit))); }
 html.dv-dark .qh-continue { transform: translateY(calc(-3 * var(--qh-unit))); }
 html.dv-dark .qh-modes { transform: translateY(calc(-2 * var(--qh-unit))); }
-html.dv-dark .qh-modes svg { color: #c0b4a2; }
+html.dv-dark .qh-modes svg { color: #8d9ea6; }
 html.dv-dark .qh-continue-title svg { color: var(--dv-icon); }
 html.dv-dark .qh-modes small, html.dv-dark .qh-continue-title small { color: var(--dv-tertiary); }
 
@@ -145,7 +145,7 @@ html.dv-dark .dv-size-preview { color: var(--dv-ink); }
 html.dv-dark .dv-reciter-photo { background: var(--dv-fill-strong); color: var(--dv-ink); }
 html.dv-dark .dv-action-list button { background: var(--dv-fill); color: var(--dv-ink); }
 html.dv-dark .dv-summary-chips .is-mistake { background: rgb(217 67 79 / .18); color: #f2a3aa; }
-html.dv-dark .dv-summary-chips .is-tip { background: rgb(212 165 55 / .18); color: #e8cb84; }
+html.dv-dark .dv-summary-chips .is-tip { background: rgb(141 158 166 / .18); color: #c3ccd3; }
 html.dv-dark .dv-summary-row strong { color: #f08b95; }
 html.dv-dark .dv-summary-buttons button, html.dv-dark .dv-outline { border-color: rgb(255 255 255 / .16); color: var(--dv-ink); }
 html.dv-dark .dv-goto .q2-recent > button { background: var(--dv-fill); color: var(--dv-ink); box-shadow: inset 0 0 0 1px var(--dv-sheet-edge); }

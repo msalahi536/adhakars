@@ -36,10 +36,10 @@
   --dv-r-header-muted: #a39e93;
   --dv-r-chip: rgba(40, 42, 46, 0.72);
   --dv-r-chip-ink: #e9e4d8;
-  --dv-frame: rgba(185, 163, 106, 0.30);
+  --dv-frame: rgba(141, 158, 166, 0.30);
   --dv-hide-bar: rgba(233, 228, 216, 0.10);
   --dv-page-muted: #8f8a7f;
-  --dv-marker: rgba(185, 163, 106, 0.85);
+  --dv-marker: rgba(141, 158, 166, 0.85);
 }
 .dv-reader.dv-mushaf-white { --dv-frame: rgba(17, 24, 39, 0.12); --dv-page-muted: #9aa3ae; --dv-marker: rgba(75, 85, 99, 0.72); }
 .dv-reader, .dv-reader > div { background: var(--q2-paper) !important; }
@@ -317,7 +317,7 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
   --dv-unit: calc(min(100vw, 480px) / 390);
   --dv-pitch: min(calc(40 * var(--dv-unit)), calc((var(--dv-area-h) - 34px) / 15));
 }
-.dv-reader.dv-mushaf-night { --dv-marker: #b9a36a; --dv-gap-line: rgba(233, 228, 216, 0.10); }
+.dv-reader.dv-mushaf-night { --dv-marker: #8d9ea6; --dv-gap-line: rgba(233, 228, 216, 0.10); }
 .dv-reader { --dv-gap-line: rgba(60, 45, 20, 0.10); }
 .dv-reader .q2-page.dv-page, .dv-reader .dv-page.q2-opening { padding-left: calc(22 * var(--dv-unit)); padding-right: calc(22 * var(--dv-unit)); }
 .dv-reader .dv-page .q2-page-body { flex: none; height: calc(15 * var(--dv-pitch)); margin-block: auto; }
@@ -393,7 +393,7 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-verse-bar > button.is-on { color: var(--dv-r-dot, #3f6b4e); }
 .dv-verse-bar > button:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 1px; }
 /* the pressed ayah glows softly while the bar is open */
-.dv-reader .dv-page .q2-word.dv-verse-picked { background: color-mix(in srgb, var(--dv-r-dot, #b9a36a) 16%, transparent); border-radius: 6px; }
+.dv-reader .dv-page .q2-word.dv-verse-picked { background: color-mix(in srgb, var(--dv-r-dot, #8d9ea6) 16%, transparent); border-radius: 6px; }
 /* no iOS text callout on a long press */
 .dv-reader .dv-page { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .dv-verse-bar { transition: opacity 120ms ease; transform: none; } }
