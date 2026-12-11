@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Bell, BellOff, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, Volume2, X } from "lucide-react";
+import { NewPrayerMonth } from "@/components/design-v2/NewPrayerMonth";
 import { PrayerTimeline } from "@/components/prayer/PrayerTimeline";
 import { AfterSalahSheet } from "@/components/prayer/AfterSalahSheet";
 import { PrayerPicker } from "@/components/prayer/PrayerPicker";
@@ -503,7 +504,7 @@ function Salah() {
         progress={cur}
         clockNotice={settings.location && clockChange ? <p className="salah-next-label salah-clock-change">Clocks go {clockChange.shiftMinutes > 0 ? "back" : "forward"} {Math.abs(clockChange.shiftMinutes)} min at {clockChangeLabel(clockChange)} tonight</p> : null}
         locationSetup={locationSetup}
-        month={<PrayerTimeline days={timelineDays} now={now} todayKey={todayKey} trigger={open => <button className="ns-month" onClick={open}><span>Full prayer timeline</span><ChevronRight size={16}/></button>}/>}
+        month={<NewPrayerMonth trigger={open => <button className="ns-month" onClick={open}><span>Full prayer timeline</span><ChevronRight size={16}/></button>}/>}
         onLocation={() => { setCityError(null); setAdhanSettingsOpen(true); setCalculationOpen(true); }}
         onAdhkar={() => openAdhkar(prayer)}
         onAdhanSettings={() => setAdhanSettingsOpen(true)}
