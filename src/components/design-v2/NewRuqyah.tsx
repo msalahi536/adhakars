@@ -114,7 +114,7 @@ function Guide({ steps, self = false }: { steps: RuqyahStep[]; self?: boolean })
 }
 
 /** A recitation (stored dhikr) or a Sunnah dua, with listen, transliteration, translation and a source pill. */
-function Recitation({ dhikr, item, source, narration, compact }: { dhikr?: Dhikr; item?: SunnahItem; source?: string; narration?: string; compact?: boolean }) {
+export function Recitation({ dhikr, item, source, narration, compact }: { dhikr?: Dhikr; item?: SunnahItem; source?: string; narration?: string; compact?: boolean }) {
   const parts = dhikr?.arabicMulti ?? [{ label: "", arabic: dhikr?.arabic ?? item?.arabic ?? "", transliteration: dhikr?.transliteration ?? item?.transliteration ?? "", translation: dhikr?.translation ?? item?.translation ?? "" }];
   const title = dhikr?.title ?? item?.title;
   return <article className={`np-card nr-rec${compact ? " is-compact" : ""}`}>
@@ -135,7 +135,7 @@ function Recitation({ dhikr, item, source, narration, compact }: { dhikr?: Dhikr
   </article>;
 }
 
-function SourcePill({ source, narration }: { source: string; narration?: string }) {
+export function SourcePill({ source, narration }: { source: string; narration?: string }) {
   const [open, setOpen] = useState(false);
   return <div className="nr-src">
     <button type="button" className="nr-pill" aria-expanded={open} onClick={() => setOpen(o => !o)}><BookOpen/>{source.replace(/\s+·\s+/g, " · ")}<ChevronDown style={{ transform: open ? "rotate(180deg)" : undefined }}/></button>
