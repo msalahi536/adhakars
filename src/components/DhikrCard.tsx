@@ -174,6 +174,7 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
       {/* Sticky footer */}
        <div className={`adhkar-card-footer flex items-end justify-between gap-3 ${dv ? "na-foot" : ""}`}>
            <div className="adhkar-source-column flex min-w-0 flex-col">
+            {dv && <span className="na-listen" data-no-swipe><ListenButton dhikrId={dhikr.id} size={34} /></span>}
             {dhikr.source && (
               <SourceBadge
                 source={dhikr.source}
@@ -181,7 +182,6 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
               />
             )}
          </div>
-        {dv && <span className="na-listen" data-no-swipe><ListenButton dhikrId={dhikr.id} size={40} /></span>}
 
         {isPersonalDua ? (
           <button
@@ -198,7 +198,7 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
             Done
           </button>
         ) : (
-           <RepeatCounter count={count} target={dhikr.target} complete={complete} tapped={tapped && !justCompleted} bursts={bursts} justCompleted={justCompleted} onClick={handleTap} size={dv ? 96 : referenceLayout ? 84 : 88} />
+           <RepeatCounter count={count} target={dhikr.target} complete={complete} tapped={tapped && !justCompleted} bursts={bursts} justCompleted={justCompleted} onClick={handleTap} size={dv ? 72 : referenceLayout ? 84 : 88} />
         )}
       </div>
       {dhikr.source && (
