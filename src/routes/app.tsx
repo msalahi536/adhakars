@@ -91,7 +91,7 @@ function AppLayout() {
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
   const showSettings = !pathname.startsWith("/app/settings");
-  const newLibrary = design.enabled && (pathname === "/app/duas" || pathname === "/app/qibla" || ((pathname === "/app/hadith" || pathname === "/app/tafsir") && Object.values((search ?? {}) as Record<string, unknown>).every(v => v === undefined)));
+  const newLibrary = design.enabled && (pathname === "/app/duas" || pathname === "/app/qibla" || pathname === "/app/tasbih" || ((pathname === "/app/hadith" || pathname === "/app/tafsir") && Object.values((search ?? {}) as Record<string, unknown>).every(v => v === undefined)));
 
   // Derive phase and backgrounds directly during render to prevent transition flashes
   const backgrounds = { ...backgroundsForPreset(activePresetId), ...(activePresetId === PERSONAL_PRESET ? personalBackgrounds : {}) };
