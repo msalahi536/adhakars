@@ -113,3 +113,11 @@ html.dv-dark .new-home .nh-grid { top: calc(342 * var(--nh-unit) - var(--nh-lift
 html.dv-dark .nh-score strong { font-size: calc(80.5 * var(--nh-unit)); line-height: calc(83 * var(--nh-unit)); }
 html.dv-dark .nh-dots i { background: rgb(255 255 255 / .16); }
 html.dv-dark .nh-dots i.is-filled { background: var(--new-home-prayer-dot); }
+
+/* Quran hub: header block sits 2-4pt higher; mode icons in the mockup's warm sand. */
+html.dv-dark .qh-overview > .dv-page-header { transform: translateY(calc(-4 * var(--qh-unit))); }
+html.dv-dark .qh-continue { transform: translateY(calc(-3 * var(--qh-unit))); }
+html.dv-dark .qh-modes { transform: translateY(calc(-2 * var(--qh-unit))); }
+html.dv-dark .qh-modes svg { color: #c0b4a2; }
+html.dv-dark .qh-continue-title svg { color: var(--dv-icon); }
+html.dv-dark .qh-modes small, html.dv-dark .qh-continue-title small { color: var(--dv-tertiary); }
