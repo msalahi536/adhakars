@@ -25,7 +25,7 @@
 .na-card .label-caps { color: var(--dv-tertiary, #8d96a1); }
 /* Soft fade: mask the text itself instead of laying a coloured band over the glass. */
 .na-page .na-card .na-fade { display: none; }
-.na-page .na-scroll { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 64px), transparent 100%); }
+.na-page .na-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 64px), transparent 100%); }
 
 .na-card .na-foot { align-items: flex-end !important; gap: calc(10 * var(--u)); margin: 0; padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); }
 .na-card .na-foot .adhkar-source-column { gap: calc(8 * var(--u)); align-items: flex-start; }
