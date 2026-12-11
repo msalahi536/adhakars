@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Crosshair, Lightbulb, Navigation } from "lucide-react";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
 import { CompassCalibrationCard } from "@/components/CompassCalibrationCard";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewQibla } from "@/components/design-v2/NewQibla";
 import {
   getPosition,
   hasStoredPermission,
@@ -75,6 +77,8 @@ function savedPrayerLocation(): { lat: number; lng: number } | null {
 }
 
 function Qibla() {
+  const design = useDesignV2();
+  const alignedRef = useRef(false);
   const [phase, setPhase] = useState<"intro" | "requesting" | "ready" | "error">("requesting");
   const [step, setStep] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -276,6 +280,28 @@ function Qibla() {
   }, [targetRotation]);
 
   const aligned = targetRotation !== null && (targetRotation < 5 || targetRotation > 355);
+  // The new design holds "aligned" until the phone drifts past 8 degrees, so the state (and its haptic) doesn't flicker at the edge.
+  const off = targetRotation === null ? null : Math.min(targetRotation, 360 - targetRotation);
+  const alignedSteady = off !== null && (off < 4 || (alignedRef.current && off < 8));
+  alignedRef.current = alignedSteady;
+
+  if (design.enabled) {
+    return <NewQibla
+      ready={permState === "ready"}
+      roseRotation={qiblaBearing !== null && heading !== null ? arrowAngle - qiblaBearing : 0}
+      arrowRotation={targetRotation !== null ? arrowAngle : null}
+      offset={targetRotation}
+      aligned={alignedSteady}
+      bearing={qiblaBearing}
+      distanceKm={coords ? distanceKm(coords.lat, coords.lng) : null}
+      onCalibrate={() => setShowCalibration(true)}
+      onStart={() => void start(false)}
+      startDisabled={permState === "requesting"}
+      startLabel={permState === "requesting" ? (step || "Requesting…") : permState === "error" ? "Try again" : qiblaBearing !== null ? "Turn on compass" : "Enable compass"}
+      calibration={showCalibration ? <CompassCalibrationCard onDone={markCalibrated} onSkip={() => setShowCalibration(false)} /> : undefined}
+      notice={error ? <p className="nq-notice">{error}</p> : lostSensor ? <p className="nq-notice">The compass didn't respond on its own. Tap to reconnect it.</p> : absolute === false && permState === "ready" ? <p className="nq-notice">This device reports a relative compass, so the direction may drift. Calibrate to improve it.</p> : undefined}
+    />;
+  }
 
 
   return (
