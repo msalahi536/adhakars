@@ -1,0 +1,43 @@
+/* New-design Qibla Finder (dark), from the owner's mockup scaled to fit above the dock on a 393x852 screen:
+   phone marker y186, 236pt dial y203-439, reading y446, calibrate pill y514, stats card y568 (96pt), tip y676.
+   Accent #8d9ea6; the aligned state is flat (accent arrow + marker + a thin ring), never a glow. */
+.nq-page { --nq-accent: #8d9ea6; --nq-size: calc(236 * var(--u)); --nq-r: calc(118 * var(--u)); }
+.nq-compass { position: relative; width: var(--nq-size); margin: calc(15 * var(--u)) auto 0; padding-top: calc(17 * var(--u)); }
+.nq-marker { position: absolute; top: 0; left: 50%; translate: -50% 0; width: 0; height: 0; border-left: calc(6 * var(--u)) solid transparent; border-right: calc(6 * var(--u)) solid transparent; border-top: calc(11 * var(--u)) solid #f4f8fb; transition: border-color 220ms ease; }
+.nq-dial { position: relative; width: var(--nq-size); height: var(--nq-size); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgb(255 255 255 / .07), rgb(255 255 255 / .035) 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .06), 0 18px 40px -18px rgb(0 0 0 / .7); }
+.nq-dial::after { content: ""; position: absolute; inset: calc(3 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nq-accent); opacity: 0; transition: opacity 220ms ease; pointer-events: none; }
+.nq-rose { position: absolute; inset: 0; border-radius: 50%; transition: transform 120ms linear; }
+.nq-tick { position: absolute; left: 50%; top: 0; width: 1px; height: 50%; margin-left: -.5px; transform-origin: 50% 100%; }
+.nq-tick::before { content: ""; position: absolute; left: 0; top: calc(6 * var(--u)); width: 1px; height: calc(5 * var(--u)); background: rgb(255 255 255 / .28); }
+.nq-tick.is-mid::before { height: calc(8 * var(--u)); background: rgb(255 255 255 / .45); width: 1.5px; }
+.nq-tick.is-major::before { height: calc(12 * var(--u)); background: rgb(255 255 255 / .75); width: 1.5px; }
+.nq-cardinal { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 500 calc(12.5 * var(--u)) / 1 var(--font-new-home); color: var(--dv-secondary, #a2acb6); }
+.nq-arrow { position: absolute; inset: 0; display: flex; justify-content: center; transition: transform 120ms linear; }
+.nq-arrow svg { height: 100%; width: auto; fill: #c3ccd5; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); transition: fill 220ms ease; }
+.nq-hub { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.nq-hub i { width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c9d2da, #7d8892); box-shadow: 0 1px 3px rgb(0 0 0 / .5); }
+.nq-compass.is-aligned .nq-marker { border-top-color: var(--nq-accent); }
+.nq-compass.is-aligned .nq-arrow svg { fill: var(--nq-accent); }
+.nq-compass.is-aligned .nq-dial::after { opacity: 1; }
+.nq-compass.is-idle .nq-dial { opacity: .75; }
+
+.nq-reading { display: flex; flex-direction: column; align-items: center; margin-top: calc(7 * var(--u)); text-align: center; }
+.nq-reading strong { font: 300 calc(32 * var(--u)) / calc(38 * var(--u)) var(--font-new-home); color: var(--new-home-ink); font-variant-numeric: tabular-nums; }
+.nq-reading strong.is-aligned { font: 600 calc(24 * var(--u)) / calc(38 * var(--u)) var(--font-new-home); }
+.nq-reading small { font-size: calc(14 * var(--u)); line-height: calc(20 * var(--u)); color: var(--dv-secondary, #a2acb6); }
+.nq-reading .nq-ask { max-width: calc(300 * var(--u)); margin: calc(4 * var(--u)) 0 0; }
+.nq-pill { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(40 * var(--u)); margin: calc(12 * var(--u)) auto 0; padding: 0 calc(18 * var(--u)); border: 0; border-radius: 999px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: var(--new-home-ink); font: 500 calc(14.5 * var(--u)) / 1 var(--font-new-home); cursor: pointer; transition: transform 120ms ease; }
+.nq-pill:active { transform: scale(.96); }
+.nq-pill:disabled { opacity: .6; }
+.nq-pill svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); color: var(--nq-accent); stroke-width: 1.7; }
+.nq-stats { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; height: calc(96 * var(--u)); margin-top: calc(14 * var(--u)); }
+.nq-stats > span { height: calc(56 * var(--u)); background: rgb(255 255 255 / .1); }
+.nq-stats > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.nq-stats svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); color: var(--nq-accent); stroke-width: 1.6; }
+.nq-stats small { margin-top: calc(8 * var(--u)); font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); color: var(--dv-secondary, #a2acb6); }
+.nq-stats strong { margin-top: calc(2 * var(--u)); font: 600 calc(19 * var(--u)) / calc(24 * var(--u)) var(--font-new-home); color: var(--new-home-ink); font-variant-numeric: tabular-nums; }
+.nq-tip { display: flex; align-items: center; gap: calc(14 * var(--u)); min-height: calc(64 * var(--u)); margin-top: calc(12 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(18 * var(--u)); box-sizing: border-box; }
+.nq-tip svg { flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); color: var(--nq-accent); stroke-width: 1.6; }
+.nq-tip p { margin: 0; font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); color: var(--dv-secondary, #a2acb6); }
+.nq-page .nq-notice { margin: calc(8 * var(--u)) 0 0; text-align: center; font-size: calc(11.5 * var(--u)); color: var(--dv-secondary, #a2acb6); }
+@media (prefers-reduced-motion: reduce) { .nq-rose, .nq-arrow, .nq-pill { transition: none; } }
