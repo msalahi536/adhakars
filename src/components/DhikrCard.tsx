@@ -7,6 +7,7 @@ import { adhkarWave } from "./adhkar-wave";
 import { ArabicText, OrnamentalDivider, RepeatCounter, SourceBadge, Transliteration } from "./AdhkarPrimitives";
 import { getDisplay, triggerHaptic } from "@/lib/theme";
 import { HadithDetailsDrawer } from "./HadithDetailsDrawer";
+import { DhikrDetailsSheet } from "./design-v2/DhikrDetailsSheet";
 import { noteDhikrSessionComplete } from "@/lib/rate-app";
 
 type Props = {
@@ -202,7 +203,8 @@ export function DhikrCard({ dhikr, count, onIncrement, isSpecial, specialLabel, 
         )}
       </div>
       {dhikr.source && (
-        <HadithDetailsDrawer
+        dv ? <DhikrDetailsSheet dhikr={dhikr} open={showHadithDetails} onOpenChange={setShowHadithDetails} />
+        : <HadithDetailsDrawer
           dhikr={dhikr}
           open={showHadithDetails}
           onOpenChange={setShowHadithDetails}
