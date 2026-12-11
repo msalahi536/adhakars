@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserRound } from "lucide-react";
 import { readTajweedProfile } from "@/lib/tajweed-beta";
@@ -22,8 +22,9 @@ function useHeaderName() {
   return demo ? "Ahmed" : name;
 }
 
-export function PageHeader({ title, subtitle, caption, showName = false, arabicSubtitle = false }: {
+export function PageHeader({ title, subtitle, caption, children, showName = false, arabicSubtitle = false }: {
   title: string; subtitle?: string; caption?: string; showName?: boolean; arabicSubtitle?: boolean;
+  children?: ReactNode;
 }) {
   const name = useHeaderName();
   const initial = profileInitial(name);
@@ -32,6 +33,7 @@ export function PageHeader({ title, subtitle, caption, showName = false, arabicS
     <h1>{title}</h1>
     {secondLine && <p className={arabicSubtitle ? "dv-header-arabic" : "dv-header-name"} {...(arabicSubtitle ? { lang: "ar", dir: "rtl" as const } : {})}>{secondLine}</p>}
     {caption && !secondLine && <p className="dv-header-caption">{caption}</p>}
+    {children}
     <Link to="/app/settings" aria-label="Settings" className="dv-profile-avatar">
       {initial ? <span aria-hidden="true">{initial}</span> : <UserRound size={21} strokeWidth={1.5} aria-hidden="true"/>}
     </Link>

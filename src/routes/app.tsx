@@ -81,6 +81,7 @@ function AppLayout() {
   const design = useDesignV2();
   const newHome = design.enabled && (pathname === "/app" || pathname === "/app/");
   const newDock = design.enabled && dockTab(pathname) !== null;
+  const newSalah = design.enabled && pathname === "/app/salah";
   const search = useRouterState({select: state => state.location.search});
   const newHub = design.enabled && pathname === "/app/quran" && !(search as {s?:number;voice?:string;view?:string}).s && !(search as {voice?:string}).voice && !(search as {view?:string}).view;
   const quranPlayback = useQuranPlayer();
@@ -361,7 +362,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${newHome || newHub ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
+    <div className={`app-shell ${newHome || newHub || newSalah ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
       <div
         className="app-background app-background-morning"
         style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}
@@ -373,7 +374,7 @@ function AppLayout() {
         aria-hidden="true"
       />
       <div className="app-content-frame">
-        {showSettings && !newHome && !newHub && <SettingsButton />}
+        {showSettings && !newHome && !newHub && !newSalah && <SettingsButton />}
         <Outlet />
       </div>
       {design.enabled ? <NewQuranMiniPlayer /> : <QuranMiniPlayer />}

@@ -39,6 +39,8 @@ import { rescheduleAdhanNotifications } from "@/lib/adhan-notifications";
 import { checkNotificationPermission, offerAdhanPrompt, requestNotificationPermission } from "@/lib/notifications";
 import { getAdhanPrefs, playAdhanPreview, preloadAdhanPreviews, RECITERS, FAJR_RECITERS, SILENT_RECITER_ID, setAdhanPrefs, stopAdhanPreview, type AdhanPrefs } from "@/lib/adhan-bridge";
 import { Button } from "@/components/ui/button";
+import { NewSalah } from "@/components/design-v2/NewSalah";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
 
 export const Route = createFileRoute("/app/salah")({
   head: () => ({
@@ -92,6 +94,7 @@ const validPrayer = (v: string | null): SalahPrayer => {
 const DAY_LABELS = ["Yesterday", "Today", "Tomorrow", "Day after"];
 
 function Salah() {
+  const design = useDesignV2();
   /* ---------------- prayer times ---------------- */
   const [settings, setSettingsState] = useState<PrayerSettings>(DEFAULT_PRAYER_SETTINGS);
   const pillSummary = useMemo(() => {
@@ -427,46 +430,8 @@ function Salah() {
           : null;
 
 
-
-  return (
-    <div className="salah-page">
-      <header className="salah-hero">
-        <div className="salah-next-label">
-          {!settings.location
-             ? "Fajr in:"
-            : next
-              ? `${next.label} in`
-              : loading
-                ? "Loading prayer times"
-                : "No times yet"}
-        </div>
-        <div
-          className="salah-countdown"
-          style={{ color: urgencyColor ?? undefined }}
-        >
-          {!settings.location
-            ? formatCountdown(sampleSeconds * 1000)
-            : next ? formatCountdown(next.at.getTime() - now.getTime()) : "--:--:--"}
-        </div>
-        {settings.location && clockChange && (
-          <div className="salah-next-label salah-clock-change">
-            Clocks go {clockChange.shiftMinutes > 0 ? "back" : "forward"} {Math.abs(clockChange.shiftMinutes) === 60 ? "1 hour" : `${Math.abs(clockChange.shiftMinutes)} min`} at {clockChangeLabel(clockChange)} tonight
-          </div>
-        )}
-        <button
-          onClick={toggleDismissNext}
-          disabled={!nextSalah}
-          style={settings.location && dismissWidths ? { width: nextIsDismissed ? dismissWidths.dismissed : dismissWidths.active } : undefined}
-          className={`salah-dismiss active:scale-95 ${nextIsDismissed ? "is-dismissed" : ""}`}
-        >
-          {!settings.location ? "Sample countdown" : nextIsDismissed ? `Dismissed until after ${nextSalah?.label ?? ""}` : "Tap to mute next adhan"}
-        </button>
-      </header>
-
-      <main className="salah-content">
-        <div className={`salah-content-inner ${settings.location ? "" : "no-location"}`}>
-          {!settings.location && (
-            <div
+  const locationSetup = (
+    <div
                className="salah-location-card w-full overflow-hidden p-5"
               style={{
                 background: "var(--surface-card)",
@@ -520,7 +485,67 @@ function Salah() {
                 </div>
               )}
             </div>
-          )}
+  );
+
+
+  return (
+    <div className={design.enabled ? "salah-design-host" : "salah-page"}>
+      {design.enabled ? <NewSalah
+        settings={settings}
+        slots={timelineDays.find(day => day.key === todayKey)?.slots ?? []}
+        nextSalah={nextSalah}
+        now={now}
+        countdown={!settings.location ? formatCountdown(sampleSeconds * 1000) : nextSalah ? formatCountdown(nextSalah.at.getTime() - now.getTime()) : "--:--:--"}
+        loading={loading}
+        adhanError={adhanError}
+        dismissed={nextIsDismissed}
+        prayerLabel={selectedLabel}
+        progress={cur}
+        clockNotice={settings.location && clockChange ? <p className="salah-next-label salah-clock-change">Clocks go {clockChange.shiftMinutes > 0 ? "back" : "forward"} {Math.abs(clockChange.shiftMinutes)} min at {clockChangeLabel(clockChange)} tonight</p> : null}
+        locationSetup={locationSetup}
+        month={<PrayerTimeline days={timelineDays} now={now} todayKey={todayKey} trigger={open => <button className="ns-month" onClick={open}>Month <ChevronRight size={14}/></button>}/>}
+        onLocation={() => { setCityError(null); setAdhanSettingsOpen(true); setCalculationOpen(true); }}
+        onAdhkar={() => openAdhkar(prayer)}
+        onAdhanSettings={() => setAdhanSettingsOpen(true)}
+        onMuteNext={toggleDismissNext}
+        onPrayerEnabled={(id, enabled) => { void setPrayerEnabled(id, enabled).catch(() => setAdhanError("Could not refresh alerts. Please try again.")); }}
+      /> : <>
+      <header className="salah-hero">
+        <div className="salah-next-label">
+          {!settings.location
+             ? "Fajr in:"
+            : next
+              ? `${next.label} in`
+              : loading
+                ? "Loading prayer times"
+                : "No times yet"}
+        </div>
+        <div
+          className="salah-countdown"
+          style={{ color: urgencyColor ?? undefined }}
+        >
+          {!settings.location
+            ? formatCountdown(sampleSeconds * 1000)
+            : next ? formatCountdown(next.at.getTime() - now.getTime()) : "--:--:--"}
+        </div>
+        {settings.location && clockChange && (
+          <div className="salah-next-label salah-clock-change">
+            Clocks go {clockChange.shiftMinutes > 0 ? "back" : "forward"} {Math.abs(clockChange.shiftMinutes) === 60 ? "1 hour" : `${Math.abs(clockChange.shiftMinutes)} min`} at {clockChangeLabel(clockChange)} tonight
+          </div>
+        )}
+        <button
+          onClick={toggleDismissNext}
+          disabled={!nextSalah}
+          style={settings.location && dismissWidths ? { width: nextIsDismissed ? dismissWidths.dismissed : dismissWidths.active } : undefined}
+          className={`salah-dismiss active:scale-95 ${nextIsDismissed ? "is-dismissed" : ""}`}
+        >
+          {!settings.location ? "Sample countdown" : nextIsDismissed ? `Dismissed until after ${nextSalah?.label ?? ""}` : "Tap to mute next adhan"}
+        </button>
+      </header>
+
+      <main className="salah-content">
+        <div className={`salah-content-inner ${settings.location ? "" : "no-location"}`}>
+          {!settings.location && locationSetup}
 
           {/* Recommended: entry into the after salah adhkar */}
           <section className="salah-recommended-card">
@@ -628,6 +653,7 @@ function Salah() {
 
         </div>
       </main>
+      </>}
 
       <AfterSalahSheet
         open={sheetOpen}

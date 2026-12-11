@@ -31,3 +31,5 @@
 - Long press (0.45 s) on a mushaf word opens `VerseActions.tsx`'s verse bar above the ayah (Play, Repeat (verse loop via quranPlayer.repeatVerse), Recite, Tafsir, Save, Review (hifz weak spot), Copy); its engine helpers live in `lib/recite/verse-actions.ts`.
 - While reciting, the bar stays with the mic as the live recording button; tapping the page hides the whole bar (mic included) and recording continues.
 - All new-design bottom sheets (.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet) share `sheets.ts`/`sheets.css`: one iOS spring in/out, one grabber, a light fading backdrop, and swipe-down to close (top 64pt always, anywhere once scrolled to top; closes via Escape so each sheet's own close runs). Never give a sheet `transform: ... !important` or its own enter animation; add new sheet classes to SHEET_SELECTOR and the CSS list.
+
+- NewSalah is presentation-only: app.salah owns all prayer state, fetching, notification handlers and sheets; its Month trigger reuses PrayerTimeline without changing the legacy card. PageHeader children supply only page-specific city/Qibla controls, preserving shared avatar geometry.

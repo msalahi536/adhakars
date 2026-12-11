@@ -1,6 +1,6 @@
 // Vertical mini timeline of prayer times, with an expanded multi day view.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, CloudSun, Moon, Sun, Sunrise, Sunset, X } from "lucide-react";
 import { formatMinutes, type Slot } from "@/lib/prayer-times";
 import { useSheetDrag } from "@/lib/sheet-drag";
@@ -12,6 +12,7 @@ type Props = {
   todayKey: string;
   /** card styling: light surface or the deep tinted surface */
   tone?: "light" | "deep";
+  trigger?: (open: () => void) => ReactNode;
 };
 
 const isSunrise = (s: Slot) => s.id === "sunrise";
@@ -206,7 +207,7 @@ function DayPill({ label }: { label: string }) {
   );
 }
 
-export function PrayerTimeline({ days, now, todayKey, tone = "light" }: Props) {
+export function PrayerTimeline({ days, now, todayKey, tone = "light", trigger }: Props) {
   const [expanded, setExpanded] = useState(false);
   const { handlers: dragHandlers, style: dragStyle } = useSheetDrag(!expanded, () => setExpanded(false));
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -257,7 +258,7 @@ export function PrayerTimeline({ days, now, todayKey, tone = "light" }: Props) {
 
   return (
     <>
-      <button
+      {trigger ? trigger(() => setExpanded(true)) : <button
         onClick={() => setExpanded(true)}
         className="prayer-timeline-card h-full w-full text-left active:scale-[0.99]"
         style={cardStyle}
@@ -276,7 +277,7 @@ export function PrayerTimeline({ days, now, todayKey, tone = "light" }: Props) {
         ) : (
           <DayList slots={compact} now={now} nextAt={nextAt} />
         )}
-      </button>
+      </button>}
 
       {expanded && (
         <div

@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Hidden Salah presentation checked at five phone/desktop sizes with real-state fixtures, mute, timeline, calculation, adhkar, row bells, visible permission denial, dark and public fallback. Twelve regression tests pass; physical-phone alerts remain untested.
+- [ ] Clarify the uploaded Salah brief ending after Fajr; retain the existing expanded timeline for Month meanwhile.
 - [x] Add hidden Now playing and authentic Follow along through the shared mini/Hub Listen entry. Browser verifies real audio, picker/verse-only sync, repeat/range/sleep controls, bookmarks, queue, existing mushaf navigation, 40%-height following with 4-second manual-scroll recovery, swipe/chevron close, reduced motion, phone/desktop geometry and unchanged public Quran. Twenty-two existing new-design tests and build pass; protected reader/player files unchanged. Physical-phone playback and the native Share dialog remain untested.
 - [x] Update new-design bar, saved Mistakes sheet and Memorize switch only; Mushaf rendering unchanged.
 - [x] Browser checked empty/grouped review, 99+ red badge, saved-word Qari including controlled word/ayah page mismatch, ayah jumps, cross-surah practice consent, confirmed clearing, memory concealment, Night white sheets and legacy preservation. Thirty existing tests pass; physical-phone recording not checked.
