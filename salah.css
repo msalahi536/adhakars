@@ -54,7 +54,7 @@
 .ns-row time { font-variant-numeric: tabular-nums; color: var(--ns-muted); }
 .ns-row-main button { display: grid; place-items: center; padding: 0; width: calc(16 * var(--ns-unit)); height: calc(36 * var(--ns-unit)); margin-right: calc(-1 * var(--ns-unit)); border: 0; background: none; color: var(--ns-muted); flex-shrink: 0; }
 .ns-row-main button svg { width: calc(15 * var(--ns-unit)); height: calc(15 * var(--ns-unit)); }
-.ns-row > small { font-size: calc(12 * var(--ns-unit)); line-height: calc(16 * var(--ns-unit)); margin-top: calc(3 * var(--ns-unit)); color: var(--new-home-hint); }
+.ns-row > small { font-size: calc(12 * var(--ns-unit)); line-height: calc(16 * var(--ns-unit)); margin-top: 0; color: var(--new-home-hint); }
 .ns-row.is-next { background: var(--ns-highlight); border-radius: calc(10 * var(--ns-unit)); padding: 0 calc(9.5 * var(--ns-unit)); margin: 0 calc(-9.5 * var(--ns-unit)); border-color: transparent; font-weight: 700; }
 .ns-row.is-next time, .ns-row.is-next button { color: var(--ns-ink); }
 .ns-row.is-past .ns-row-main > span { color: var(--new-home-hint, #9aa5b4); }
