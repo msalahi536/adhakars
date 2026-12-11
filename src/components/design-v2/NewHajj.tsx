@@ -80,7 +80,7 @@ export function NewHajj() {
         <section className="np-card np-learn">
           <button type="button" onClick={() => go("prepare")}><Briefcase className="np-learn-ic"/><span><strong>Prepare</strong><small>Checklist before you depart, {prepDone} of {PREP_CHECKLIST.length} done</small></span><ChevronRight className="nl-chev"/></button>
           <button type="button" onClick={() => go("duas")}><BookOpen className="np-learn-ic"/><span><strong>Duas</strong><small>Every du'a for the journey</small></span><ChevronRight className="nl-chev"/></button>
-          <button type="button" onClick={() => go("learn")}><Compass className="np-learn-ic"/><span><strong>Learn</strong><small>Women, Madinah, what is not from the Sunnah</small></span><ChevronRight className="nl-chev"/></button>
+          <button type="button" onClick={() => go("learn")}><Compass className="np-learn-ic"/><span><strong>Learn</strong><small>Women, Madinah and innovations</small></span><ChevronRight className="nl-chev"/></button>
         </section>
       </div>
     </>}
