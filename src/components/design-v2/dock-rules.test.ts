@@ -6,7 +6,6 @@ test("each destination owns its selected tab, including trailing-slash deep link
     expect(dockTab(tab.to)).toBe(index);
     expect(dockTab(`${tab.to}/`)).toBe(index);
   });
-  expect(dockTab("/app/morning")).toBeNull();
   expect(dockTab("/app/settings")).toBeNull();
 });
 test("the active slot is 87px and the others evenly fill the same bar without overlap", () => {
@@ -30,4 +29,6 @@ test("the active slot is 87px and the others evenly fill the same bar without ov
   expect(dockTab("/app/ruqyah")).toBe(3);
   expect(dockTab("/app/hajj")).toBe(3);
   expect(dockTab("/app/fasting")).toBe(3);
+  expect(dockTab("/app/morning")).toBe(0);
+  expect(dockTab("/app/evening")).toBe(0);
 });

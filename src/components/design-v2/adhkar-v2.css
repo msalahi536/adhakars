@@ -1,0 +1,48 @@
+/* New-design Morning and Evening Adhkar (dark), from the owner's mockup (393x852 pt): quiet header
+   ("Fajr to sunrise · 6 of 22"), one focal glass card filling the space (Arabic, divider, full transliteration
+   and translation scrolling inside with a fade), a footer with the source pill, a 40pt speaker and a 96pt
+   counter, then the dot selector (hold and slide to move fast). */
+.na-page { --na-accent: #a9b7bf; display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(6 * var(--u)); }
+.na-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.na-head { flex: none; }
+.na-head .nl-subtitle { margin-top: calc(2 * var(--u)); }
+.na-page .adhkar-card-stage { margin-top: calc(18 * var(--u)); overflow: visible; }
+
+.na-page .dhikr-card.na-card { border: 0 !important; border-radius: calc(26 * var(--u)); background: var(--new-home-card) !important; box-shadow: var(--new-home-shadow) !important; color: var(--new-home-ink); }
+.na-page .na-card .adhkar-card-footer { background: transparent !important; }
+.na-scroll { padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); }
+.na-card .adhkar-arabic { margin: 0 0 calc(4 * var(--u)); color: var(--new-home-ink); text-align: center; line-height: 1.9; }
+.na-card .adhkar-divider { color: rgb(169 183 191 / .55); opacity: 1; margin: calc(8 * var(--u)) auto calc(14 * var(--u)); }
+.na-card .adhkar-divider span { background: rgb(255 255 255 / .12); }
+.na-card .adhkar-transliteration { margin-bottom: calc(12 * var(--u)); color: var(--dv-secondary, #a2acb6); font-family: var(--font-new-home); font-size: calc(13.5 * var(--u)); line-height: 1.55; text-align: center; }
+.na-card .adhkar-translation { color: var(--new-home-ink); font-family: var(--font-new-home); font-size: calc(14.5 * var(--u)); line-height: 1.55; text-align: center; }
+.na-card .label-caps { color: var(--dv-tertiary, #8d96a1); }
+.na-card .na-fade { height: calc(44 * var(--u)); background: linear-gradient(to bottom, rgb(23 32 42 / 0), rgb(23 32 42 / .96)); border-radius: 0; }
+
+.na-card .na-foot { align-items: center !important; gap: calc(10 * var(--u)); margin: 0; padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); box-shadow: 0 -1px 0 rgb(255 255 255 / .06); }
+.na-card .adhkar-source-column { padding-right: 0 !important; margin: 0; }
+.na-card .adhkar-source-column::after { display: none !important; }
+html .na-page .dhikr-card .adhkar-source-badge { height: calc(26 * var(--u)); min-height: 0; padding: 0 calc(10 * var(--u)); border: 0; border-radius: 999px; background: rgb(255 255 255 / .06) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); color: var(--dv-secondary, #a2acb6) !important; font: 500 calc(11.5 * var(--u)) / 1 var(--font-new-home); }
+.na-listen { flex: none; }
+.na-listen button { background: rgb(255 255 255 / .07) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .07); color: var(--new-home-ink) !important; }
+.na-listen .rec-eq i { background: var(--new-home-ink); }
+
+.na-card .adhkar-repeat-counter { --accent: var(--na-accent); --ring-track: rgb(255 255 255 / .1); border-radius: 50%; background: rgb(255 255 255 / .035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); -webkit-tap-highlight-color: transparent; }
+.na-card .adhkar-counter-value { color: var(--new-home-ink); font: 400 calc(32 * var(--u)) / 1 var(--font-new-home); }
+.na-card .adhkar-counter-target { margin-top: calc(3 * var(--u)); color: var(--dv-secondary, #a2acb6); font: 500 calc(12 * var(--u)) / 1 var(--font-new-home); opacity: 1; }
+.na-card .adhkar-complete-check { color: var(--new-home-ink); width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+.na-card .adhkar-repeat-counter.is-completing { box-shadow: 0 0 0 calc(6 * var(--u)) rgb(169 183 191 / .14), 0 0 28px rgb(169 183 191 / .35); }
+
+/* Dots: hold and slide to move fast (one-time hint highlights the selector) */
+.na-page .adhkar-pagination-row { height: auto; min-height: 0; margin-top: calc(14 * var(--u)); padding: 0 0 calc(2 * var(--u)); }
+.na-page .adhkar-pagination { --dot-inactive: rgb(255 255 255 / .2); --dot-active: #f4f8fb; max-width: calc(353 * var(--u)); border: 0; background: none; }
+.na-page .adhkar-pagination.is-scrubbing, .na-page .adhkar-pagination.is-hinting { background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(169 183 191 / .35); }
+.na-page .adhkar-pagination-dots { gap: calc(5 * var(--u)); }
+.na-page .adhkar-pagination-dots span { width: calc(6 * var(--u)); flex-basis: calc(6 * var(--u)); }
+.na-page .adhkar-pagination-dots span::after { width: calc(6 * var(--u)); height: calc(6 * var(--u)); background: rgb(255 255 255 / .22) !important; }
+.na-page .adhkar-pagination-dots span.is-active::after { width: calc(18 * var(--u)); height: calc(6 * var(--u)); border-radius: 999px; background: #f4f8fb !important; }
+.na-page .adhkar-pagination-hint { border: 0; border-radius: calc(12 * var(--u)); background: #1c2531; box-shadow: inset 0 0 0 1px rgb(169 183 191 / .3), 0 14px 30px -10px rgb(0 0 0 / .7); color: var(--new-home-ink); font-family: var(--font-new-home); }
+.na-page .adhkar-pagination-hint::after, .na-page .adhkar-pagination-hint::before { background: rgb(169 183 191 / .6); }
+.na-swipe-hint { margin: calc(2 * var(--u)) 0 0; text-align: center; font-size: calc(12 * var(--u)); color: var(--dv-tertiary, #8d96a1); animation: na-hint 3.2s ease-in-out infinite; }
+@keyframes na-hint { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .na-swipe-hint { animation: none; } }

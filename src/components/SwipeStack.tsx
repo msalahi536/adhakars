@@ -23,6 +23,8 @@ type Props = {
   onEditItem?: (id: string) => void;
   onDeleteItem?: (id: string) => void;
   dailyLayout?: boolean;
+  /** New design (dark): the page draws its own header from the index; no index row, a full-height card. */
+  dv?: { header: (index: number, total: number) => React.ReactNode };
 };
 
 type Phase = "idle" | "out-left" | "out-right" | "in-left" | "in-right";
@@ -31,6 +33,7 @@ const OUT_MS = 280;
 const IN_MS = 320;
 
 const HINT_KEY = "adhkar:hint-pagination-v2";
+const SWIPE_HINT_KEY = "adhkar:hint-swipe-dv";
 
 const readPersistedIdx = (key?: string): number => {
   if (!key || typeof window === "undefined") return 0;
@@ -39,7 +42,7 @@ const readPersistedIdx = (key?: string): number => {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 };
 
-export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, finishCta, onFinishNav, onAddItem, onEditItem, onDeleteItem, dailyLayout = false }: Props) {
+export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, finishCta, onFinishNav, onAddItem, onEditItem, onDeleteItem, dailyLayout = false, dv }: Props) {
   const navigate = useNavigate();
   const [idx, setIdxState] = useState(0);
   const setIdx = (updater: number | ((i: number) => number)) => {
@@ -66,6 +69,10 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
   const axisLocked = useRef<null | "x" | "y">(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const prevCompleteRef = useRef(false);
+  // New design: "Swipe for the next dhikr" shows until the first move, once per device.
+  const [swipeHint, setSwipeHint] = useState(false);
+  useEffect(() => { try { if (dv && localStorage.getItem(SWIPE_HINT_KEY) !== "1") setSwipeHint(true); } catch { /* ignore */ } }, [dv]);
+  const dismissSwipeHint = () => { setSwipeHint(false); try { if (dv) localStorage.setItem(SWIPE_HINT_KEY, "1"); } catch { /* ignore */ } };
 
   // Reset ONLY when persistKey changes (e.g. switching prayer). Do NOT auto-advance or auto-restart.
   useEffect(() => {
@@ -93,6 +100,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
     if (dir === "next" && idx >= items.length - 1) return;
     if (dir === "prev" && idx <= 0) return;
     animating.current = true;
+    dismissSwipeHint();
     const generation = ++animationGeneration.current;
     destinationRef.current = destination ?? idx + (dir === "next" ? 1 : -1);
     setInstantArrow(false);
@@ -154,6 +162,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
   };
   const scrubTo = (i: number) => {
     if (animating.current || i === idx) return;
+    dismissSwipeHint();
     triggerHaptic("light");
     setDragOffset(0);
     setPhase("idle");
@@ -360,8 +369,9 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
 
   return (
     <RecitationPlaylistContext.Provider value={playlist}>
-    <div className={`flex flex-1 flex-col overflow-hidden ${dailyLayout ? "daily-swipe-stack" : ""}`}>
-      <div className={`adhkar-index-row mb-1 flex min-h-9 items-center justify-center gap-2 px-4 ${dailyLayout ? "adhkar-index-row--paged" : ""}`}>
+    <div className={`flex flex-1 flex-col overflow-hidden ${dailyLayout ? "daily-swipe-stack" : ""} ${dv ? "na-stack" : ""}`}>
+      {dv && dv.header(idx, items.length)}
+      {!dv && <div className={`adhkar-index-row mb-1 flex min-h-9 items-center justify-center gap-2 px-4 ${dailyLayout ? "adhkar-index-row--paged" : ""}`}>
         {dailyLayout && (
           <Button
             variant="ghost"
@@ -454,7 +464,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
             <Trash2 size={12} /> {!dailyLayout && "Delete"}
           </button>
         )}
-      </div>
+      </div>}
 
 
       <div
@@ -464,7 +474,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
       >
         {current && (
           <div
-            className={dailyLayout ? "adhkar-card-motion w-full" : "h-full w-full"}
+            className={dailyLayout && !dv ? "adhkar-card-motion w-full" : "h-full w-full"}
             style={{ transform, opacity, transition, willChange: "transform, opacity" }}
           >
             {currentDhikr ? (
@@ -479,6 +489,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
                 specialLabel={current.specialLabel}
                 isPersonalDua={current.isPersonalDua}
                 referenceLayout={dailyLayout}
+                variant={dv ? "dv" : undefined}
               />
             ) : (
               <TasbeehComboCard
@@ -517,7 +528,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
 
 
 
-      {dailyLayout ? (
+      {dailyLayout ? (<>
         <Pagination
           hideArrows
           total={items.length}
@@ -527,7 +538,8 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
           onNext={goNext}
           onScrub={scrubTo}
         />
-      ) : <div className="mt-2 flex items-center justify-center px-6">
+        {dv && swipeHint && <p className="na-swipe-hint" role="status">Swipe for the next dhikr</p>}
+      </>) : <div className="mt-2 flex items-center justify-center px-6">
         <button
           onClick={goPrev}
           disabled={idx === 0}

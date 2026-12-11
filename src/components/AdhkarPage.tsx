@@ -6,6 +6,8 @@ import type { SalahItem } from "@/data/salah";
 import { isItemComplete } from "@/data/salah";
 import { markAdhkarOpened } from "@/lib/smart-notifications";
 import { getCounts, setCount, clearCounts, bumpLifetime, type LifetimeCategory } from "@/lib/storage";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewAdhkarHeader, NewAdhkarShell } from "@/components/design-v2/NewAdhkar";
 
 type Props = {
   storageKey: string; // e.g. "morning", "evening", "salah_fajr"
@@ -97,6 +99,25 @@ export function AdhkarPage({
   });
 
   const dailyLayout = dailyLayoutProp ?? ["morning", "evening", "sleep", "wake"].includes(storageKey);
+  const design = useDesignV2();
+
+  // New design (dark): morning and evening get the focal-card page; counts, audio and auto-advance are unchanged.
+  if (design.enabled && (storageKey === "morning" || storageKey === "evening")) {
+    const kind = storageKey;
+    return (
+      <NewAdhkarShell>
+        <SwipeStack
+          items={items}
+          counts={counts}
+          onIncrement={inc}
+          onReset={() => { clearCounts(storageKey); setCounts({}); }}
+          persistKey={storageKey}
+          dailyLayout
+          dv={{ header: (index, total) => <NewAdhkarHeader kind={kind} title={title} index={index} total={total} completed={completed} /> }}
+        />
+      </NewAdhkarShell>
+    );
+  }
 
   return (
     <>
