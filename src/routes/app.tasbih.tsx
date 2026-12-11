@@ -6,6 +6,8 @@ import { triggerHaptic } from "@/lib/theme";
 import { bumpLifetime } from "@/lib/storage";
 import { ProgressRing } from "@/components/ProgressRing";
 import { syncTasbihToWidget } from "@/lib/native-bridge";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewTasbih } from "@/components/design-v2/NewTasbih";
 
 export const Route = createFileRoute("/app/tasbih")({
   head: () => ({
@@ -26,6 +28,8 @@ const MILESTONES: Milestone[] = [33, 99, 100, 0];
 const STORAGE = "adhkar:tasbih";
 
 function Tasbih() {
+  const design = useDesignV2();
+  const [dhikr, setDhikr] = useState(0);
   const [total, setTotal] = useState(0);
   const [milestone, setMilestone] = useState<Milestone>(33);
   const [flash, setFlash] = useState(false);
@@ -41,6 +45,7 @@ function Tasbih() {
       const s = JSON.parse(localStorage.getItem(STORAGE) || "{}");
       if (typeof s.total === "number") setTotal(s.total);
       if (typeof s.milestone === "number") setMilestone(s.milestone as Milestone);
+      if (typeof s.dhikr === "number") setDhikr(s.dhikr);
     } catch {
       // Ignore malformed saved tasbih state.
     }
@@ -49,10 +54,10 @@ function Tasbih() {
 
   useEffect(() => {
     if (!loaded) return;
-    localStorage.setItem(STORAGE, JSON.stringify({ total, milestone }));
+    localStorage.setItem(STORAGE, JSON.stringify({ total, milestone, dhikr }));
     // Keep the home screen widget in sync on every change (load, tap, undo, reset, target switch).
     void syncTasbihToWidget(total, milestone);
-  }, [total, milestone, loaded]);
+  }, [total, milestone, dhikr, loaded]);
 
   const hasMilestone = milestone > 0;
   const cycleNum = hasMilestone ? Math.floor(total / milestone) + 1 : 1;
@@ -98,6 +103,59 @@ function Tasbih() {
     setConfirmReset(false);
     showToast("Count reset");
   };
+
+  const overlays = (
+      <>
+        {toast && (
+          <div
+            className="pop-in fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-[12px] px-4 py-2 text-sm font-semibold shadow-lg"
+            style={{ background: "var(--accent)", color: "var(--accent-foreground)" }}
+          >
+            {toast}
+          </div>
+        )}
+
+        {confirmReset && (
+          <div
+            className="tasbih-confirm-overlay"
+            onClick={() => setConfirmReset(false)}
+          >
+            <div
+              className="tasbih-confirm pop-in"
+              role="alertdialog"
+              aria-label="reset counter confirmation"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="tasbih-confirm-title">Reset counter?</p>
+              <p className="tasbih-confirm-sub">
+                Are you sure you want to reset? Your current count will be cleared.
+              </p>
+              <div className="tasbih-confirm-actions">
+                <button
+                  className="tasbih-confirm-btn ghost"
+                  onClick={() => setConfirmReset(false)}
+                >
+                  Cancel
+                </button>
+                <button className="tasbih-confirm-btn solid" onClick={doReset}>
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+  );
+
+  if (design.enabled) {
+    return <NewTasbih total={total} milestone={milestone} milestones={MILESTONES} dhikr={dhikr}
+      onDhikr={(i) => { setDhikr(i); triggerHaptic("light"); }}
+      onTap={tap}
+      onUndo={() => { triggerHaptic("heavy"); setTotal((n) => Math.max(0, n - 1)); }}
+      onReset={() => { triggerHaptic("light"); setConfirmReset(true); }}
+      onMilestone={(m) => { setMilestone(m as Milestone); triggerHaptic("light"); }}
+      overlay={overlays}/>;
+  }
 
   return (
     <>
@@ -201,44 +259,7 @@ function Tasbih() {
           </div>
         </div>
 
-        {toast && (
-          <div
-            className="pop-in fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-[12px] px-4 py-2 text-sm font-semibold shadow-lg"
-            style={{ background: "var(--accent)", color: "var(--accent-foreground)" }}
-          >
-            {toast}
-          </div>
-        )}
-
-        {confirmReset && (
-          <div
-            className="tasbih-confirm-overlay"
-            onClick={() => setConfirmReset(false)}
-          >
-            <div
-              className="tasbih-confirm pop-in"
-              role="alertdialog"
-              aria-label="reset counter confirmation"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p className="tasbih-confirm-title">Reset counter?</p>
-              <p className="tasbih-confirm-sub">
-                Are you sure you want to reset? Your current count will be cleared.
-              </p>
-              <div className="tasbih-confirm-actions">
-                <button
-                  className="tasbih-confirm-btn ghost"
-                  onClick={() => setConfirmReset(false)}
-                >
-                  Cancel
-                </button>
-                <button className="tasbih-confirm-btn solid" onClick={doReset}>
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {overlays}
       </main>
     </>
   );
