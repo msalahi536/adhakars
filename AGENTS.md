@@ -39,7 +39,7 @@
 - Android prayer location uses `navigator.geolocation`, persists the fix for offline use, and every adhan schedule derives from the selected prayer source for that saved coordinate.
 - More keeps its feature tools first; detailed consistency and lifetime statistics open from one compact summary so they never obscure feature discovery.
 
-- App launch has no onboarding or guided tour; release notices use a versioned acknowledgment and bounded release window without resetting appearance or progress.
+- The new design (design_v2) has a launch screen (`NewLaunch.tsx`) and a once-per-device first-launch onboarding (`NewOnboarding.tsx`, `husn:onboarded`): Welcome with Terms/Privacy agreement, a real on-device recite step feeding today's tajweed tally, name, Salah setup (location or typed city, adhan on/off; it claims the one-time Salah location/adhan questions). The classic app still has no onboarding. Release notices use a versioned acknowledgment and bounded release window without resetting appearance or progress.
 - Adhan consent is asked once (persisted) on the first location-less Salah visit or first notification grant, before location; "Yes" enables all prayers then asks location.
 - Salah owns the once-per-install automatic location request; app launch, Settings entry, and widget synchronization only read saved coordinates so permissions never stack on launch.
 - Explicit rating actions synchronously open the store review page, not the native review popup, which Apple can silently suppress.

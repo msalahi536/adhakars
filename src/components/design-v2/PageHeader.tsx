@@ -12,7 +12,9 @@ function useHeaderName() {
   const [name, setName] = useState("");
   useEffect(() => {
     let alive = true;
-    setName(firstName(readTajweedProfile()?.name));
+    let onboardingName = "";
+    try { onboardingName = localStorage.getItem("husn:name") ?? ""; } catch { /* storage blocked */ }
+    setName(firstName(onboardingName) || firstName(readTajweedProfile()?.name));
     void supabase.auth.getUser().then(({ data }) => {
       const full = data.user?.user_metadata?.["full_name"] ?? data.user?.user_metadata?.["name"];
       if (alive && firstName(full)) setName(firstName(full));
