@@ -26,7 +26,7 @@
 .nm-tile:active { transform: scale(.97); }
 .nm-tile strong { position: absolute; left: calc(13.5 * var(--nm-unit)); right: calc(8 * var(--nm-unit)); top: calc(58.7 * var(--nm-unit)); font-size: calc(14.5 * var(--nm-unit)); line-height: calc(20 * var(--nm-unit)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nm-tile small { position: absolute; left: calc(13.5 * var(--nm-unit)); right: calc(4 * var(--nm-unit)); top: calc(75.7 * var(--nm-unit)); font-size: calc(10.5 * var(--nm-unit)); line-height: calc(15 * var(--nm-unit)); color: #858f99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nm-icon { position: absolute; left: calc(13 * var(--nm-unit)); top: calc(15 * var(--nm-unit)); display: grid; place-items: center; width: calc(28 * var(--nm-unit)); height: calc(28 * var(--nm-unit)); color: #8d9ea6; }
+.nm-icon { position: absolute; left: calc(13 * var(--nm-unit)); top: calc(15 * var(--nm-unit)); display: grid; place-items: center; width: calc(28 * var(--nm-unit)); height: calc(28 * var(--nm-unit)); border-radius: 0; background: none; box-shadow: none; color: #8d9ea6; }
 .nm-icon svg { width: calc(27 * var(--nm-unit)); height: calc(27 * var(--nm-unit)); stroke-width: 1.5; }
 .nm-beta { position: absolute; top: calc(10 * var(--nm-unit)); right: calc(10 * var(--nm-unit)); padding: calc(2 * var(--nm-unit)) calc(8 * var(--nm-unit)); border-radius: 999px; background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: var(--dv-secondary, #a2acb6); font-size: calc(10.5 * var(--nm-unit)); line-height: calc(14 * var(--nm-unit)); font-weight: 600; }
 .new-more :focus-visible { outline: 2px solid #8d9ea6; outline-offset: 3px; }
