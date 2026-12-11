@@ -13,7 +13,7 @@ const MoreIcon: Record<MoreTool["key"], () => ReactElement> = {
   arabic: () => <svg {...line}><text x="12" y="17" textAnchor="middle" fontSize="17" fontFamily="'Amiri','Scheherazade New',serif" fill="currentColor" stroke="none">ع</text></svg>,
   hadith: () => <ScrollText strokeWidth={1.5}/>,
   tafsir: () => <svg {...line}><path d="M4 19.5V5a1.5 1.5 0 0 1 1.5-1.5H17A1.5 1.5 0 0 1 18.5 5v5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H11"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H11"/><circle cx="16.5" cy="16" r="3"/><path d="m18.7 18.2 2.3 2.3"/></svg>,
-  duas: () => <svg {...line}><path d="M12 4.5c-.9 0-1.6.7-1.6 1.6v6.2l-2.8 3.1a2.2 2.2 0 0 0-.3 2.4L8.6 20H12"/><path d="M12 4.5c.9 0 1.6.7 1.6 1.6v6.2l2.8 3.1a2.2 2.2 0 0 1 .3 2.4L15.4 20H12"/><path d="M12 4.5V20M5.5 10.5 4 12M18.5 10.5 20 12"/></svg>,
+  duas: () => <svg {...line}><path d="M9.5 20.5c-2.4-.6-4-2.6-4-5.1V9.2c0-.8.6-1.4 1.3-1.4s1.3.6 1.3 1.4v3.4"/><path d="M8.1 12.6V5c0-.8.6-1.4 1.3-1.4.8 0 1.4.6 1.4 1.4v8.2"/><path d="M14.5 20.5c2.4-.6 4-2.6 4-5.1V9.2c0-.8-.6-1.4-1.3-1.4s-1.3.6-1.3 1.4v3.4"/><path d="M15.9 12.6V5c0-.8-.6-1.4-1.3-1.4-.8 0-1.4.6-1.4 1.4v8.2"/><path d="M10.8 13.2c0 1.3.5 2.4 1.2 3.1.7-.7 1.2-1.8 1.2-3.1"/></svg>,
   tasbih: () => <svg {...line}><circle cx="12" cy="4.5" r="1.4"/><circle cx="16.6" cy="6.4" r="1.4"/><circle cx="18.5" cy="11" r="1.4"/><circle cx="16.6" cy="15.6" r="1.4"/><circle cx="7.4" cy="6.4" r="1.4"/><circle cx="5.5" cy="11" r="1.4"/><circle cx="7.4" cy="15.6" r="1.4"/><path d="M12 17.5v2"/><path d="M10.6 21h2.8"/></svg>,
   qibla: () => <Compass strokeWidth={1.5}/>,
   fasting: () => <Moon strokeWidth={1.5}/>,
