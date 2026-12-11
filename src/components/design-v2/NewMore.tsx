@@ -1,12 +1,30 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactElement } from "react";
 import { HomeSky } from "@/components/home/HomeSky";
 import { SunnahOfTheDay } from "@/components/SunnahOfTheDay";
 import { PageHeader } from "./PageHeader";
-import { MoreGlyph } from "./more-icons";
+import { BookOpen, Box, Compass, Droplet, Moon, MoonStar, ScrollText, Shield } from "lucide-react";
 import "./new-more.css";
 
+const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+/** Thin slate line icons, one consistent set (lucide where it has the shape, drawn here where it does not). */
+const MoreIcon: Record<MoreTool["key"], () => ReactElement> = {
+  hifz: () => <BookOpen strokeWidth={1.5}/>,
+  arabic: () => <svg {...line}><text x="12" y="17" textAnchor="middle" fontSize="17" fontFamily="'Amiri','Scheherazade New',serif" fill="currentColor" stroke="none">ع</text></svg>,
+  hadith: () => <ScrollText strokeWidth={1.5}/>,
+  tafsir: () => <svg {...line}><path d="M4 19.5V5a1.5 1.5 0 0 1 1.5-1.5H17A1.5 1.5 0 0 1 18.5 5v5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H11"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H11"/><circle cx="16.5" cy="16" r="3"/><path d="m18.7 18.2 2.3 2.3"/></svg>,
+  duas: () => <svg {...line}><path d="M12 4.5c-.9 0-1.6.7-1.6 1.6v6.2l-2.8 3.1a2.2 2.2 0 0 0-.3 2.4L8.6 20H12"/><path d="M12 4.5c.9 0 1.6.7 1.6 1.6v6.2l2.8 3.1a2.2 2.2 0 0 1 .3 2.4L15.4 20H12"/><path d="M12 4.5V20M5.5 10.5 4 12M18.5 10.5 20 12"/></svg>,
+  tasbih: () => <svg {...line}><circle cx="12" cy="4.5" r="1.4"/><circle cx="16.6" cy="6.4" r="1.4"/><circle cx="18.5" cy="11" r="1.4"/><circle cx="16.6" cy="15.6" r="1.4"/><circle cx="7.4" cy="6.4" r="1.4"/><circle cx="5.5" cy="11" r="1.4"/><circle cx="7.4" cy="15.6" r="1.4"/><path d="M12 17.5v2"/><path d="M10.6 21h2.8"/></svg>,
+  qibla: () => <Compass strokeWidth={1.5}/>,
+  fasting: () => <Moon strokeWidth={1.5}/>,
+  sleep: () => <MoonStar strokeWidth={1.5}/>,
+  ruqyah: () => <Shield strokeWidth={1.5}/>,
+  hajj: () => <Box strokeWidth={1.5}/>,
+  period: () => <Droplet strokeWidth={1.5}/>,
+};
+
 type MoreTool = {
-  key: keyof typeof MoreGlyph;
+  key: "hifz" | "arabic" | "hadith" | "tafsir" | "duas" | "tasbih" | "qibla" | "fasting" | "sleep" | "ruqyah" | "hajj" | "period";
   to: "/app/hifz" | "/app/arabic" | "/app/hadith" | "/app/tafsir" | "/app/duas" | "/app/tasbih" | "/app/qibla" | "/app/fasting" | "/app/sleep" | "/app/ruqyah" | "/app/hajj" | "/app/period";
   name: string;
   caption: string;
@@ -28,16 +46,16 @@ export const MORE_TOOLS: MoreTool[] = [
   { key: "period", to: "/app/period", name: "Period", caption: "Private tracker" },
 ];
 
-/** New-design More: the Sunnah of the day as type on the sky, then every tool as an app-icon tile. */
+/** New-design More: the Sunnah of the day as type on the sky, then every tool as a glass tile with a thin slate line icon. */
 export function NewMore() {
   return <><HomeSky tone="quran"/><main className="new-more" data-testid="new-more">
     <PageHeader title="More"/>
     <SunnahOfTheDay variant="dv"/>
     <nav className="nm-grid" aria-label="Tools">
       {MORE_TOOLS.map(t => {
-        const Glyph = MoreGlyph[t.key];
+        const Glyph = MoreIcon[t.key];
         return <Link key={t.to} to={t.to} className="nm-tile">
-          <span className={`nm-icon nm-${t.key}`}><Glyph/></span>
+          <span className="nm-icon"><Glyph/></span>
           {t.beta && <span className="nm-beta">Beta</span>}
           <strong>{t.name}</strong>
           <small>{t.caption}</small>
