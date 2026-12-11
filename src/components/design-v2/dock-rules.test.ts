@@ -31,4 +31,5 @@ test("the active slot is 87px and the others evenly fill the same bar without ov
   expect(dockTab("/app/fasting")).toBe(3);
   expect(dockTab("/app/morning")).toBe(0);
   expect(dockTab("/app/evening")).toBe(0);
+  expect(dockTab("/app/sleep")).toBe(3);
 });

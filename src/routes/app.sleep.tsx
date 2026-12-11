@@ -7,6 +7,8 @@ import { sleepItems, wakeItems, type SleepMode } from "@/data/sleep";
 import { isItemComplete } from "@/data/salah";
 import { getCounts, setCount, clearCounts, bumpLifetime } from "@/lib/storage";
 import { applyThemeForRoute } from "@/lib/theme-store";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewAdhkarHeader, NewAdhkarShell, SleepWakeSwitch } from "@/components/design-v2/NewAdhkar";
 
 export const Route = createFileRoute("/app/sleep")({
   head: () => ({
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/app/sleep")({
 const MODE_KEY = "sleepMode";
 
 function Sleep() {
+  const design = useDesignV2();
   const [mode, setModeState] = useState<SleepMode>("sleep");
   const setMode = (m: SleepMode) => {
     if (typeof window !== "undefined") window.localStorage.setItem(MODE_KEY, m);
@@ -65,6 +68,28 @@ function Sleep() {
   useEffect(() => {
     applyThemeForRoute("/app/sleep", isSleep ? "sleep" : "wake");
   }, [isSleep]);
+
+  // New design (dark): same focal-card page as Morning and Evening; counts, audio, auto-advance unchanged.
+  if (design.enabled) {
+    return (
+      <NewAdhkarShell>
+        <SwipeStack
+          key={storageKey}
+          items={items}
+          counts={counts}
+          onIncrement={inc}
+          onReset={() => { clearCounts(storageKey); setCounts({}); }}
+          persistKey={storageKey}
+          dailyLayout
+          dv={{ header: (index, total) => (
+            <NewAdhkarHeader kind={mode} title={isSleep ? "Sleep Adhkar" : "Wake Adhkar"} index={index} total={total} completed={completed} back="/app/more">
+              <SleepWakeSwitch mode={mode} onChange={setMode}/>
+            </NewAdhkarHeader>
+          ) }}
+        />
+      </NewAdhkarShell>
+    );
+  }
 
   return (
     <>

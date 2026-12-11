@@ -58,3 +58,11 @@ html .na-page .dhikr-card .adhkar-source-badge { height: calc(26 * var(--u)); mi
 .na-swipe-hint { margin: calc(2 * var(--u)) 0 0; text-align: center; font-size: calc(12 * var(--u)); color: var(--dv-tertiary, #8d96a1); animation: na-hint 3.2s ease-in-out infinite; }
 @keyframes na-hint { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .na-swipe-hint { animation: none; } }
+
+/* Sleep / Wake switch in the header's top row */
+.na-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: calc(156 * var(--u)); height: calc(34 * var(--u)); padding: calc(2 * var(--u)); border-radius: 999px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+.na-switch > span { position: absolute; top: calc(2 * var(--u)); bottom: calc(2 * var(--u)); left: calc(2 * var(--u)); width: calc((100% - 4 * var(--u)) / 2); border-radius: 999px; background: rgb(255 255 255 / .15); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1); transform: translateX(calc(var(--i) * 100%)); transition: transform 240ms cubic-bezier(.3, .7, .2, 1); }
+.na-switch button { position: relative; border: 0; background: none; color: var(--dv-secondary, #a2acb6); font: 500 calc(13.5 * var(--u)) / 1 var(--font-new-home); cursor: pointer; }
+.na-switch button.is-on { color: var(--new-home-ink); font-weight: 600; }
+/* A dhikr's special instruction (e.g. lie on your right side) as a quiet glass line at the top of the card */
+.na-page .na-card > .rounded-full.text-center { margin: calc(14 * var(--u)) calc(16 * var(--u)) 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); background: rgb(141 158 166 / .16) !important; color: #dfe6ea; font-size: calc(12 * var(--u)); letter-spacing: 0; }
