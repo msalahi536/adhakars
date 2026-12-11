@@ -11,7 +11,7 @@ describe("new reader rules", () => {
     const ayat = judgedAyat([w("67:1:1", "correct"), w("67:12:1", "wrong"), w("67:13:1", "pending")]);
     expect(ayatRangeLabel(ayat)).toBe("1–12");
   });
-  test("unknown theme falls back to paper", () => { expect(dvMushafTheme("x")).toBe("paper"); expect(dvMushafTheme("night")).toBe("night"); });
+  test("no saved theme means Night; a saved Paper or White is kept", () => { expect(dvMushafTheme(null)).toBe("night"); expect(dvMushafTheme("x")).toBe("night"); expect(dvMushafTheme("paper")).toBe("paper"); expect(dvMushafTheme("white")).toBe("white"); });
   test("smooth is the default style and only printed opts out", () => {
     expect(dvMushafStyle(null)).toBe("smooth");
     expect(dvMushafStyle("nonsense")).toBe("smooth");

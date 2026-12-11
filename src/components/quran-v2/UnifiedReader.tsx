@@ -71,7 +71,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
   // long-press verse bar (design reader): the pressed ayah, where it sits, and the tafsir sheet
   const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
-  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("paper"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|"mistakes"|null>(null);
+  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("night"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|"mistakes"|null>(null);
   const [dvPractice,setDvPractice]=useState<{page:number;generation:number}|null>(null);
   const dvQariGeneration=useRef(0);
   useEffect(()=>()=>{dvQariGeneration.current++;},[]);
