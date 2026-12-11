@@ -45,7 +45,7 @@
 .ns-today > header span { font-size: calc(14 * var(--ns-unit)); color: var(--ns-muted); }
 .ns-rows { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; margin: 0 calc(-8 * var(--ns-unit)); padding: 0 calc(8 * var(--ns-unit)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .ns-row { flex: 0 0 auto; min-height: 0; padding: 0; height: calc(44.5 * var(--ns-unit)); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--ns-divider); }
-.ns-row:has(> small) { height: calc(61 * var(--ns-unit)); justify-content: flex-start; padding-top: calc(12 * var(--ns-unit)); }
+.ns-row:has(> small) { height: calc(61 * var(--ns-unit)); justify-content: center; padding-top: 0; padding-bottom: 0; }
 .ns-row-main button::before { content: ""; position: absolute; inset: -12px -14px; }
 .ns-row:last-child { border: 0; }
 .ns-row-main { display: flex; align-items: center; gap: calc(19 * var(--ns-unit)); font-size: calc(16 * var(--ns-unit)); line-height: calc(21 * var(--ns-unit)); }
@@ -85,6 +85,6 @@ html[data-theme="dark"] .new-salah, html.dark .new-salah { --ns-ink: var(--new-h
   .ns-action > svg:first-child { width: calc(18 * var(--ns-unit)); height: calc(18 * var(--ns-unit)); }
   .ns-today > header { height: calc(42 * var(--ns-unit)); }
   .ns-row { height: calc(37 * var(--ns-unit)); }
-  .ns-row:has(> small) { height: calc(50 * var(--ns-unit)); padding-top: calc(7 * var(--ns-unit)); }
+  .ns-row:has(> small) { height: calc(50 * var(--ns-unit)); }
   .ns-footer { height: calc(40 * var(--ns-unit)); }
 }
