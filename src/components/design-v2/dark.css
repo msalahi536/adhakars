@@ -217,3 +217,20 @@ html.dv-dark .dl-top button:first-child { border: 0; }
 /* Every page in the new design sits on the dark ground (no morning/evening photo backgrounds). */
 html.dv-dark .app-shell > .app-background { display: none; }
 html.dv-dark .app-shell { background: radial-gradient(85% 42% at 0% 4%, var(--dv-glow) 0%, rgb(30 40 53 / 0) 72%), var(--dv-ground); }
+
+/* Hadith details sheet (source pill on an adhkar card): calm dark glass, slate accents, no tinted gradients. */
+html.dv-dark .hadith-details-drawer {
+  --hadith-paper: #17212b; --hadith-ink: #f4f8fb; --hadith-tint: #a2acb6; --hadith-rim: rgb(255 255 255 / .08);
+  background: #17212b; border: 0; color: #f4f8fb; font-family: var(--font-new-home);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 30px 70px -20px rgb(0 0 0 / .85);
+}
+html.dv-dark .hadith-detail-section { background: rgb(255 255 255 / .04); border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); }
+html.dv-dark .hadith-section-label { color: #8d96a1; letter-spacing: .08em; }
+html.dv-dark .hadith-detail-text { color: #e6ebef; font-weight: 400; }
+html.dv-dark .hadith-detail-text:not(.arabic) { font-size: 14.5px; line-height: 1.6; }
+html.dv-dark .hadith-sheet-handle { background: rgb(255 255 255 / .18); }
+html.dv-dark :is(.hadith-icon-button, .hadith-row-pill) { background: rgb(255 255 255 / .06); color: #8d9ea6; filter: none; }
+html.dv-dark .hadith-row-pill { border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); color: #f4f8fb; }
+html.dv-dark .hadith-row-pill .hadith-detail-text { color: #f4f8fb; }
+html.dv-dark .hadith-source-icon { background: rgb(141 158 166 / .16); color: #c3ccd3; box-shadow: inset 0 0 0 1px rgb(169 183 191 / .22); }
+html.dv-dark body:has(.hadith-details-drawer) div[data-state].fixed.inset-0[class*="bg-black"] { background: rgb(0 0 0 / .55) !important; }
