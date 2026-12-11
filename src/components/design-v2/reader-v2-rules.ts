@@ -4,8 +4,9 @@ export const DV_MUSHAF_THEMES: { id: DvMushafTheme; label: string }[] = [
   { id: "paper", label: "Paper" }, { id: "white", label: "White" }, { id: "night", label: "Night" },
 ];
 export const DV_THEME_KEY = "design_v2:mushaf-theme";
+/** The new design is dark, so a reader who never picked a theme gets Night; a saved Paper or White is kept. */
 export function dvMushafTheme(raw: string | null | undefined): DvMushafTheme {
-  return raw === "white" || raw === "night" ? raw : "paper";
+  return raw === "white" || raw === "paper" ? raw : "night";
 }
 /** Mushaf text style: "smooth" sets each line as one Uthmanic-script run, "printed" keeps the QPC page fonts. */
 export type DvMushafStyle = "smooth" | "printed";
