@@ -33,8 +33,10 @@ const LEARN_ROWS: Record<string, { sub: string; Icon: typeof BookOpen }> = {
   duas: { sub: "Authentic supplications for relief and ease", Icon: HandHeart },
   earning: { sub: "Her reward is still being written", Icon: Leaf },
   ends: { sub: "A clear, step by step guide to ghusl", Icon: Droplet },
-  myths: { sub: "Common misconceptions and correct guidance", Icon: Shield },
+  myths: { sub: "Common misconceptions, corrected", Icon: Shield },
 };
+/** The three short daily acts shown before "See all". */
+const PREVIEW = ["morning", "dua", "salawat"];
 const LEARN_ORDER = ["framed", "pauses", "continues", "differ", "duas", "earning", "ends", "myths"];
 
 export function NewPeriod() {
@@ -149,7 +151,7 @@ function Checklist({ goLearn }: { goLearn: (id: string) => void }) {
   const [all, setAll] = useState(false);
   const [gratitude, setGratitude] = useState(false);
   const count = CHECK_ITEMS.filter(i => done.has(i.id)).length;
-  const items = all ? CHECK_ITEMS : CHECK_ITEMS.slice(0, 3);
+  const items = all ? CHECK_ITEMS : CHECK_ITEMS.filter(i => PREVIEW.includes(i.id));
   return <section className="np-card np-check">
     <h2>Stay close to Allah</h2>
     <p className="np-sub">{count} of {CHECK_ITEMS.length} today</p>
