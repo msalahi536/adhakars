@@ -14,7 +14,7 @@
 
 .na-page .dhikr-card.na-card { border: 0 !important; border-radius: calc(26 * var(--u)); background: var(--new-home-card) !important; box-shadow: var(--new-home-shadow) !important; color: var(--new-home-ink); }
 .na-page .na-card .adhkar-card-footer { background: transparent !important; }
-.na-scroll { padding: calc(22 * var(--u)) calc(16 * var(--u)) calc(48 * var(--u)); }
+.na-scroll { padding: calc(22 * var(--u)) calc(16 * var(--u)) calc(88 * var(--u)); }
 .na-page .na-card .adhkar-arabic, .na-page .na-card .adhkar-arabic.is-large { margin: 0; color: var(--new-home-ink); text-align: right; font-size: calc(21 * var(--u)) !important; line-height: 1.85; }
 .na-page .na-card .adhkar-arabic.is-large { font-size: calc(25 * var(--u)) !important; }
 /* A plain hairline between the Arabic and the English, as in the mockup. */
@@ -25,7 +25,7 @@
 .na-card .label-caps { color: var(--dv-tertiary, #8d96a1); }
 /* Soft fade: mask the text itself instead of laying a coloured band over the glass. */
 .na-page .na-card .na-fade { display: none; }
-.na-page .na-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 64px), transparent 100%); }
+.na-page .na-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 120px), rgb(0 0 0 / .72) calc(100% - 84px), rgb(0 0 0 / .38) calc(100% - 48px), rgb(0 0 0 / .12) calc(100% - 18px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 120px), rgb(0 0 0 / .72) calc(100% - 84px), rgb(0 0 0 / .38) calc(100% - 48px), rgb(0 0 0 / .12) calc(100% - 18px), transparent 100%); }
 
 .na-card .na-foot { align-items: flex-end !important; gap: calc(10 * var(--u)); margin: 0; padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); }
 .na-card .na-foot .adhkar-source-column { gap: calc(8 * var(--u)); align-items: flex-start; }
@@ -49,6 +49,9 @@ html .na-page .dhikr-card .adhkar-source-badge { height: calc(26 * var(--u)); mi
 .na-page .adhkar-pagination-dots { gap: calc(5 * var(--u)); }
 .na-page .adhkar-pagination-dots span { width: calc(6 * var(--u)); flex-basis: calc(6 * var(--u)); }
 .na-page .adhkar-pagination-dots span::after { width: calc(6 * var(--u)); height: calc(6 * var(--u)); background: rgb(255 255 255 / .22) !important; }
+/* The active dot is a wider pill and its slot widens with it, so the neighbours move aside. */
+.na-page .adhkar-pagination-dots span { transition: width 220ms ease, flex-basis 220ms ease; }
+.na-page .adhkar-pagination-dots span.is-active { width: calc(18 * var(--u)); flex-basis: calc(18 * var(--u)); }
 .na-page .adhkar-pagination-dots span.is-active::after { width: calc(18 * var(--u)); height: calc(6 * var(--u)); border-radius: 999px; background: #f4f8fb !important; }
 .na-page .adhkar-pagination-hint { border: 0; border-radius: calc(12 * var(--u)); background: #1c2531; box-shadow: inset 0 0 0 1px rgb(169 183 191 / .3), 0 14px 30px -10px rgb(0 0 0 / .7); color: var(--new-home-ink); font-family: var(--font-new-home); }
 .na-page .adhkar-pagination-hint::after, .na-page .adhkar-pagination-hint::before { background: rgb(169 183 191 / .6); }
