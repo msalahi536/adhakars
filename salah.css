@@ -68,3 +68,10 @@ html[data-theme="dark"] .new-salah, html.dark .new-salah { --ns-ink: var(--new-h
   .ns-today, .new-salah:has(.ns-location) .ns-today { flex: 0 0 min(220px,45%); }
 }
 @media (prefers-reduced-motion: reduce) { .ns-compass, .ns-action { transition: none; } }
+/* Short phones (SE / mini): shrink the hero so all five prayers stay visible. */
+@media (max-height: 740px) {
+  .ns-hero { padding: calc(4 * var(--ns-unit)) 0; }
+  .ns-countdown { font-size: calc(58 * var(--ns-unit)); line-height: calc(64 * var(--ns-unit)); }
+  .ns-row { min-height: calc(37 * var(--ns-unit)); }
+  .ns-action { height: calc(52 * var(--ns-unit)); }
+}
