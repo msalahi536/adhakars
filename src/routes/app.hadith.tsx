@@ -3,6 +3,8 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, BookOpen, ChevronRight, Clock, Feather, HandHeart, Heart, Home as HomeIcon, Landmark, Leaf, Moon, Search, Star, TreePalm, Users, X, Check, ChevronDown, ChevronLeft, Copy, SlidersHorizontal, User, FileText, type LucideIcon } from "lucide-react";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewHadithHome } from "@/components/design-v2/NewLibrary";
 import {
   getHadithBooks, getHadithChapters, getHadiths, translateIsnad, type Hadith,
 } from "@/lib/hadith.functions";
@@ -17,7 +19,7 @@ export const Route = createFileRoute("/app/hadith")({
     q: typeof s.q === "string" ? s.q : undefined,
     topic: typeof s.topic === "string" ? s.topic : undefined,
     page: typeof s.page === "number" ? s.page : undefined,
-    saved: s.saved === 1 ? 1 : undefined,
+    saved: s.saved === 1 || s.saved === 2 ? s.saved : undefined,
     h: typeof s.h === "number" && s.h >= 0 ? s.h : undefined,
   }),
   head: () => ({
@@ -62,6 +64,13 @@ const bookTone = (slug: string, name: string) =>
   (BOOK_TONES.find((t) => t.match.test(slug) || t.match.test(name))?.tone ?? "sage") as Tone;
 
 const SAVED_KEY = "adhkar:hadith:saved";
+const RECENT_KEY = "adhkar:hadith:recent";
+function readRecent(): Hadith[] {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; }
+}
+function pushRecent(h: Hadith) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify([h, ...readRecent().filter(x => x.id !== h.id)].slice(0, 40))); } catch { /* storage unavailable */ }
+}
 function readSaved(): Hadith[] {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; }
 }
@@ -98,7 +107,7 @@ function HadithLibrary() {
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   const savedApi = useSaved();
 
-  const view = search.saved ? "saved" : search.q ? "search" : search.chapter && search.book ? "chapter" : search.book ? "book" : "home";
+  const view = search.saved === 2 ? "recent" : search.saved ? "saved" : search.q ? "search" : search.chapter && search.book ? "chapter" : search.book ? "book" : "home";
   const books = useQuery({ queryKey: ["hadith-books"], queryFn: cached("books", 30 * DAY, () => getHadithBooks()), staleTime: Infinity });
   const bookName = books.data?.find((b) => b.bookSlug === search.book)?.bookName;
 
@@ -114,8 +123,11 @@ function HadithLibrary() {
     if (view === "search" && search.book) return void navigate({ search: { book: search.book } });
     return void navigate({ search: {} });
   };
-  const title = view === "saved" ? "Saved" : view === "search" ? (search.topic ?? `“${search.q}”`) : bookName ?? "Hadith Library";
+  const design = useDesignV2();
+  const recent = useMemo(() => (view === "recent" || view === "home" ? readRecent() : []), [view]);
+  const title = view === "recent" ? "Recent" : view === "saved" ? "Saved" : view === "search" ? (search.topic ?? `“${search.q}”`) : bookName ?? "Hadith Library";
 
+  if (design.enabled && view === "home") return <NewHadithHome text={text} setText={setText} onSubmit={submit} books={books.data} savedCount={savedApi.saved.length} recentCount={recent.length}/>;
   return (
     <>
       <header className="page-header relative overflow-hidden" style={{ background: "var(--grad-header)", color: "var(--header-fg)" }}>
@@ -143,6 +155,9 @@ function HadithLibrary() {
           {view === "book" && <Chapters book={search.book!} info={books.data?.find((b) => b.bookSlug === search.book)} />}
           {view === "search" && !search.topic && <Suggestions q={search.q ?? ""} books={books.data} />}
           {(view === "chapter" || view === "search") && <HadithList s={search} savedApi={savedApi} />}
+          {view === "recent" && (recent.length
+            ? <PreviewList terms={[]} filter="" setFilter={() => {}} busy={false} hideSearch items={recent} total={recent.length} label="Recent" savedApi={savedApi} />
+            : <Empty text="Hadith you open will appear here." />)}
           {view === "saved" && (savedApi.saved.length
             ? <PreviewList terms={[]} filter="" setFilter={() => {}} busy={false} hideSearch items={savedApi.saved} total={savedApi.saved.length} label="Saved" savedApi={savedApi} />
             : <Empty text="Tap the bookmark on any hadith to keep it here." />)}
@@ -460,6 +475,7 @@ function HadithDetail({ h, index, count, savedApi, onClose, onMove, terms }: {
 }) {
   const [narrOpen, setNarrOpen] = useState(false);
   useIsnad(h); // start loading English narrator names as soon as the hadith opens
+  useEffect(() => { pushRecent(h); }, [h.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [copiedEn, setCopiedEn] = useState(false);
   const copyEn = async () => { try { await navigator.clipboard.writeText(clean(h.hadithEnglish)); setCopiedEn(true); setTimeout(() => setCopiedEn(false), 1500); } catch { /* ignore */ } };
   const [copied, setCopied] = useState(false);

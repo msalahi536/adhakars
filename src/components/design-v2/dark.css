@@ -213,3 +213,7 @@ html.dv-dark .qh-sheet { background: var(--dv-sheet); color: var(--dv-ink); }
 /* Legacy popups inside the new design (Salah sheets, Sunnah sheet, dialogs) already follow the dark app tokens. */
 html.dv-dark .dl-art { background: var(--dv-glass); box-shadow: var(--dv-glass-shadow); }
 html.dv-dark .dl-top button:first-child { border: 0; }
+
+/* Every page in the new design sits on the dark ground (no morning/evening photo backgrounds). */
+html.dv-dark .app-shell > .app-background { display: none; }
+html.dv-dark .app-shell { background: radial-gradient(85% 42% at 0% 4%, var(--dv-glow) 0%, rgb(30 40 53 / 0) 72%), var(--dv-ground); }

@@ -6,9 +6,12 @@ export const DOCK_TABS = [
 ] as const;
 export const ACTIVE_SLOT = 87;
 export const INACTIVE_SLOT = (279 - 10 - ACTIVE_SLOT) / 3;
+/** Library pages opened from More keep the dock with More selected. */
+const MORE_PAGES = ["/app/hadith", "/app/tafsir"];
 export function dockTab(pathname: string): number | null {
   const path = pathname.replace(/\/$/, "");
   const index = DOCK_TABS.findIndex(tab => tab.to === path);
+  if (index < 0 && MORE_PAGES.includes(path)) return 3;
   return index < 0 ? null : index;
 }
 export function dockOffset(index: number) { return index * INACTIVE_SLOT; }

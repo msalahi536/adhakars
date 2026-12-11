@@ -6,6 +6,8 @@ import {
   Pause, Play, Search, Volume2, X, Hash,
 } from "lucide-react";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { NewTafsirHome } from "@/components/design-v2/NewLibrary";
 import { getChapters, getVerses, searchChapters, type Chapter } from "@/lib/quran";
 import {
   TAFSIR_BOOKS, findTafsirBook, getTafsir, getTafsirProgress, saveTafsirProgress, preferredTafsirBook, type TafsirProgress, type TafsirBook,
@@ -63,6 +65,17 @@ function TafsirLibrary() {
   };
   const step = (d: number) => surah && void navigate({ search: { ...sp, v: `${surah.id}:${n + d}` }, replace: true });
 
+  const design = useDesignV2();
+  const [libQ, setLibQ] = useState("");
+  const [lib, setLib] = useState<{ bookmarks: number; history: number; last: TafsirProgress | null }>({ bookmarks: 0, history: 0, last: null });
+  useEffect(() => { setLib({ bookmarks: getTafsirBookmarks().length, history: getTafsirHistory().length, last: getTafsirProgress() }); }, [view]);
+  if (design.enabled && view === "home") {
+    const last = lib.last;
+    const lastSurah = last ? chapters.data?.find((c) => c.id === Number(last.key.split(":")[0])) : undefined;
+    const resume = last && findTafsirBook(last.book) ? { book: last.book, s: Number(last.key.split(":")[0]), v: last.key, label: lastSurah ? `${lastSurah.name_simple} ${last.key.split(":")[1]}` : last.key } : null;
+    return <NewTafsirHome text={libQ} setText={setLibQ} books={TAFSIR_BOOKS} featured={POPULAR.map((id) => findTafsirBook(id)).filter((b): b is TafsirBook => !!b)}
+      bookmarks={lib.bookmarks} historyCount={lib.history} resume={resume} onLanguage={(lang) => void navigate({ search: { list: "lang", lang } })}/>;
+  }
   const listTitle = sp.list === "bookmarks" ? "Bookmarks" : sp.list === "history" ? "History" : sp.list === "lang" ? `${sp.lang} Tafsir` : "All Books";
   const eyebrow = view === "home" ? "Quran commentary" : view === "list" ? "Tafsir Library" : view === "verse" ? undefined : book?.name;
 
