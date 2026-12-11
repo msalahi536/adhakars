@@ -503,7 +503,7 @@ function Salah() {
         progress={cur}
         clockNotice={settings.location && clockChange ? <p className="salah-next-label salah-clock-change">Clocks go {clockChange.shiftMinutes > 0 ? "back" : "forward"} {Math.abs(clockChange.shiftMinutes)} min at {clockChangeLabel(clockChange)} tonight</p> : null}
         locationSetup={locationSetup}
-        month={<PrayerTimeline days={timelineDays} now={now} todayKey={todayKey} trigger={open => <button className="ns-month" onClick={open}>Month <ChevronRight size={14}/></button>}/>}
+        month={<PrayerTimeline days={timelineDays} now={now} todayKey={todayKey} trigger={open => <button className="ns-month" onClick={open}><span>Full prayer timeline</span><ChevronRight size={16}/></button>}/>}
         onLocation={() => { setCityError(null); setAdhanSettingsOpen(true); setCalculationOpen(true); }}
         onAdhkar={() => openAdhkar(prayer)}
         onAdhanSettings={() => setAdhanSettingsOpen(true)}

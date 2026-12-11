@@ -35,7 +35,10 @@ export function NewSalah(props: NewSalahProps) {
   const { settings, slots, nextSalah, now, countdown, loading, dismissed, progress, prayerLabel } = props;
   const sunrise = slots.find(slot => slot.id === "sunrise");
   const nextEnabled = !!nextSalah && nextSalah.id !== "sunrise" && settings.adhanEnabled && settings.perPrayer[nextSalah.id];
-  const BellIcon = dismissed || !nextEnabled ? BellOff : Bell;
+  const dotOn = !!settings.location && nextEnabled && !dismissed;
+  const [h = 0, m = 0, sec = 0] = countdown.split(":").map(n => Number(n) || 0);
+  const big = h > 0 ? `${h}h ${m}m` : `${m}m`;
+  const secs = `${sec}s`;
   return <><HomeSky tone="quran"/><main className="new-salah" data-testid="new-salah">
     <div className="ns-overview">
       <PageHeader title="Salah">
@@ -43,26 +46,25 @@ export function NewSalah(props: NewSalahProps) {
         <Link className="ns-compass" to="/app/qibla" aria-label="Qibla"><Compass size={22} strokeWidth={1.7}/></Link>
       </PageHeader>
       <section className="ns-hero" aria-label="Next prayer">
-        <p>{!settings.location ? "Fajr in:" : nextSalah ? `${nextSalah.label} in` : loading ? "Loading prayer times" : "No times yet"}</p>
-        <div className="ns-countdown" data-testid="salah-countdown">{countdown.replace(/^0(?=\d:)/, "")}</div>
-        <button className="ns-alert" onClick={props.onMuteNext} disabled={!nextSalah} aria-pressed={dismissed}>
-          <BellIcon size={15} strokeWidth={1.6} {...(BellIcon === Bell ? { fill: "currentColor" } : {})}/>
-          <span>{!settings.location ? "Sample countdown" : nextSalah ? `${formatMinutes(nextSalah.minutes)} · ${dismissed ? "Muted once" : nextEnabled ? "Adhan on" : "Adhan off"}` : "Waiting for prayer times"}</span>
+        <div className="ns-countdown" data-testid="salah-countdown" aria-label={`${big} ${secs}`}><span>{big}</span><small>{secs}</small></div>
+        <button className={`ns-until${dotOn ? " is-on" : ""}`} onClick={props.onMuteNext} disabled={!nextSalah} aria-pressed={dismissed} aria-label={nextSalah ? `${dismissed ? "Unmute" : "Mute"} the next adhan` : undefined}>
+          <i aria-hidden="true"/>
+          <span>{!settings.location ? "Sample countdown" : nextSalah ? `Until ${nextSalah.label} · ${formatMinutes(nextSalah.minutes)}${dismissed ? " · Muted" : ""}` : loading ? "Loading prayer times" : "Waiting for prayer times"}</span>
         </button>
         {props.clockNotice}
       </section>
       {!settings.location && <div className="ns-location">{props.locationSetup}</div>}
       <div className="ns-actions">
         <button className="ns-action" onClick={props.onAdhkar} aria-label={`Open after ${prayerLabel} adhkar`}>
-          <Beads/><span><strong>Adhkar</strong><small>{prayerLabel.length > 4 ? prayerLabel : `After ${prayerLabel}`} · {progress.done} of {progress.total}</small></span><ChevronRight size={12} strokeWidth={2}/>
+          <Beads/><ChevronRight className="ns-chev" size={14} strokeWidth={2}/><strong>After Salah Adhkar</strong><small>{progress.done} of {progress.total} completed</small>
         </button>
         <button className="ns-action" onClick={props.onAdhanSettings}>
-          <Bell size={22} fill="currentColor" strokeWidth={1.2}/><span><strong>Adhan Settings</strong><small>Sound &amp; alerts</small></span><ChevronRight size={12} strokeWidth={2}/>
+          <Bell size={22} strokeWidth={1.6}/><ChevronRight className="ns-chev" size={14} strokeWidth={2}/><strong>Adhan Settings</strong><small>Sound &amp; alerts</small>
         </button>
       </div>
     </div>
     <section className="ns-today" aria-label="Today's prayer times">
-      <header><h2>Today</h2>{props.month}</header>
+      <header><h2>Today’s prayers</h2><span>{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span></header>
       <div className="ns-rows">
         {SALAH_IDS.map(id => {
           const slot = slots.find(item => item.id === id);
@@ -73,12 +75,13 @@ export function NewSalah(props: NewSalahProps) {
           const Icon = enabled ? Bell : BellOff;
           return <div className={`ns-row${active ? " is-next" : ""}${past ? " is-past" : ""}`} key={id}>
             <div className="ns-row-main"><span>{PRAYER_LABELS[id]}</span><time>{shown ? formatMinutes(shown.minutes) : "--:--"}</time>
-              <button onClick={() => props.onPrayerEnabled(id, !enabled)} aria-label={`${enabled ? "Turn off" : "Turn on"} ${PRAYER_LABELS[id]} notification`} aria-pressed={enabled}><Icon size={17} strokeWidth={1.5} {...(enabled ? { fill: "currentColor" } : {})}/></button>
+              <button onClick={() => props.onPrayerEnabled(id, !enabled)} aria-label={`${enabled ? "Turn off" : "Turn on"} ${PRAYER_LABELS[id]} notification`} aria-pressed={enabled}><Icon size={18} strokeWidth={1.5} {...(enabled ? { fill: "currentColor", fillOpacity: 0.18 } : {})}/></button>
             </div>
             {id === "fajr" && <small>Sunrise {sunrise ? formatMinutes(sunrise.minutes) : "--:--"}</small>}
           </div>;
         })}
       </div>
+      <div className="ns-footer">{props.month}</div>
       {!settings.location && <p className="ns-times-note">Times appear once your location is set.</p>}
       {props.adhanError && <p className="ns-times-note" role="alert">{props.adhanError}</p>}
     </section>
