@@ -288,6 +288,61 @@ export const fetchDay = async (
   }
 };
 
+const monthMemo = new Map<string, DayTimes[]>();
+
+/**
+ * Every day of one month, for the full timetable. Uses the same source and settings as the day view
+ * (Al-Adhan's calendar endpoint, or the official JAKIM month); kept in memory only, never in the
+ * per-day cache, so alerts and widgets are untouched.
+ */
+export const fetchMonth = async (year: number, month: number, settings: PrayerSettings): Promise<DayTimes[] | null> => {
+  const loc = settings.location;
+  if (!loc) return null;
+  const memoKey = `${sig(settings)}|${year}-${month}`;
+  const hit = monthMemo.get(memoKey);
+  if (hit) return hit;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  let out: DayTimes[] = [];
+  if (settings.source === "jakim") {
+    const m = await fetchJakimMonth(new Date(year, month - 1, 1), loc.lat, loc.lng);
+    if (!m) return null;
+    out = m.prayers.map((row) => {
+      const timestamps: Record<PrayerId, number> = {
+        fajr: row.fajr * 1000, sunrise: row.syuruk * 1000, dhuhr: row.dhuhr * 1000,
+        asr: row.asr * 1000, maghrib: row.maghrib * 1000, isha: row.isha * 1000,
+      };
+      const times = Object.fromEntries(PRAYER_ORDER.map((id) => {
+        const at = new Date(timestamps[id]);
+        return [id, at.getHours() * 60 + at.getMinutes()];
+      })) as Record<PrayerId, number>;
+      return { key: `${year}-${pad(month)}-${pad(row.day)}`, times, timestamps };
+    });
+  } else {
+    const tz = deviceTimeZone();
+    const url =
+      `https://api.aladhan.com/v1/calendar/${year}/${month}` +
+      `?latitude=${loc.lat}&longitude=${loc.lng}` +
+      `&method=${settings.method}&school=${settings.hanafi ? 1 : 0}` +
+      (tz ? `&timezonestring=${encodeURIComponent(tz)}` : "");
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const json = (await res.json()) as { data?: { timings?: Record<string, string>; date?: { gregorian?: { day?: string } } }[] };
+      for (const d of json.data ?? []) {
+        const day = parseInt(d.date?.gregorian?.day ?? "", 10);
+        const times = d.timings ? buildTimes(d.timings) : null;
+        if (!day || !times) continue;
+        out.push({ key: `${year}-${pad(month)}-${pad(day)}`, times });
+      }
+    } catch {
+      return null;
+    }
+  }
+  if (!out.length) return null;
+  monthMemo.set(memoKey, out);
+  return out;
+};
+
 /**
  * Look a city up by name. The Al-Adhan address endpoint returns placeholder
  * coordinates for many queries, so we geocode with Open Meteo instead.

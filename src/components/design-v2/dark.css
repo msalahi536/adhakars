@@ -42,12 +42,12 @@ html.dv-dark {
   --new-home-active-ink: #ffffff;
   --new-home-active-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .1);
   --new-home-sage: #8d9ea6;
-  --new-home-gauge-ink: #8d9ea6;
+  --new-home-gauge-ink: #72a29c;
   --new-home-amber: #8d9ea6;
   --new-home-purple: #9c9cc6;
   --new-home-pink: #b39aa6;
   --new-home-adhkar-line: #c096a2;
-  --new-home-prayer-dot: #8d9ea6;
+  --new-home-prayer-dot: #e6a866;
   --new-home-prayer-dot-empty: rgb(255 255 255 / .16);
   --new-home-bar: #424866;
   --new-home-bar-max: #9690c6;
