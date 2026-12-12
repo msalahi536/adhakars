@@ -1,6 +1,6 @@
 export type LegalSection = { heading: string; body: string };
 
-export const LEGAL_UPDATED = "Last updated: November 1, 2026";
+export const LEGAL_UPDATED = "Last updated: December 11, 2026";
 
 export const PRIVACY_INTRO =
   "Sahih Al-Adhkar is designed to keep worship progress and sensitive health entries on your device. Some features contact external services, and information you choose to submit may be processed online. This notice explains those distinctions; it does not promise that every network request is anonymous.";
@@ -61,12 +61,16 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 ];
 
 export const TERMS_INTRO =
-  "Sahih Al-Adhkar is offered free of charge as a benefit to the community. By using the app or this website you agree to these terms. Please read them carefully, including the disclaimers and the limits on our liability.";
+  "Sahih Al-Adhkar is free to use. Strict mode, the full tajweed coach, will become an optional paid subscription starting in Ramadan; everything else in the app stays free. By using the app or this website you agree to these terms. Please read them carefully, including the disclaimers and the limits on our liability.";
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "THE APP",
-    body: "To the extent permitted by law, Sahih Al-Adhkar is provided free of charge, as is and as available, without express or implied warranties of accuracy, fitness for a particular purpose, uninterrupted availability or non-infringement. Mandatory warranties and statutory rights that cannot be excluded remain unaffected. It is offered as a benefit to the community and is not a substitute for scholarly guidance. For any ruling or religious question, please return to the people of knowledge.",
+    body: "To the extent permitted by law, Sahih Al-Adhkar is provided as is and as available, without express or implied warranties of accuracy, fitness for a particular purpose, uninterrupted availability or non-infringement. Mandatory warranties and statutory rights that cannot be excluded remain unaffected. It is offered as a benefit to the community and is not a substitute for scholarly guidance. For any ruling or religious question, please return to the people of knowledge.",
+  },
+  {
+    heading: "PAID FEATURES",
+    body: "Strict mode (the full tajweed coach) will be offered as an optional subscription starting in Ramadan. Everything else, including the Qur'an, adhkar, duas, hadith, salah times and basic recitation checking, stays free. Subscriptions are bought and billed through the App Store or Google Play, renew automatically until cancelled, and can be managed or cancelled in your store account settings. The price is shown before you buy. Refunds follow Apple's and Google's refund policies.",
   },
   {
     heading: "RELIGIOUS CONTENT AND ACCURACY",
