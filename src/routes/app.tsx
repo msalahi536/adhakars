@@ -97,7 +97,8 @@ function AppLayout() {
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
   const showSettings = !pathname.startsWith("/app/settings");
-  const newLibrary = design.enabled && (pathname === "/app/more/zakat" || pathname.startsWith("/app/hifz/") || pathname === "/app/settings" || pathname === "/app/hifz" || pathname === "/app/arabic" || pathname === "/app/duas" || pathname === "/app/qibla" || pathname === "/app/tasbih" || pathname === "/app/period" || pathname === "/app/ruqyah" || pathname === "/app/hajj" || pathname === "/app/fasting" || pathname === "/app/morning" || pathname === "/app/evening" || pathname === "/app/sleep" || ((pathname === "/app/hadith" || pathname === "/app/tafsir") && Object.values((search ?? {}) as Record<string, unknown>).every(v => v === undefined)));
+  const infoPage = design.enabled && ["/app/privacy", "/app/terms", "/app/licenses", "/app/acknowledgements", "/app/about", "/app/progress"].includes(pathname);
+  const newLibrary = design.enabled && (infoPage || pathname === "/app/more/zakat" || pathname.startsWith("/app/hifz/") || pathname === "/app/settings" || pathname === "/app/hifz" || pathname === "/app/arabic" || pathname === "/app/duas" || pathname === "/app/qibla" || pathname === "/app/tasbih" || pathname === "/app/period" || pathname === "/app/ruqyah" || pathname === "/app/hajj" || pathname === "/app/fasting" || pathname === "/app/morning" || pathname === "/app/evening" || pathname === "/app/sleep" || ((pathname === "/app/hadith" || pathname === "/app/tafsir") && Object.values((search ?? {}) as Record<string, unknown>).every(v => v === undefined)));
 
   // Derive phase and backgrounds directly during render to prevent transition flashes
   const backgrounds = { ...backgroundsForPreset(activePresetId), ...(activePresetId === PERSONAL_PRESET ? personalBackgrounds : {}) };
@@ -371,7 +372,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${newHome || newHub || newSalah || newMore || newLibrary ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter && quranPlayback.started ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""}`}>
+    <div className={`app-shell ${newHome || newHub || newSalah || newMore || newLibrary ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter && quranPlayback.started ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""} ${infoPage ? "is-info" : ""}`}>
       <div
         className="app-background app-background-morning"
         style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}

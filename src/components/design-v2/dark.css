@@ -347,3 +347,33 @@ html.dv-dark .dv-sheet .dv-theme.is-on { box-shadow: 0 0 0 2px #8d9ea6; }
 /* Prayer time settings: a bottom sheet like every other popup in the new design */
 html.dv-dark .adhan-settings-backdrop:has(.prayer-calc-sheet) { align-items: flex-end !important; padding: 0 !important; }
 html.dv-dark .prayer-calc-sheet { position: relative; width: 100% !important; max-width: 480px !important; border-radius: 28px 28px 0 0 !important; padding: 30px 20px calc(env(safe-area-inset-bottom, 0px) + 22px) !important; animation: adhan-sheet-in 300ms cubic-bezier(.22, 1, .36, 1); max-height: 88dvh; overflow-y: auto; }
+
+/* ---------- info pages in the new design: Privacy, Terms, Licenses, Acknowledgements, About, Progress ----------
+   Same content; navy page, round glass back button, big left title, text on one glass card, slate links. */
+html.dv-dark .app-shell.is-info {
+  --u: var(--new-design-unit, 1px);
+  --background: #0d171f; --foreground: #f4f8fb; --muted-foreground: #a2acb6; --surface: rgb(255 255 255 / .06);
+  --card: rgb(255 255 255 / .06); --border: rgb(255 255 255 / .1); --accent: #8d9ea6; --accent-foreground: #0d171f;
+  --grad-header: transparent; --header-fg: #f4f8fb; --header-sub: #8d96a1;
+  padding-top: 0; background: radial-gradient(80% 40% at 50% 0%, #1e2835 0%, rgb(30 40 53 / 0) 70%), #0d171f; color: #f4f8fb; font-family: var(--font-new-home);
+}
+html.dv-dark .app-shell.is-info .page-header { background: transparent !important; padding-top: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px)); }
+html.dv-dark .app-shell.is-info .page-header > div { max-width: none !important; padding: calc(57 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) !important; text-align: left !important; }
+html.dv-dark .app-shell.is-info .page-header .label-caps { display: none; }
+html.dv-dark .app-shell.is-info .app-page-title, html.dv-dark .app-shell.is-info .home-progress h1 { margin: 0 !important; font-family: var(--font-new-home) !important; font-size: calc(26 * var(--u)) !important; line-height: calc(32 * var(--u)) !important; font-weight: 700 !important; color: #f4f8fb !important; text-align: left; }
+html.dv-dark .app-shell.is-info .header-icon-button { top: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px)) !important; left: calc(20 * var(--u)) !important; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: rgb(255 255 255 / .07) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #f4f8fb !important; }
+html.dv-dark .app-shell.is-info .scroll-area > div { padding-left: calc(20 * var(--u)) !important; padding-right: calc(20 * var(--u)) !important; padding-bottom: calc(130 * var(--u)) !important; }
+html.dv-dark .app-shell.is-info .glass-card { border: 0 !important; border-radius: calc(20 * var(--u)) !important; background: rgb(255 255 255 / .06) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1) !important; backdrop-filter: none; }
+html.dv-dark .app-shell.is-info .glass-card .label-caps, html.dv-dark .app-shell.is-info section h2.label-caps { text-transform: none; letter-spacing: 0; font-size: calc(15 * var(--u)); font-weight: 600; color: #f4f8fb !important; }
+html.dv-dark .app-shell.is-info a.underline, html.dv-dark .app-shell.is-info a[class*="underline"] { color: #a9b7bf; text-decoration-color: rgb(169 183 191 / .4); }
+html.dv-dark .app-shell.is-info a.rounded-full { border: 0 !important; background: rgb(255 255 255 / .07) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+/* Acknowledgements has its back button and title inside the content */
+html.dv-dark .app-shell.is-info main.scroll-area > div > .header-icon-button + h1 { margin-top: calc(118 * var(--u)) !important; margin-bottom: calc(20 * var(--u)) !important; }
+html.dv-dark .app-shell.is-info main.scroll-area > div > section.space-y-6 > div { padding: calc(14 * var(--u)) calc(16 * var(--u)); border-radius: calc(18 * var(--u)); background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+html.dv-dark .app-shell.is-info main.scroll-area > div > section.space-y-6 > div p { color: #a2acb6; }
+/* Progress */
+html.dv-dark .app-shell.is-info .home-progress > div { padding-top: max(calc(118 * var(--u)), calc(env(safe-area-inset-top, 0px) + 62px)) !important; }
+html.dv-dark .app-shell.is-info .home-progress h2 { font-family: var(--font-new-home) !important; font-size: calc(17 * var(--u)) !important; font-weight: 600; }
+html.dv-dark .app-shell.is-info .home-progress .border-y { border-color: rgb(255 255 255 / .08); }
+html.dv-dark .app-shell.is-info .home-progress-days span.is-complete { background: #a9b7bf; color: #0d171f; }
+html.dv-dark .app-shell.is-info .home-progress-row { border-radius: 14px; color: #f4f8fb; }
