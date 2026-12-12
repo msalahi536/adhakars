@@ -133,6 +133,10 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
     {toggle("follow", "Move page with recitation", "Turn pages and scroll to the word being recited")}
     {prefs.layout !== "Translation" && toggle("translation", "Translation under each ayah")}
     <label className="dv-toggle dv-memorize-toggle"><span>Memorize mode<small>Hide the words and recite from memory. Counts toward your hifz review.</small></span><Switch aria-label="Memorize mode" checked={hidden} onCheckedChange={setHidden}/></label>
+    <h3>Mistake sound</h3>
+    <div className="dv-mode-row is-three" role="radiogroup" aria-label="When the mistake sound plays">
+      {([["instant", "Instant", "As it happens"], ["ayah", "After ayah", "Room to think"], ["off", "Off", "Marks only"]] as const).map(([id, label, hint]) => { const on = (prefs.mistakeCue ?? "instant") === id; return <button type="button" role="radio" aria-checked={on} key={id} className={on ? "is-on" : ""} onClick={() => change({ mistakeCue: id })}>{label}<small>{hint}</small></button>; })}
+    </div>
     <h3>Mark when I'm stuck</h3>
     <div className="dv-mode-row dv-stuck-row" role="radiogroup" aria-label="Mark a word as a mistake when I'm stuck on it">
       {STUCK_CHOICES.map(sec => { const on = (prefs.stuckSeconds ?? 0) === sec; return <button type="button" role="radio" aria-checked={on} key={sec} className={on ? "is-on" : ""} onClick={() => change({ stuckSeconds: sec })}>{sec ? `${sec}s` : "Off"}</button>; })}
