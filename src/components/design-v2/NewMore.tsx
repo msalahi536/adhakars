@@ -21,11 +21,12 @@ const MoreIcon: Record<MoreTool["key"], () => ReactElement> = {
   ruqyah: () => <Shield strokeWidth={1.5}/>,
   hajj: () => <Box strokeWidth={1.5}/>,
   period: () => <Droplet strokeWidth={1.5}/>,
+  zakat: () => <svg {...line}><path d="M12 3.5v16"/><path d="M8 20.5h8"/><path d="M5 7.5h14"/><path d="M12 5.2a1 1 0 1 0 0-2"/><path d="M5 7.5 2.5 13a2.5 2.5 0 0 0 5 0L5 7.5z"/><path d="M19 7.5 16.5 13a2.5 2.5 0 0 0 5 0L19 7.5z"/></svg>,
 };
 
 type MoreTool = {
-  key: "hifz" | "arabic" | "hadith" | "tafsir" | "duas" | "tasbih" | "qibla" | "fasting" | "sleep" | "ruqyah" | "hajj" | "period";
-  to: "/app/hifz" | "/app/arabic" | "/app/hadith" | "/app/tafsir" | "/app/duas" | "/app/tasbih" | "/app/qibla" | "/app/fasting" | "/app/sleep" | "/app/ruqyah" | "/app/hajj" | "/app/period";
+  key: "hifz" | "arabic" | "hadith" | "tafsir" | "duas" | "tasbih" | "qibla" | "fasting" | "sleep" | "ruqyah" | "hajj" | "period" | "zakat";
+  to: "/app/hifz" | "/app/arabic" | "/app/hadith" | "/app/tafsir" | "/app/duas" | "/app/tasbih" | "/app/qibla" | "/app/fasting" | "/app/sleep" | "/app/ruqyah" | "/app/hajj" | "/app/period" | "/app/more/zakat";
   name: string;
   caption: string;
   beta?: boolean;
@@ -44,6 +45,7 @@ export const MORE_TOOLS: MoreTool[] = [
   { key: "ruqyah", to: "/app/ruqyah", name: "Ruqyah", caption: "Daily protection" },
   { key: "hajj", to: "/app/hajj", name: "Hajj", caption: "Step-by-step guide" },
   { key: "period", to: "/app/period", name: "Period", caption: "Private tracker" },
+  { key: "zakat", to: "/app/more/zakat", name: "Zakat", caption: "Calculator" },
 ];
 
 /** New-design More: the Sunnah of the day as type on the sky, then every tool as a glass tile with a thin slate line icon. */

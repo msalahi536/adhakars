@@ -1,0 +1,28 @@
+/* New-design Zakat (dv-dark): the calculator's own components read these tokens, so redefining them here turns
+   every card, field, choice and sheet into the dark glass look. The main button is a white pill. */
+.app-shell:has(.zk2-page) { padding-top: 0; }
+html.dv-dark .zk2-page, html.dv-dark .zk-sheet {
+  --background: #0d171f; --foreground: #f4f8fb; --muted-foreground: #8d96a1;
+  --card: rgb(255 255 255 / .06); --surface: rgb(255 255 255 / .06); --surface-card: rgb(255 255 255 / .06);
+  --border: rgb(255 255 255 / .1); --card-shadow: none;
+  --accent: #8d9ea6; --accent-foreground: #0d171f; --destructive: #e08a8a;
+  --zk-primary: #f4f8fb; --zk-primary-fg: #0d171f;
+  font-family: var(--font-new-home); color: #f4f8fb;
+}
+html.dv-dark .zk-sheet { background: #16212b !important; border-top: 0 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
+.zk2-page .nl-circle { border: 0; cursor: pointer; }
+.zk2-body { margin-top: calc(18 * var(--u)); display: flex; flex-direction: column; gap: calc(12 * var(--u)); padding-bottom: calc(30 * var(--u)); }
+html.dv-dark .zk2-page .label-caps, html.dv-dark .zk-sheet .label-caps { text-transform: none; letter-spacing: 0; font-size: calc(12.5 * var(--u)); font-weight: 500; color: #8d96a1 !important; }
+html.dv-dark .zk2-page .app-page-title { font-family: var(--font-new-home); font-weight: 700; color: #f4f8fb; }
+html.dv-dark .zk2-page section[class*="rounded-[28px]"] { border-radius: calc(20 * var(--u)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); border: 0 !important; }
+html.dv-dark .zk2-page input, html.dv-dark .zk-sheet input { color: #f4f8fb; font-family: var(--font-new-home); }
+html.dv-dark .zk2-page input::placeholder, html.dv-dark .zk-sheet input::placeholder { color: #6f7a85; }
+html.dv-dark .zk2-page input[type=checkbox], html.dv-dark .zk-sheet input[type=checkbox] { accent-color: #8d9ea6; }
+html.dv-dark .zk2-page details summary { color: #f4f8fb; }
+
+.zk2-intro { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(4 * var(--u)); }
+.zk2-lead { align-self: stretch; margin: 0; text-align: left; font-size: calc(15 * var(--u)); line-height: calc(22 * var(--u)); color: #a2acb6; }
+.zk2-art { width: calc(210 * var(--u)); margin: calc(48 * var(--u)) 0 calc(52 * var(--u)); color: #c4ced4; }
+.zk2-btn { width: 100%; height: calc(52 * var(--u)); border: 0; border-radius: 999px; background: #f4f8fb; color: #0d171f; font: 600 calc(16 * var(--u)) / 1 var(--font-new-home); cursor: pointer; }
+.zk2-btn:active { transform: scale(.98); }
+.zk2-foot { margin: calc(12 * var(--u)) 0 0; font-size: calc(12.5 * var(--u)); color: #8d96a1; }

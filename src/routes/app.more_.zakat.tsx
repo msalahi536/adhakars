@@ -11,6 +11,8 @@ import { Tools } from "@/components/zakat/tools";
 import { Learn } from "@/components/zakat/learn";
 import { getRules } from "@/lib/zakat/rules";
 import { Muted, PrimaryButton, Segmented } from "@/components/zakat/ui";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { ZakatIntro, ZakatShell } from "@/components/design-v2/NewZakat";
 
 export const Route = createFileRoute("/app/more_/zakat")({
   head: () => ({
@@ -33,6 +35,8 @@ function ZakatPage() {
   const [tab, setTab] = useState<Tab>("calculate");
   const [showResult, setShowResult] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [started, setStarted] = useState(false);
+  const dv = useDesignV2().enabled;
 
   // Refresh live prices when older than 6 hours; keep the last cached prices on failure.
   useEffect(() => {
@@ -45,23 +49,8 @@ function ZakatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!s]);
 
-  return (
+  const content = (
     <>
-      <header className="page-header relative overflow-hidden" style={{ background: "var(--grad-header)", color: "var(--header-fg)" }}>
-        <HeaderBackButton />
-        <div className="relative mx-auto max-w-md px-16 pb-6 pt-9 text-center">
-          <div className="label-caps" style={{ color: "var(--header-sub)", opacity: 1 }}>More</div>
-          <h1 className="app-page-title mt-2">Zakat Calculator</h1>
-          {s?.setupDone && (
-            <button type="button" aria-label="Zakat settings" onClick={() => setSettingsOpen(true)} className="mt-2 inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold" style={{ background: "color-mix(in oklab, var(--surface-card, var(--background)) 60%, transparent)", border: "1px solid color-mix(in oklab, currentColor 14%, transparent)" }}>
-              {getRules(s.madhab, s.custom).name} <Settings2 size={13} />
-            </button>
-          )}
-        </div>
-      </header>
-
-      <main className="scroll-area">
-        <div className="mx-auto max-w-md space-y-3 px-4 py-3">
           {!s ? null : !s.setupDone ? (
             <Setup s={s} update={update} />
           ) : (
@@ -102,6 +91,30 @@ function ZakatPage() {
               <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} s={s} update={update} />
             </>
           )}
+    </>
+  );
+  if (dv) return <ZakatShell school={s?.setupDone ? getRules(s.madhab, s.custom).name : undefined} openSettings={() => setSettingsOpen(true)}>
+    {s && !s.setupDone && !started ? <ZakatIntro start={() => setStarted(true)}/> : content}
+  </ZakatShell>;
+
+  return (
+    <>
+      <header className="page-header relative overflow-hidden" style={{ background: "var(--grad-header)", color: "var(--header-fg)" }}>
+        <HeaderBackButton />
+        <div className="relative mx-auto max-w-md px-16 pb-6 pt-9 text-center">
+          <div className="label-caps" style={{ color: "var(--header-sub)", opacity: 1 }}>More</div>
+          <h1 className="app-page-title mt-2">Zakat Calculator</h1>
+          {s?.setupDone && (
+            <button type="button" aria-label="Zakat settings" onClick={() => setSettingsOpen(true)} className="mt-2 inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold" style={{ background: "color-mix(in oklab, var(--surface-card, var(--background)) 60%, transparent)", border: "1px solid color-mix(in oklab, currentColor 14%, transparent)" }}>
+              {getRules(s.madhab, s.custom).name} <Settings2 size={13} />
+            </button>
+          )}
+        </div>
+      </header>
+
+      <main className="scroll-area">
+        <div className="mx-auto max-w-md space-y-3 px-4 py-3">
+          {content}
         </div>
       </main>
     </>
