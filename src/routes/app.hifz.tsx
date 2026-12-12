@@ -40,7 +40,7 @@ function HifzEntry({ dark }: { dark: boolean }) {
   if (state === undefined) return null;
   const reload = () => setState(loadState());
   const update = (s: HifzState) => { saveState(s); setState({ ...s }); };
-  if (dark) return state ? <NewHifzHome state={state} update={update} /> : <NewHifzSetup done={reload} />;
+  if (dark) return state ? <NewHifzHome state={state} update={update} reset={() => { try { localStorage.removeItem("hifz_state_v1"); } catch { /* blocked */ } reload(); }} /> : <NewHifzSetup done={reload} />;
   if (!state) return <><div className="hz-entry-back"><HeaderBackButton /></div><PlanSetup done={reload} /></>;
   return (
     <>
