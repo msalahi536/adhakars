@@ -188,7 +188,7 @@ function PlanPath({ milestones, start }: { milestones: number[]; start?: string 
 
 type View = "home" | "mushaf" | { juz: number } | "weak" | "reminders" | "plan" | "why" | "salah";
 
-export function NewHifzHome({ state, update }: { state: HifzState; update: (s: HifzState) => void }) {
+export function NewHifzHome({ state, update, reset }: { state: HifzState; update: (s: HifzState) => void; reset: () => void }) {
   const q = useSuspenseQuery(quranIndexOptions).data;
   const chapters = useSuspenseQuery(reciteChaptersOptions).data;
   const names = useMemo(() => Object.fromEntries(chapters.map(c => [c.id, c.name_simple])), [chapters]);
@@ -221,7 +221,7 @@ export function NewHifzHome({ state, update }: { state: HifzState; update: (s: H
   if (typeof view === "object") return <JuzPage juz={view.juz} q={q} chapters={chapters} map={map} back={() => go("mushaf")} review={pages => start({ date: today, steps: [{ type: "manzil", pages, minutes: Math.round(pages.length * 2) }], totalMinutes: Math.round(pages.length * 2), dueCount: pages.length, carriedOver: 0 })}/>;
   if (view === "weak") return <WeakPage weak={weak} names={names} back={() => go("home")}/>;
   if (view === "reminders") return <RemindersPage state={state} q={q} back={() => go("home")}/>;
-  if (view === "plan") return <PlanPage state={state} q={q} update={update} back={() => go("home")}/>;
+  if (view === "plan") return <PlanPage state={state} q={q} update={update} reset={reset} back={() => go("home")}/>;
   if (view === "why") return <WhyPage close={() => go("home")}/>;
   if (view === "salah") return <SalahPage state={state} q={q} names={names} update={update} back={() => go("home")}/>;
 
@@ -385,8 +385,9 @@ function RemindersPage({ state, q, back }: { state: HifzState; q: QuranIndex; ba
   </Page>;
 }
 
-function PlanPage({ state, q, update, back }: { state: HifzState; q: QuranIndex; update: (s: HifzState) => void; back: () => void }) {
+function PlanPage({ state, q, update, reset, back }: { state: HifzState; q: QuranIndex; update: (s: HifzState) => void; reset: () => void; back: () => void }) {
   const [plan, setPlan] = useState<HifzPlan>(state.plan);
+  const [sure, setSure] = useState(false);
   const [dial, setDial] = useState(false);
   const timeline = useMemo(() => buildTimeline(plan, q, plan.dailyMinutes), [JSON.stringify(plan), q]);
   const days = ["S", "M", "T", "W", "T", "F", "S"];
@@ -406,6 +407,7 @@ function PlanPage({ state, q, update, back }: { state: HifzState; q: QuranIndex;
       </div>
     </div>
     <p className="hz2-note">Estimated finish: {monthYear(timeline.shortOnTime?.realisticFinishDate ?? timeline.finishDate)}</p>
+    <button type="button" className={`hz2-reset${sure ? " is-sure" : ""}`} onClick={() => { void triggerHaptic(sure ? "heavy" : "light"); if (sure) reset(); else setSure(true); }}>{sure ? "Tap again to erase your plan and progress" : "Start over"}</button>
   </Page>;
 }
 
