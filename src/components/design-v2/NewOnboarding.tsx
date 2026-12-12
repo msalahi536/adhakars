@@ -5,6 +5,7 @@
    uploaded or stored; only today's word tally is kept, exactly as when reciting in the reader. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AudioWaveform, ChevronDown, Ear, Globe, GraduationCap, Lock, Search } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { HusnLogo } from "./HusnLogo";
 import { triggerHaptic, triggerMicHaptic, triggerTick } from "@/lib/theme";
 import type { CheckResult, SearchAnswer, WordResult } from "@/lib/hifz-ai";
@@ -36,10 +37,12 @@ export function NewOnboarding({ onDone }: { onDone: () => void }) {
   const [level, setLevel] = useState<CheckingLevel>(savedLevel);
   const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) ?? ""; } catch { return ""; } });
   const go = (s: Step) => { setStep(s); void triggerHaptic("light"); };
+  const navigate = useNavigate();
   const finish = () => {
     try { localStorage.setItem(ONBOARDED_KEY, "1"); } catch { /* storage blocked: shown again next time */ }
     void triggerHaptic("medium");
     onDone();
+    void navigate({ to: "/app" });
   };
   const dot = STEPS.indexOf(step);
 
@@ -206,7 +209,6 @@ const CHUNK = 8; // ayahs checked per session; the next chunk starts on the same
 function Recite({ level, onDone }: { level: CheckingLevel; onDone: (heard: boolean) => void }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState(0);
-  const [needsDownload, setNeedsDownload] = useState(false);
   const [surah, setSurah] = useState<{ id: number; name: string; count: number } | null>(null);
   const [words, setWords] = useState<WordResult[]>([]);
   const [score, setScore] = useState<TajweedSummary>(() => tajweedToday());
@@ -223,7 +225,6 @@ function Recite({ level, onDone }: { level: CheckingLevel; onDone: (heard: boole
 
   useEffect(() => {
     alive.current = true;
-    void import("@/lib/hifz-ai/assets").then(a => a.checkerDownloaded()).then(d => { if (alive.current) setNeedsDownload(!d); }).catch(() => {});
     const off = onTajweedChange(() => { if (alive.current) setScore(tajweedToday()); });
     return () => {
       alive.current = false; off();
@@ -343,10 +344,9 @@ function Recite({ level, onDone }: { level: CheckingLevel; onDone: (heard: boole
         <p className="hob-place">{phase === "searching" ? "Listening…" : phase === "following" ? "Found it, keep going" : "Tap and start reciting"}</p>
       </div>}
       <button type="button" className={`hob-orb${listening ? " is-live" : ""}${phase === "following" ? " is-small" : ""}`} onClick={() => listening ? void stop(true) : void begin()} aria-label={listening ? "I'm done" : "Start listening"}>
-        <i/><i/><i/><span/>
+        <i/><i/><i/><span>{!listening && <MicIcon/>}</span>
       </button>
       {phase === "preparing" && <p className="hob-note">Getting Husn's listener ready · {Math.round(progress * 100)}%</p>}
-      {phase === "idle" && needsDownload && !error && <p className="hob-note">A one-time download of about 30 MB, then it works on your phone.</p>}
       {phase === "searching" && <p className="hob-note">Start from any ayah</p>}
       {phase === "following" && <p className="hob-note">Tap the circle when you're done</p>}
       {error && <p className="hob-note is-error" role="alert">{error}</p>}
@@ -439,7 +439,7 @@ function SalahStep({ onNext }: { onNext: () => void }) {
   };
   const useMine = async () => {
     setBusy(true); setError("");
-    const loc = await resolveLocation(true).catch(() => null);
+    const loc = await resolveLocation(false, true).catch(() => null);
     setBusy(false);
     if (loc) setLoc(loc); else { setError("Couldn't get your location. You can type a city instead."); setTyping(true); }
   };
@@ -448,7 +448,7 @@ function SalahStep({ onNext }: { onNext: () => void }) {
     setBusy(true); setError("");
     const loc = await lookupCity(query).catch(() => null);
     setBusy(false);
-    if (loc) { setLoc(loc); setTyping(false); } else setError("We couldn't find that city. Try another spelling.");
+    if (loc) { setLoc(loc); setTyping(false); } else setError("We couldn't find that city. Try the city name on its own, or add the country.");
   };
   const finish = async () => {
     if (label) {
@@ -471,6 +471,13 @@ function SalahStep({ onNext }: { onNext: () => void }) {
       <p className="hob-sub">We'll find prayer times for where you are</p>
     </div>
     <div className="hob-center">
+      {!label && !typing && <div className="hob-sample" aria-label="Example prayer times">
+        <p className="hob-city">Example</p>
+        <p className="hob-next">Asr <span>in 1h 12m</span></p>
+        <p className="hob-sub">3:24 PM</p>
+        <ul className="hob-times">{[["Fajr", "5:28"], ["Dhuhr", "11:58"], ["Asr", "3:24"], ["Maghrib", "4:46"], ["Isha", "6:04"]].map(([n, t]) => <li key={n}><small>{n}</small><b>{t}</b></li>)}</ul>
+        <p className="hob-note">Your own times appear once we know your city.</p>
+      </div>}
       {label && <>
         <p className="hob-city">{label}</p>
         {next ? <p className="hob-next">{PRAYER_LABELS[next.id]} <span>{inText}</span></p> : <p className="hob-next is-small">Today's prayers</p>}
@@ -478,7 +485,7 @@ function SalahStep({ onNext }: { onNext: () => void }) {
         {slots && <ul className="hob-times">{slots.filter(s => s.id !== "sunrise").map(s => <li key={s.id}><small>{PRAYER_LABELS[s.id]}</small><b>{s.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M$/i, "")}</b></li>)}</ul>}
       </>}
       {typing && <form className="hob-search" onSubmit={e => { e.preventDefault(); void find(); }}>
-        <Search/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Type your city" aria-label="City" autoFocus/>
+        <Search/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="City, and country if you like" aria-label="City" autoFocus/>
         <button type="submit" disabled={busy || !query.trim()}>Find</button>
       </form>}
       {error && <p className="hob-note is-error" role="alert">{error}</p>}

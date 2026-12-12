@@ -32,6 +32,9 @@ export type QuranPlayerState = {
   range: { from: string; to: string } | null;
   /** One ayah over and over (long-press Repeat). */
   loopVerse: string | null;
+  /** Play was pressed since this surah was loaded: only then does the mini player appear (a surah cued by
+   *  Listen, or restored on launch, stays out of the way). */
+  started: boolean;
 };
 
 export const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -40,7 +43,7 @@ const LAST = "adhkar:quran:last";
 let state: QuranPlayerState = {
   chapter: null, chapterName: "", reciterId: 7, audio: null, playing: false, loading: false,
   cur: 0, dur: 0, repeat: false, shuffle: false, rate: 1, continuous: false, sleep: null, panelOpen: true, pos: { key: null, word: null },
-  ayahRepeat: 1, range: null, loopVerse: null,
+  ayahRepeat: 1, range: null, loopVerse: null, started: false,
 };
 const listeners = new Set<() => void>();
 const set = (p: Partial<QuranPlayerState>) => { state = { ...state, ...p }; listeners.forEach((l) => l()); };
@@ -305,7 +308,7 @@ export const quranPlayer = {
     } else if (t) a.currentTime = t.from / 1000;
     a.playbackRate = state.rate;
     wanted = true; retries = 0;
-    set({ loading: true });
+    set({ loading: true, started: true });
     setMetadata();
     void a.play().catch(() => {
       // One fresh-load retry before giving up.
@@ -386,7 +389,7 @@ export const quranPlayer = {
   stop() {
     wanted = false; clearSleep(); loopMem = { verse: null, done: 0 }; set({ loopVerse: null, range: null });
     el?.pause();
-    set({ chapter: null, audio: null, playing: false, sleep: null, cur: 0, dur: 0, pos: { key: null, word: null } });
+    set({ chapter: null, audio: null, playing: false, started: false, sleep: null, cur: 0, dur: 0, pos: { key: null, word: null } });
     try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { /* ignore */ }
     setMediaState("none");
   },

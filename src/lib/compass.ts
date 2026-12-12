@@ -149,7 +149,7 @@ async function logLocationPermissionStatus(): Promise<void> {
   }
 }
 
-async function webPosition(): Promise<PositionResult> {
+async function webPosition(coarse = false): Promise<PositionResult> {
   if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
     console.log("[Location] Permission status:", "unsupported");
     return Promise.resolve({ ok: false, error: "Location is not supported on this device." });
@@ -189,7 +189,7 @@ async function webPosition(): Promise<PositionResult> {
               : `Could not get your location. ${err.message}`,
         });
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+      coarse ? { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 } : { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
     );
   });
 }
@@ -223,7 +223,9 @@ function cachePosition(coords: Coords) {
  * prompt for location on every visit. Inside the native wrapper we try the
  * native plugin first, falling back to the web geolocation API.
  */
-export async function getPosition(opts?: { force?: boolean }): Promise<PositionResult> {
+/** `coarse`: city-level is enough (prayer times), so take a quick network fix instead of waiting for GPS. */
+export async function getPosition(opts?: { force?: boolean; coarse?: boolean }): Promise<PositionResult> {
+  const coarse = !!opts?.coarse;
   if (!opts?.force) {
     const cached = getCachedPosition();
     if (cached) return { ok: true, coords: cached, source: "cached", at: cached.at };
@@ -233,7 +235,7 @@ export async function getPosition(opts?: { force?: boolean }): Promise<PositionR
   // Android's WebView forwards navigator.geolocation to the native permission
   // prompt, and using this single path avoids plugin/manifest drift.
   if (platform === "android") {
-    const android = await webPosition();
+    const android = await webPosition(coarse);
     if (android.ok) cachePosition(android.coords);
     return android.ok ? { ...android, source: "fresh", at: Date.now() } : android;
   }
@@ -253,10 +255,9 @@ export async function getPosition(opts?: { force?: boolean }): Promise<PositionR
       } catch {
         // requestPermissions may be unimplemented; continue and let the read decide
       }
-      const pos = await Geolocation.getCurrentPosition({
-        enableHighAccuracy: true,
-        timeout: 15000,
-      });
+      const pos = await Geolocation.getCurrentPosition(coarse
+        ? { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 }
+        : { enableHighAccuracy: true, timeout: 15000 });
       const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       console.log("[Location] Permission status:", "granted");
       console.log("[Location] Got coordinates:", coords.lat, coords.lng);
@@ -264,7 +265,7 @@ export async function getPosition(opts?: { force?: boolean }): Promise<PositionR
       return { ok: true, coords, source: "fresh", at: Date.now() };
     } catch {
       // Plugin missing or unimplemented in this native build: use the web API.
-      const fallback = await webPosition();
+      const fallback = await webPosition(coarse);
       if (fallback.ok) cachePosition(fallback.coords);
       return fallback.ok
         ? { ok: true, coords: fallback.coords, source: "fresh", at: Date.now() }
@@ -272,7 +273,7 @@ export async function getPosition(opts?: { force?: boolean }): Promise<PositionR
     }
   }
 
-  const web = await webPosition();
+  const web = await webPosition(coarse);
   if (web.ok) cachePosition(web.coords);
   return web.ok ? { ok: true, coords: web.coords, source: "fresh", at: Date.now() } : web;
 }

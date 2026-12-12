@@ -26,7 +26,7 @@ export function NewQuranMiniPlayer() {
   const name = reciterName(reciter);
   const photo = localReciterPhoto(name) ?? reciterPhoto(reciter);
   const ayah = Number(p.pos.key?.split(":")[1]) || 1;
-  return createPortal(<><section className={`qh-mini${tucked ? " is-tucked" : ""}`} aria-label="Quran mini player" onPointerDown={e => { start.current = {x:e.clientX,y:e.clientY}; }} onPointerUp={e => {
+  return createPortal(<>{p.started && <section className={`qh-mini${tucked ? " is-tucked" : ""}`} aria-label="Quran mini player" onPointerDown={e => { start.current = {x:e.clientX,y:e.clientY}; }} onPointerUp={e => {
     const from = start.current; start.current = null;
     if (from && dismissDown(e.clientX-from.x,e.clientY-from.y)) { e.preventDefault(); stopHubPlayback(); }
   }} onPointerCancel={() => { start.current = null; }}>
@@ -37,5 +37,5 @@ export function NewQuranMiniPlayer() {
     <button className="qh-mini-control" aria-label={p.playing ? "Pause recitation" : "Play recitation"} onClick={() => quranPlayer.toggle()} disabled={(p.loading&&!p.playing)||pending!==null}>{(p.loading&&!p.playing)||pending!==null ? <Loader2 className="qh-spin"/> : <FilledControl kind={p.playing ? "pause" : "play"}/>}</button>
     <button className="qh-mini-control qh-mini-tuck" aria-label="Make the player smaller" onClick={() => setTucked(true)}><X/></button>
     <span className="qh-mini-progress" aria-hidden="true"><i style={{width:`${playerProgress(p.cur,p.dur)}%`}}/></span>
-  </section><NowPlaying open={open} close={()=>setOpen(false)}/></>,document.body);
+  </section>}<NowPlaying open={open} close={()=>setOpen(false)}/></>,document.body);
 }

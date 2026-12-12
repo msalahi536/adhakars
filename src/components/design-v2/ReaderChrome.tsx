@@ -25,7 +25,7 @@ import { triggerHaptic, triggerTick } from "@/lib/theme";
 
 export function DvSheet({ title, close, children, className = "" }: { title: string; close: () => void; children: ReactNode; className?: string }) {
   return <Dialog open onOpenChange={v => { if (!v) close(); }}>
-    <DialogContent className={`q2-sheet dv-sheet ${className}`}>
+    <DialogContent className={`q2-sheet dv-sheet ${className}`} onOpenAutoFocus={e => e.preventDefault()}>
       <span className="dv-sheet-grabber" aria-hidden="true"/>
       <DialogTitle className="dv-sheet-title">{title}</DialogTitle>
       <DialogDescription className="sr-only">{title}</DialogDescription>
@@ -245,7 +245,7 @@ export function DvPersonalizeSheet({ theme, setTheme, prefs, change, close }: {
     </div>
     <h3>Text size</h3>
     <div className="dv-p2-size">
-      <p lang="ar" dir="rtl" style={{ fontSize: `${Math.min(prefs.size, 38)}px` }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+      <p lang="ar" dir="rtl" style={{ fontSize: `${Math.round(prefs.size * 0.8)}px` }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
       <div className="dv-p2-slider"><span aria-hidden="true">A</span><Slider aria-label="Arabic text size" min={18} max={44} step={1} value={[prefs.size]} onValueChange={([v]) => { if (v) change({ size: v }); }}/><span aria-hidden="true" className="is-big">A</span></div>
     </div>
     <button type="button" className="dv-personalize-done" onClick={close}>Done</button>

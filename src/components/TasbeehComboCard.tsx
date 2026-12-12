@@ -39,7 +39,7 @@ export function TasbeehComboCard({ combo, counts, onIncrement, index, total }: P
 
   return (
     <div
-      className="relative flex h-full w-full flex-col overflow-hidden rounded-[24px]"
+      className="tasbeeh-combo relative flex h-full w-full flex-col overflow-hidden rounded-[24px]"
       style={{
         background: "var(--combo-card, var(--card))",
         color: "var(--card-foreground)",

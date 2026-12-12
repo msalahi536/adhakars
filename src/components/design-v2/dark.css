@@ -330,3 +330,10 @@ html.dv-dark .rec-panel .quran-play { width: 60px; height: 60px; border-radius: 
 html.dv-dark .rec-panel .rec-pop-all { border: 0; border-radius: 999px; background: rgb(255 255 255 / .07); color: #f4f8fb; }
 html.dv-dark .rec-panel .qp-pop { background: #1c2733; color: #f4f8fb; border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 18px 40px -12px rgb(0 0 0 / .8); }
 @keyframes dv-toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Tasbih combo card (after-salah adhkar and others) in the new design: the same glass card as a dhikr */
+html.dv-dark .tasbeeh-combo { --combo-card: rgb(255 255 255 / .045); --card-foreground: #f4f8fb; --accent: #8d9ea6; --accent-foreground: #0d171f; --translit: #a9b7bf; background: rgb(255 255 255 / .045) !important; color: #f4f8fb !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .06), 0 18px 40px -20px rgb(0 0 0 / .7); font-family: var(--font-new-home); }
+
+/* Prayer time settings (city, method), opened from the Salah city or Adhan Settings: dark sheet */
+html.dv-dark .adhan-settings-backdrop section[aria-label="Prayer time settings"] { background: #17212b !important; color: #f4f8fb !important; border: 0 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 24px 60px -18px rgb(0 0 0 / .8) !important; font-family: var(--font-new-home); --background: #17212b; --foreground: #f4f8fb; --card: rgb(255 255 255 / .05); --card-foreground: #f4f8fb; --muted-foreground: #8d96a1; --border: rgb(255 255 255 / .1); --input: rgb(255 255 255 / .12); --accent: #8d9ea6; --accent-foreground: #0d171f; --primary: #f4f8fb; --primary-foreground: #0d171f; --popover: #1c2733; --popover-foreground: #f4f8fb; }
+html.dv-dark .adhan-settings-backdrop section[aria-label="Prayer time settings"] :is(input, select, button[role="combobox"]) { background: rgb(255 255 255 / .06); color: #f4f8fb; border-color: rgb(255 255 255 / .12); }
