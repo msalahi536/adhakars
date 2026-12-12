@@ -180,3 +180,7 @@ body:has(.dl-player) .q2-sheet { z-index: 350 !important; }
 .dl-art::before { display: none; }
 html.dv-dark .dl-follow { background: radial-gradient(85% 42% at 0% 0%, #1e2835 0%, rgb(30 40 53 / 0) 72%), #0d171f; }
 @media (prefers-reduced-motion: reduce) { .dl-cover { transition: none; } }
+
+/* The reciter's portrait is the whole artwork (no card around it), like an album cover. */
+.dl-player .dl-art, html.dv-dark .dl-player .dl-art { aspect-ratio: auto; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
+.dl-player .dl-cover { width: min(100%, 42dvh); border-radius: 26px; box-shadow: 0 30px 60px -24px rgb(0 0 0 / .8); }
