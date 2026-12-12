@@ -71,6 +71,22 @@ async function cancel(base: number): Promise<void> {
   } catch { /* nothing pending */ }
 }
 
+const CACHE = "hifzReminders:last";
+type Cached = { morning?: string; sleep?: boolean };
+const readCache = (): Cached => { try { return JSON.parse(localStorage.getItem(CACHE) ?? "{}") as Cached; } catch { return {}; } };
+
+/**
+ * On app open (without opening Hifz): re-plan the enabled reminders with the text last built from the real
+ * session, so they don't run out after a week of not visiting Hifz. Opening Hifz rebuilds them exactly.
+ */
+export async function refreshHifzRemindersFromCache(): Promise<void> {
+  if (!isNativePlatform()) return;
+  const prefs = getHifzReminders();
+  const last = readCache();
+  if (prefs.morning.enabled && last.morning) await schedule(HIFZ_MORNING_ID, "Hifz review", last.morning, prefs.morning.hour, prefs.morning.minute);
+  if (prefs.sleep.enabled && last.sleep) await schedule(HIFZ_SLEEP_ID, "Before you sleep", SLEEP_REMINDER_BODY, prefs.sleep.hour, prefs.sleep.minute);
+}
+
 async function schedule(base: number, title: string, body: string, hour: number, minute: number): Promise<void> {
   const plugin = await loadNotificationPlugin();
   if (!plugin) return;
@@ -105,6 +121,7 @@ export async function rescheduleHifzReminders(state: HifzState | null, q: QuranI
   if (!prefs.sleep.enabled) await cancel(HIFZ_SLEEP_ID);
   if (!state || !q || (!prefs.morning.enabled && !prefs.sleep.enabled)) return;
   const session = buildSession(state, q, todayISO());
+  try { localStorage.setItem(CACHE, JSON.stringify({ morning: morningReminderBody(session), sleep: hasSabaq(session) })); } catch { /* ignore */ }
   if (prefs.morning.enabled)
     await schedule(HIFZ_MORNING_ID, "Hifz review", morningReminderBody(session), prefs.morning.hour, prefs.morning.minute);
   if (prefs.sleep.enabled && hasSabaq(session))

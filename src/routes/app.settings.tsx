@@ -57,6 +57,8 @@ import {
   getSunnahNotificationEnabled,
   setPeriodNotificationsEnabled,
   setStreakNotificationsEnabled,
+  setMistakesNotificationEnabled,
+  getMistakesNotificationEnabled,
   setSunnahNotificationEnabled,
   getStreakNotificationsEnabled,
 } from "@/lib/smart-notifications";
@@ -145,6 +147,7 @@ function Settings() {
     setPeriodNotificationsEnabled(v);
   };
   const [streakNotif, setStreakNotif] = useState(() => getStreakNotificationsEnabled());
+  const [mistakesNotif, setMistakesNotif] = useState(() => getMistakesNotificationEnabled());
   const toggleStreakNotif = (v: boolean) => {
     setStreakNotif(v);
     setStreakNotificationsEnabled(v);
@@ -837,6 +840,27 @@ function Settings() {
                       aria-label="Toggle streak reminders"
                     >
                       <span className="settings-switch-knob" style={{ left: streakNotif ? 22 : 2 }} />
+                    </button>
+                  </div>
+                  <div className="settings-row">
+                    <span className="settings-icon">
+                      <BookOpen size={17} strokeWidth={1.8} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="settings-row-title">Recitation Review</div>
+                      <div className="settings-row-desc">An evening reminder when words from your recitations are waiting to be fixed.</div>
+                    </div>
+                    <button
+                      onClick={() => { const v = !mistakesNotif; setMistakesNotif(v); setMistakesNotificationEnabled(v); }}
+                      className="settings-switch"
+                      style={{
+                        background: mistakesNotif
+                          ? "var(--accent)"
+                          : "color-mix(in oklab, var(--foreground) 20%, transparent)",
+                      }}
+                      aria-label="Toggle recitation review reminders"
+                    >
+                      <span className="settings-switch-knob" style={{ left: mistakesNotif ? 22 : 2 }} />
                     </button>
                   </div>
                   {notifPrefs.reminders.length === 0 && (
