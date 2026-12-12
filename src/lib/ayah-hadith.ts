@@ -36,7 +36,13 @@ export function mapAyahHadith(raw: Raw): AyahHadithPage {
 }
 
 export async function hadithForAyah(verse: string, page = 1): Promise<AyahHadithPage> {
-  const raw = await cachedJson<Raw>(`${QURAN_API}/hadith_references/by_ayah/${verse}/hadiths?language=en&limit=5&page=${page}`);
-  return mapAyahHadith(raw);
+  try {
+    const raw = await cachedJson<Raw>(`${QURAN_API}/hadith_references/by_ayah/${verse}/hadiths?language=en&limit=5&page=${page}`);
+    return mapAyahHadith(raw);
+  } catch (e) {
+    // an ayah with no linked hadith can come back as 404
+    if (e instanceof Error && e.message === "HTTP 404") return { items: [], hasMore: false };
+    throw e;
+  }
 }
 export const sunnahLink = (h: AyahHadith) => h.collection && h.number ? `https://sunnah.com/${h.collection}:${h.number}` : null;
