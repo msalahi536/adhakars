@@ -28,7 +28,7 @@
 .rp-copy small { font-size: 12.5px; line-height: 1.3; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rp-check { color: #16202c; }
 .rp-row.is-selected strong { color: #16202c; }
-.rp-list[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+.rp-list[aria-busy="true"] { pointer-events: none; } /* no dimming: the check simply moves while the new voice loads */
 .rp-empty { padding: 40px 10px; text-align: center; color: #64748b; font-size: 14px; }
 
 /* rows hold two buttons: pick the reciter, or hear their Al-Fatihah */

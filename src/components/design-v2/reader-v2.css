@@ -624,3 +624,13 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 /* Reciting: the mic is simply a pause button (slate circle, navy pause), no voice meter */
 .dv-dock.is-reciting .dv-reader-mic, .dv-reader.q2-chrome-visible .dv-dock.is-reciting .dv-reader-mic { flex-direction: row; gap: 0; background: #8d9ea6; color: #0d171f; }
 .dv-dock .dv-reader-mic .dv-mic-pause { width: calc(26 * var(--nh-unit)); height: calc(26 * var(--nh-unit)); }
+
+/* Large text (Smooth, above the default size): the page flows as justified text at the chosen size */
+.dv-reader .q2-page.dv-page.dv-flow-page { height: auto; min-height: var(--dv-area-h); }
+.dv-reader .dv-page .q2-page-body.dv-flow-body { display: block; height: auto; max-height: none; margin-block: 0; padding: 4px 0 18px; }
+.dv-reader .dv-flow-body > .q2-cartouche { max-height: none; margin: 10px 0 4px; }
+.dv-reader .dv-flow-body > .q2-basmala { display: flex; justify-content: center; gap: .3em; margin: 4px 0 8px; font-family: UthmanicHafs, var(--font-arabic); color: var(--q2-ink); }
+.dv-reader .dv-flow { margin: 0; font-family: UthmanicHafs, var(--font-arabic); line-height: 2.15; text-align: justify; text-align-last: right; color: var(--q2-ink); }
+.dv-reader .dv-flow .dv-run { display: inline; }
+.dv-reader .dv-flow .q2-word { display: inline; height: auto; padding: 0; font-size: 1em !important; line-height: inherit; }
+.dv-reader .dv-flow .dv-ayah-mark { font-size: 1em; }

@@ -86,7 +86,7 @@ export function ReciterPicker({ selected, select, close, busy = false }: { selec
   const pick = (id: number) => { if (!busy) { stop(); select(id); } };
   const play = (r: Reciter) => { if (preview?.id === r.id) stop(); else void start(r); };
   return <Dialog open onOpenChange={v => { if (!v) { stop(); close(); } }}>
-    <DialogContent className="rp-sheet" aria-describedby={undefined}>
+    <DialogContent className="rp-sheet" aria-describedby={undefined} onOpenAutoFocus={e => e.preventDefault()}>
       <span className="rp-grabber" aria-hidden="true"/>
       <DialogTitle className="rp-title">Reciter</DialogTitle>
       <label className="rp-search"><Search size={17} aria-hidden="true"/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search reciters" aria-label="Search reciters" autoComplete="off"/></label>

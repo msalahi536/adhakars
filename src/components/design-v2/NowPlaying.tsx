@@ -1,7 +1,6 @@
 import "./sheets";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Bookmark, Brackets, ChevronDown, Clock, Infinity as InfinityIcon, MoreHorizontal, Repeat1, BookOpen, Minus, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { HomeSky } from "@/components/home/HomeSky";
@@ -27,10 +26,10 @@ type Sheet = "menu" | "sleep" | "queue" | "range" | "reciter" | "surahs" | null;
 export function NowPlaying({ open, close }: { open: boolean; close: () => void }) {
   const p = useQuranPlayer();
   const [follow, setFollowState] = useState(false);
-  const navigate = useNavigate();
   // Follow along needs word timings to be worth it; other recitations follow in the mushaf, which highlights each ayah
   const setFollow = (on: boolean) => {
-    if (on && findReciter(p.reciterId).sync !== "word" && p.chapter) { close(); void navigate({ to: "/app/quran", search: { s: p.chapter, v: Number(p.pos.key?.split(":")[1]) || 1 } as never }); return; }
+    // always the Follow along view (each ayah lights up when the reciter has no word timings); the mushaf is
+    // one tap away from there and Follow along stays reachable
     setFollowState(on);
   };
   const [sheet, setSheet] = useState<Sheet>(null);

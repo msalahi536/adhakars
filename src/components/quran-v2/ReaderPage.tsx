@@ -40,8 +40,12 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     const data=query.data;
     const observer=new IntersectionObserver(entries=>{for(const entry of entries)onVisible(data,entry.intersectionRatio);},{root:node.closest(".q2-scroll"),threshold:Array.from({length:101},(_,i)=>i/100)});observer.observe(node);return()=>observer.disconnect();
   },[query.data,onVisible,preview]);
+  // New design, Smooth, text size above the default: the page's words flow as justified text at the chosen
+  // size (a fixed 15-line page can't grow without spilling off the screen); at the default size the page
+  // keeps its printed 15 lines.
+  const flow=dv&&smooth&&size>28&&number>2&&layout!=="Translation";
   useLayoutEffect(()=>{
-    const el=body.current;if(!el||(!font&&!failed&&!smooth)||layout==="Translation")return;
+    const el=body.current;if(!el||(!font&&!failed&&!smooth)||layout==="Translation"||flow)return;
     const fit=dv?()=>fitDvPage(el,smooth,number<=2):()=>{
       const lines=[...el.querySelectorAll<HTMLElement>(".q2-line")];let lo=1,hi=(number<=2?56:38)*(size/26);
       const apply=(n:number)=>el.style.setProperty("--q2-glyph-size",`${n}px`);
@@ -51,7 +55,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     // the Uthmanic metrics only exist once its file has arrived
     if(smooth&&document.fonts)void document.fonts.load('1em "UthmanicHafs"').then(()=>fit()).catch(()=>undefined);
     return()=>{observer.disconnect();};
-  },[font,failed,query.data,layout,size,smooth,mushafStyle]);
+  },[font,failed,query.data,layout,size,smooth,mushafStyle,flow]);
   const page=query.data;
   /** A line that closes a surah stays centred in the new design (the rest are justified). */
   const surahEnds=(words:ReciteWord[])=>{const last=words[words.length-1];if(!last?.end)return false;const [c,v]=last.verse.split(":").map(Number);return v===chapters.find(ch=>ch.id===c)?.verses_count;};
@@ -73,7 +77,19 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     const items:ReactNode[]=smooth?words.flatMap((w,i)=>(i?[" ",word(w)]:[word(w)]) as ReactNode[]):words.map(word);
     return dv?<span className="dv-run">{items}</span>:items;
   };
-  const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""}`} style={{fontFamily:smooth?"UthmanicHafs, var(--font-arabic)":layout!=="Translation"?font??"var(--font-arabic)":undefined}}>
+  /** Flowing text for large sizes: banners and the basmala keep their own lines, each surah's words run
+   *  on as one justified paragraph. */
+  const flowRows=(pg:NonNullable<typeof page>):ReactNode=>{
+    const out:ReactNode[]=[];let words:ReciteWord[]=[];
+    const flush=(k:string)=>{if(words.length){out.push(<p key={`f${k}`} className="dv-flow" dir="rtl" style={{fontSize:`${Math.round(size*0.9)}px`}}>{run(words)}</p>);words=[];}};
+    for(const row of mushafRows(pg)){
+      if(row.chapter){flush(`c${row.line}`);out.push(<div key={row.line} className="q2-cartouche" data-q2-surah={row.chapter}>{surahStrip(row.chapter)}</div>);continue;}
+      if(row.basmala){flush(`b${row.line}`);out.push(<div key={row.line} className="q2-basmala" dir="rtl" style={{fontSize:`${Math.round(size*0.8)}px`}}>{BASMALA_QPC.map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>);continue;}
+      words.push(...row.words);
+    }
+    flush("end");return out;
+  };
+  const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""} ${flow?"dv-flow-body":""}`} style={{fontFamily:smooth?"UthmanicHafs, var(--font-arabic)":layout!=="Translation"?font??"var(--font-arabic)":undefined}}>
     {layout==="Translation"?page.verses.map(v=><section key={v.key} className="q2-verse" data-q2-verse={v.key}>
       {v.number===1&&<>{surahStrip(v.chapter)}{v.chapter!==1&&v.chapter!==9&&<div className="q2-basmala" data-q2-basmala={v.chapter} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}</>}
       <small>{chapters.find(c=>c.id===v.chapter)?.name_simple} · ayah {v.number}</small>
@@ -84,13 +100,13 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
       {surahStrip(page.verses[0]?.chapter??1)}
       {number===2&&<div className="q2-basmala" data-q2-basmala={2} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}
       {[...new Set(page.verses.flatMap(v=>v.words).map(w=>w.line))].sort((a,b)=>a-b).map(line=><div className={`q2-line q2-short-line ${number===1&&line===2?"q2-opening-basmala":""}`} key={line} dir="rtl">{run(page.verses.flatMap(v=>v.words).filter(w=>w.line===line))}</div>)}
-    </>:mushafRows(page).map((row,i,rows)=>{
+    </>:flow?flowRows(page):mushafRows(page).map((row,i,rows)=>{
       if(row.chapter)return <div key={row.line} className="q2-cartouche" data-q2-surah={row.chapter}>{surahStrip(row.chapter)}</div>;
       if(row.basmala)return <div key={row.line} className="q2-basmala" data-q2-basmala={rows[i-1]?.chapter||rows[i+1]?.words[0]?.key.split(":")[0]} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>;
       return <div className="q2-line" key={row.line} dir="rtl" data-dv-surah-end={surahEnds(row.words)||undefined}>{run(row.words)}</div>;
     })}
   </div>;
-  return <article ref={root} className={`q2-page ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""} ${dv?"dv-page":""}`} data-q2-page={number}>
+  return <article ref={root} className={`q2-page ${flow?"dv-flow-page":""} ${number<=2&&layout!=="Translation"?"q2-opening":""} ${layout==="Framed mushaf"?"q2-framed":""} ${preview?"q2-preview":""} ${dv?"dv-page":""}`} data-q2-page={number}>
       {query.isError?<div className="q2-loading"><p>Couldn’t load this page.</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry page</Button></div>:!page||(smooth?false:(!font&&!failed&&layout!=="Translation"))?<div className="q2-loading" role="status">Loading mushaf…</div>:<>
       {failed&&!font&&layout!=="Translation"&&<div className="mx-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-center text-[11px] text-muted-foreground" role="status"><span>Mushaf font unavailable; showing Quran.com text.</span><Button variant="outline" size="sm" onClick={()=>setRetry(n=>n+1)}>Retry font</Button></div>}
       {dv&&layout!=="Translation"?<div className="dv-page-frame">{content}</div>:layout==="Framed mushaf"?<MushafFrame scale={.5} className="q2-frame">{content}</MushafFrame>:content}
