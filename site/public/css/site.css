@@ -68,9 +68,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-text { text-align: center; padding-bottom: 56px; }
 .hero h1 { font-size: clamp(40px, 5.6vw, 62px); line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 18px; }
 .hero .lead { max-width: 420px; margin: 0 auto 26px; }
-/* The phone art is cut off on its right side, so that side fades out instead of ending on a hard edge. */
 .hero-phone { align-self: end; margin-right: -20px; }
-.hero-phone img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 99%); mask-image: linear-gradient(to right, #000 78%, transparent 99%); }
+.hero-phone img { display: block; width: 100%; height: auto; filter: drop-shadow(-18px 18px 36px rgb(16 16 24 / .14)); }
 .stores { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .store { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 12px; border-radius: 10px; background: #000; color: #fff; border: 1px solid #000; transition: transform .15s, background-color .15s; }
 .store:hover { background: #1d1d20; }
