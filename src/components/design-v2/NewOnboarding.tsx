@@ -404,7 +404,7 @@ function NameStep({ name, setName, onNext }: { name: string; setName: (n: string
     <div className="hob-top"><h1 className="hob-title">What should we call you?</h1><p className="hob-sub">So Husn can greet you by name</p></div>
     <div className="hob-center">
       <input className="hob-name" value={name} onChange={e => { const v = e.target.value.slice(0, 40); setName(v.charAt(0).toUpperCase() + v.slice(1)); }} autoCapitalize="words" placeholder="Your name" autoComplete="given-name" aria-label="Your name" onKeyDown={e => { if (e.key === "Enter") save(); }}/>
-      <p className="hob-note">{name.trim() ? `Assalamu alaikum, ${name.trim()}` : "Skip it and we'll simply call you friend"}</p>
+      <p className="hob-note">{name.trim() ? `Assalamu alaikum, ${name.trim()}` : "Skip it and we'll simply call you Friend"}</p>
     </div>
     <div className="hob-bottom">
       <button type="button" className="hob-btn" onClick={save}>Continue</button>

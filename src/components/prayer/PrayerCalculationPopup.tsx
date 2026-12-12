@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -18,9 +18,18 @@ type Props = {
 };
 
 export function PrayerCalculationPopup({ settings, onChange, onClose, onUseLocation, onCity, city, onCityChange, busy, error }: Props) {
+  // swipe down on the grab line closes it (design-v2/sheets.ts)
+  const sheet = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el) return;
+    const onSwipe = () => onClose();
+    el.addEventListener("dv-swipe-close", onSwipe);
+    return () => el.removeEventListener("dv-swipe-close", onSwipe);
+  });
   const [locationOpen, setLocationOpen] = useState(false);
   return (
-    <section role="dialog" aria-modal="true" aria-label="Prayer time settings" className="w-full max-w-sm rounded-3xl border border-border bg-background p-5 text-foreground shadow-xl" onClick={(event) => event.stopPropagation()}>
+    <section ref={sheet} data-swipe-close="" role="dialog" aria-modal="true" aria-label="Prayer time settings" className="prayer-calc-sheet w-full max-w-sm rounded-3xl border border-border bg-background p-5 text-foreground shadow-xl" onClick={(event) => event.stopPropagation()}>
       <header className="mb-5 flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Prayer time settings</h2>
         <Button variant="ghost" size="icon" className="rounded-full" onClick={onClose} aria-label="Close prayer time settings"><X size={19} /></Button>

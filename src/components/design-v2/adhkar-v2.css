@@ -81,3 +81,27 @@ html .na-page .dhikr-card .adhkar-source-badge { height: calc(26 * var(--u)); mi
 .na-switch.na-prayers > span { top: calc(3 * var(--u)); bottom: calc(3 * var(--u)); left: calc(3 * var(--u)); width: calc((100% - 6 * var(--u)) / var(--n)); background: #f4f8fb; box-shadow: 0 4px 12px -4px rgb(0 0 0 / .5); transition: transform 320ms cubic-bezier(.32, .72, 0, 1); }
 .na-switch.na-prayers button { font-size: calc(13.5 * var(--u)); color: var(--dv-secondary, #a2acb6); transition: color 200ms ease; }
 .na-switch.na-prayers button.is-on { color: #0d171f; font-weight: 600; }
+
+/* Tasbih card (after-salah and others) in the new design */
+.dv-tasbeeh { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: calc(16 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); border-radius: calc(24 * var(--u)); background: var(--new-home-card); box-shadow: var(--new-home-shadow); color: var(--new-home-ink); font-family: var(--font-new-home); }
+.dv-tasbeeh-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 calc(4 * var(--u)) calc(8 * var(--u)); }
+.dv-tasbeeh-head span { font-size: calc(15 * var(--u)); font-weight: 600; }
+.dv-tasbeeh-head small { font-size: calc(12.5 * var(--u)); color: var(--dv-secondary, #a2acb6); }
+.dv-tasbeeh-rows { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: calc(8 * var(--u)); overflow-y: auto; scrollbar-width: none; }
+.dv-tasbeeh-row { display: flex; align-items: center; gap: calc(14 * var(--u)); width: 100%; padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u)); border: 0; border-radius: calc(18 * var(--u)); background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); color: inherit; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 100ms ease, background 200ms ease; }
+.dv-tasbeeh-row:active { transform: scale(.985); background: rgb(255 255 255 / .07); }
+.dv-tasbeeh-row.is-done { opacity: .6; }
+.dv-tasbeeh-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: calc(2 * var(--u)); }
+.dv-tasbeeh-text .arabic { font-size: calc(24 * var(--u)); line-height: 1.6; color: var(--new-home-ink); }
+.dv-tasbeeh-text small { font-size: calc(12.5 * var(--u)); color: var(--dv-secondary, #a2acb6); font-style: italic; text-align: right; }
+.dv-tasbeeh-ring { position: relative; flex: none; order: -1; display: grid; place-items: center; width: calc(56 * var(--u)); height: calc(56 * var(--u)); color: #f4f8fb; }
+.dv-tasbeeh-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.dv-tasbeeh-ring circle { fill: none; stroke: rgb(255 255 255 / .1); stroke-width: 3.5; }
+.dv-tasbeeh-ring circle.is-fill { stroke: #8d9ea6; stroke-linecap: round; transition: stroke-dashoffset 260ms ease; }
+.dv-tasbeeh-ring b { position: relative; font-size: calc(15 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dv-tasbeeh-ring b small { font-size: .65em; font-weight: 500; color: var(--dv-secondary, #a2acb6); }
+/* After-salah prayers, redone: five separate glass chips, the chosen one slate (no bright white) */
+.na-switch.na-prayers { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: calc(6 * var(--u)); height: auto; padding: 0; background: none; box-shadow: none; }
+.na-switch.na-prayers > span { display: none; }
+.na-switch.na-prayers button { height: calc(38 * var(--u)); border-radius: calc(12 * var(--u)); background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); color: var(--dv-secondary, #a2acb6); font-size: calc(13 * var(--u)); font-weight: 500; transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease; }
+.na-switch.na-prayers button.is-on { background: rgb(141 158 166 / .28); box-shadow: inset 0 0 0 1px rgb(141 158 166 / .6); color: #f4f8fb; font-weight: 600; }

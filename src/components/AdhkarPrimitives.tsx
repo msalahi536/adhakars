@@ -141,6 +141,8 @@ export function Pagination({
   const activeRef = useRef(active);
   activeRef.current = active;
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const press = useRef<{ x: number; startX?: number; scrubbing: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const pressAt = useRef<(x: number) => number>(() => 0);
 
   const stopHold = () => {
     if (holdTimerRef.current) {
@@ -222,22 +224,28 @@ export function Pagination({
           data-no-swipe
           onContextMenu={(event) => event.preventDefault()}
           onPointerDown={(event) => {
+            // a quick tap goes to that dot; holding (or sliding) starts scrubbing, so a first tap never
+            // throws the cards back and forth
             dismissHint();
-            setIsScrubbing(true);
             event.currentTarget.setPointerCapture(event.pointerId);
-            const rect = event.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-            onScrub(Math.round(ratio * Math.max(0, total - 1)));
-            void triggerHaptic("light");
+            const el = event.currentTarget;
+            const at = (x: number) => { const rect = el.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(1, (x - rect.left) / rect.width)) * Math.max(0, total - 1)); };
+            press.current = { x: event.clientX, startX: event.clientX, scrubbing: false, timer: setTimeout(() => { if (!press.current) return; press.current.scrubbing = true; setIsScrubbing(true); onScrub(at(press.current.x)); void triggerHaptic("light"); }, 260) };
+            pressAt.current = at;
           }}
           onPointerMove={(event) => {
-            if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-            onScrub(Math.round(ratio * Math.max(0, total - 1)));
+            const p = press.current;
+            if (!p || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+            p.x = event.clientX;
+            if (!p.scrubbing && Math.abs(event.clientX - (p.startX ?? (p.startX = event.clientX))) > 8) { clearTimeout(p.timer); p.scrubbing = true; setIsScrubbing(true); }
+            if (p.scrubbing) onScrub(pressAt.current(event.clientX));
           }}
-          onPointerUp={finishScrubbing}
-          onPointerCancel={finishScrubbing}
+          onPointerUp={(event) => {
+            const p = press.current; press.current = null;
+            if (p) { clearTimeout(p.timer); if (!p.scrubbing) { const i = pressAt.current(event.clientX); if (i !== activeRef.current) { onSelect(i); void triggerHaptic("light"); } } }
+            finishScrubbing(event);
+          }}
+          onPointerCancel={(event) => { const p = press.current; press.current = null; if (p) clearTimeout(p.timer); finishScrubbing(event); }}
           onLostPointerCapture={() => setIsScrubbing(false)}
         >
           <div className="adhkar-pagination-dots" aria-hidden="true">

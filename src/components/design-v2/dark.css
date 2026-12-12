@@ -337,3 +337,13 @@ html.dv-dark .tasbeeh-combo { --combo-card: rgb(255 255 255 / .045); --card-fore
 /* Prayer time settings (city, method), opened from the Salah city or Adhan Settings: dark sheet */
 html.dv-dark .adhan-settings-backdrop section[aria-label="Prayer time settings"] { background: #17212b !important; color: #f4f8fb !important; border: 0 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 24px 60px -18px rgb(0 0 0 / .8) !important; font-family: var(--font-new-home); --background: #17212b; --foreground: #f4f8fb; --card: rgb(255 255 255 / .05); --card-foreground: #f4f8fb; --muted-foreground: #8d96a1; --border: rgb(255 255 255 / .1); --input: rgb(255 255 255 / .12); --accent: #8d9ea6; --accent-foreground: #0d171f; --primary: #f4f8fb; --primary-foreground: #0d171f; --popover: #1c2733; --popover-foreground: #f4f8fb; }
 html.dv-dark .adhan-settings-backdrop section[aria-label="Prayer time settings"] :is(input, select, button[role="combobox"]) { background: rgb(255 255 255 / .06); color: #f4f8fb; border-color: rgb(255 255 255 / .12); }
+
+/* Segmented choices in the new design's sheets: the chosen option is a soft slate pill, not white
+   (white is too bright against the navy) */
+html.dv-dark .dv-mode-row button.is-on { background: rgb(141 158 166 / .3); color: #f4f8fb; box-shadow: inset 0 0 0 1px rgb(141 158 166 / .55); }
+html.dv-dark .dv-mode-row button.is-on small { color: rgb(244 248 251 / .7); }
+html.dv-dark .dv-sheet .dv-theme.is-on { box-shadow: 0 0 0 2px #8d9ea6; }
+
+/* Prayer time settings: a bottom sheet like every other popup in the new design */
+html.dv-dark .adhan-settings-backdrop:has(.prayer-calc-sheet) { align-items: flex-end !important; padding: 0 !important; }
+html.dv-dark .prayer-calc-sheet { position: relative; width: 100% !important; max-width: 480px !important; border-radius: 28px 28px 0 0 !important; padding: 30px 20px calc(env(safe-area-inset-bottom, 0px) + 22px) !important; animation: adhan-sheet-in 300ms cubic-bezier(.22, 1, .36, 1); max-height: 88dvh; overflow-y: auto; }

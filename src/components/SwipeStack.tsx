@@ -499,6 +499,7 @@ export function SwipeStack({ items, counts, onIncrement, onReset, persistKey, fi
                 onIncrement={onIncrement}
                 index={idx + 1}
                 total={items.length}
+                variant={dv ? "dv" : undefined}
               />
             )}
           </div>

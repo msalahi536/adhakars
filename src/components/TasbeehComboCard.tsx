@@ -10,9 +10,42 @@ type Props = {
   onIncrement: (id: string, target: number) => void;
   index: number;
   total: number;
+  variant?: "dv";
 };
 
-export function TasbeehComboCard({ combo, counts, onIncrement, index, total }: Props) {
+export function TasbeehComboCard(props: Props) {
+  return props.variant === "dv" ? <DvTasbeehCard {...props}/> : <ClassicTasbeehCard {...props}/>;
+}
+
+/** New design: three calm rows on the glass card; tap a row (or its ring) to count it, the ring fills toward
+ *  its target and turns to a check when done. */
+function DvTasbeehCard({ combo, counts, onIncrement }: Props) {
+  const display = getDisplay();
+  const doneCount = combo.parts.filter((p) => (counts[p.id] ?? 0) >= p.target).length;
+  const R = 22, C = 2 * Math.PI * R;
+  return <div className="dv-tasbeeh">
+    <div className="dv-tasbeeh-head"><span>Tasbih</span><small>{doneCount} of {combo.parts.length} done</small></div>
+    <div className="dv-tasbeeh-rows" data-no-swipe>
+      {combo.parts.map((part) => {
+        const c = counts[part.id] ?? 0;
+        const done = c >= part.target;
+        const tap = () => { if (done) return; triggerHaptic("medium"); addGiveawayDhikr(); onIncrement(part.id, part.target); };
+        return <button key={part.id} type="button" className={`dv-tasbeeh-row${done ? " is-done" : ""}`} onClick={tap} aria-label={`${part.transliteration}, ${c} of ${part.target}`}>
+          <span className="dv-tasbeeh-text">
+            <span className="arabic" lang="ar" dir="rtl">{part.arabic}</span>
+            {display.showTransliteration && <small>{part.transliteration}</small>}
+          </span>
+          <span className="dv-tasbeeh-ring" aria-hidden="true">
+            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r={R}/><circle className="is-fill" cx="26" cy="26" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, c / part.target))}/></svg>
+            {done ? <Check size={18} strokeWidth={2.2}/> : <b>{c}<small>/{part.target}</small></b>}
+          </span>
+        </button>;
+      })}
+    </div>
+  </div>;
+}
+
+function ClassicTasbeehCard({ combo, counts, onIncrement, index, total }: Props) {
   const [showBottomFade, setShowBottomFade] = useState(true);
   const [display, setDisplay] = useState(getDisplay());
   const scrollRef = useRef<HTMLDivElement>(null);
