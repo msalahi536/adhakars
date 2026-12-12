@@ -4,7 +4,7 @@
    typed city, adhan on or off) and Bismillah. Shown once per device, only with the new design. Speech is never
    uploaded or stored; only today's word tally is kept, exactly as when reciting in the reader. */
 import { useEffect, useRef, useState } from "react";
-import { Lock, Search } from "lucide-react";
+import { ChevronDown, Globe, Lock, Search } from "lucide-react";
 import { HusnLogo } from "./HusnLogo";
 import { triggerHaptic, triggerMicHaptic, triggerTick } from "@/lib/theme";
 import type { CheckResult, SearchAnswer, WordResult } from "@/lib/hifz-ai";
@@ -28,11 +28,11 @@ export const LANGUAGE_KEY = "husn:language";
 const READER_PREFS_KEY = "quran-v2:preferences"; // the reader's own settings: its checking level lives here
 type CheckingLevel = "beginner" | "standard" | "strict";
 
-type Step = "language" | "welcome" | "level" | "recite" | "score" | "name" | "salah" | "done";
-const STEPS: Step[] = ["language", "welcome", "level", "recite", "score", "name", "salah"];
+type Step = "welcome" | "level" | "recite" | "score" | "name" | "salah" | "done";
+const STEPS: Step[] = ["welcome", "level", "recite", "score", "name", "salah"];
 
 export function NewOnboarding({ onDone }: { onDone: () => void }) {
-  const [step, setStep] = useState<Step>("language");
+  const [step, setStep] = useState<Step>("welcome");
   const [level, setLevel] = useState<CheckingLevel>(savedLevel);
   const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) ?? ""; } catch { return ""; } });
   const go = (s: Step) => { setStep(s); void triggerHaptic("light"); };
@@ -46,7 +46,6 @@ export function NewOnboarding({ onDone }: { onDone: () => void }) {
   return <div className="hob" role="dialog" aria-modal="true" aria-label="Welcome to Husn">
     {step !== "done" && <div className="hob-dots" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i === dot ? "is-on" : ""}/>)}</div>}
     <div key={step} className="hob-step">
-      {step === "language" && <LanguageStep onNext={() => go("welcome")}/>}
       {step === "welcome" && <Welcome onNext={() => {
         try { localStorage.setItem(TERMS_KEY, JSON.stringify({ version: TERMS_VERSION, at: new Date().toISOString() })); } catch { /* ignore */ }
         go("level");
@@ -89,26 +88,21 @@ export function detectLanguage(): string {
   return "en";
 }
 
-function LanguageStep({ onNext }: { onNext: () => void }) {
-  const [picked, setPicked] = useState(detectLanguage);
-  const lang = LANGUAGES.find(l => l.code === picked) ?? LANGUAGES[0];
-  const save = () => { try { localStorage.setItem(LANGUAGE_KEY, picked); } catch { /* ignore */ } onNext(); };
-  return <>
-    <div className="hob-top">
-      <h1 className="hob-title">Choose your language</h1>
-      <p className="hob-sub">We picked the one your phone uses</p>
-    </div>
-    <div className="hob-center hob-pick-wrap">
-      <ul className="hob-pick" role="radiogroup" aria-label="Language">
-        {LANGUAGES.map(l => <li key={l.code}><button type="button" role="radio" aria-checked={picked === l.code} className={picked === l.code ? "is-on" : ""}
-          onClick={() => { setPicked(l.code); void triggerTick(); }}>
-          <span><strong lang={l.code}>{l.native}</strong>{l.code !== "en" && <small>{l.name} · coming soon</small>}</span><Tick/>
-        </button></li>)}
-      </ul>
-      {picked !== "en" && <p className="hob-note">Husn is in English for now. We'll switch to {lang.name} as soon as it's ready, and the Arabic of every ayah and dhikr stays as it is.</p>}
-    </div>
-    <div className="hob-bottom"><button type="button" className="hob-btn" onClick={save}>Continue</button></div>
-  </>;
+/** A small language picker in the corner of Welcome, shown only when the phone isn't in English
+ *  (so someone in Egypt can keep English, or pick Arabic for when it ships). Saves husn:language. */
+function LanguagePicker() {
+  const [detected] = useState(detectLanguage);
+  const [picked, setPicked] = useState(detected);
+  if (detected === "en") return null;
+  const pick = (code: string) => { setPicked(code); void triggerTick(); try { localStorage.setItem(LANGUAGE_KEY, code); } catch { /* ignore */ } };
+  return <label className="hob-lang">
+    <Globe aria-hidden="true"/>
+    <span>{LANGUAGES.find(l => l.code === picked)?.native ?? "English"}</span>
+    <ChevronDown aria-hidden="true"/>
+    <select value={picked} onChange={e => pick(e.target.value)} aria-label="Language">
+      {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.native}{l.code !== "en" ? " (coming soon)" : ""}</option>)}
+    </select>
+  </label>;
 }
 
 /* ---------------- Checking level ---------------- */
@@ -116,7 +110,7 @@ function LanguageStep({ onNext }: { onNext: () => void }) {
 const LEVELS: { id: CheckingLevel; title: string; text: string; tag?: string }[] = [
   { id: "beginner", title: "Beginner", text: "Only clear word mistakes are marked. Good if you're still learning to read." },
   { id: "standard", title: "Standard", text: "Mistakes, plus words Husn isn't sure you said right.", tag: "Recommended" },
-  { id: "strict", title: "Strict", text: "Also checks harakat, vowel length and heavy and light letters.", tag: "Beta" },
+  { id: "strict", title: "Strict", text: "Also checks harakat, vowel length and heavy and light letters.", tag: "Free until Ramadan" },
 ];
 function savedLevel(): CheckingLevel {
   try {
@@ -163,6 +157,7 @@ const FEATURES = [
 
 function Welcome({ onNext }: { onNext: () => void }) {
   return <>
+    <LanguagePicker/>
     <div className="hob-center">
       <HusnLogo className="hob-logo"/>
       <p className="hob-tag">Your daily companion for adhkar, Qur'an and salah.</p>
