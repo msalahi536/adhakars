@@ -30,7 +30,8 @@ export function PageHeader({ title, subtitle, caption, children, showName = fals
 }) {
   const name = useHeaderName();
   const initial = profileInitial(name);
-  const secondLine = showName ? name : subtitle;
+  // no name yet: greet warmly anyway
+  const secondLine = showName ? (name ? name.charAt(0).toUpperCase() + name.slice(1) : "friend") : subtitle;
   return <header className="dv-page-header" data-testid="new-design-page-header">
     <h1>{title}</h1>
     {secondLine && <p className={arabicSubtitle ? "dv-header-arabic" : "dv-header-name"} {...(arabicSubtitle ? { lang: "ar", dir: "rtl" as const } : {})}>{secondLine}</p>}

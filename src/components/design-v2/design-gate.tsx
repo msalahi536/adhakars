@@ -43,7 +43,8 @@ export function DesignPreviewLink() {
   return null;
 }
 export function useHomeDemo() {
-  const [enabled, setEnabled] = useState(false);
+  // read at once on the client, so Home never paints the real numbers for a frame and then swaps them
+  const [enabled, setEnabled] = useState(() => { try { return typeof window !== "undefined" && window.localStorage.getItem(HOME_DEMO_KEY) === "1"; } catch { return false; } });
   useEffect(() => {
     const sync = () => {
       try { setEnabled(window.localStorage.getItem(HOME_DEMO_KEY) === "1"); } catch { setEnabled(false); }

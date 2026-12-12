@@ -16,7 +16,25 @@ export type PermResult = "granted" | "denied" | "unsupported";
  * motion/orientation access can be requested. Everywhere else we can start
  * the compass automatically as soon as the page opens.
  */
+/** The app's own compass (iOS, CoreLocation heading): no motion prompt and no tap needed, so the Qibla
+ *  compass comes up on its own. Present only in app builds that ship NativeCompassPlugin.swift. */
+type NativeCompassPlugin = {
+  start(): Promise<void>;
+  stop(): Promise<void>;
+  addListener(event: "heading", cb: (e: { heading: number; accuracy?: number; beta?: number; gamma?: number }) => void): Promise<{ remove: () => Promise<void> }>;
+};
+export function nativeCompass(): NativeCompassPlugin | null {
+  if (typeof window === "undefined") return null;
+  const cap = (window as unknown as { Capacitor?: { isPluginAvailable?: (n: string) => boolean; Plugins?: Record<string, unknown> } }).Capacitor;
+  try {
+    return cap?.isPluginAvailable?.("NativeCompass") ? (cap.Plugins?.NativeCompass as NativeCompassPlugin) ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
 export function needsGesturePermission(): boolean {
+  if (nativeCompass()) return false;
   if (typeof window === "undefined" || typeof DeviceOrientationEvent === "undefined") return false;
   const DOE = DeviceOrientationEvent as unknown as { requestPermission?: unknown };
   return typeof DOE.requestPermission === "function";
@@ -84,6 +102,7 @@ export function isNative(): boolean {
  * orientation API exists at all.
  */
 export async function requestOrientationPermission(): Promise<PermResult> {
+  if (nativeCompass()) return "granted";
   if (typeof window === "undefined" || typeof DeviceOrientationEvent === "undefined") {
     return "unsupported";
   }
@@ -361,8 +380,17 @@ export function readOrientation(e: DeviceOrientationEvent): Reading {
  * flip between two different reference frames, which looks like a compass
  * spinning a full turn or two arrows fighting each other.
  */
-export function subscribeOrientation(cb: (r: Reading, raw: DeviceOrientationEvent) => void) {
+export function subscribeOrientation(cb: (r: Reading, raw: DeviceOrientationEvent | null) => void) {
   if (typeof window === "undefined") return () => {};
+  const native = nativeCompass();
+  if (native) {
+    let handle: { remove: () => Promise<void> } | null = null, closed = false;
+    void native.addListener("heading", e => {
+      if (typeof e.heading === "number" && e.heading >= 0) cb({ heading: normalizeHeading(e.heading), absolute: true, alpha: null, beta: e.beta ?? null, gamma: e.gamma ?? null }, null);
+    }).then(h => { if (closed) void h.remove(); else handle = h; });
+    void native.start().catch(() => {});
+    return () => { closed = true; void handle?.remove(); void native.stop().catch(() => {}); };
+  }
   let source: "absolute" | "plain" | null = null;
 
   const make = (kind: "absolute" | "plain") => (e: Event) => {

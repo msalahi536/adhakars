@@ -4,6 +4,7 @@ import { Bell, BellOff, ChevronRight, Compass, MapPin } from "lucide-react";
 import { HomeSky } from "@/components/home/HomeSky";
 import { formatMinutes, PRAYER_LABELS, SALAH_IDS, type PrayerSettings, type Slot } from "@/lib/prayer-times";
 import { PageHeader } from "./PageHeader";
+import { triggerHaptic, triggerTick } from "@/lib/theme";
 import "./new-salah.css";
 
 export type NewSalahProps = {
@@ -42,12 +43,12 @@ export function NewSalah(props: NewSalahProps) {
   return <><HomeSky tone="quran"/><main className="new-salah" data-testid="new-salah">
     <div className="ns-overview">
       <PageHeader title="Salah">
-        <button className="ns-city" onClick={props.onLocation}><MapPin size={15} strokeWidth={1.5}/><span>{settings.location?.label ?? "Set your location"}</span></button>
+        <button className="ns-city" onClick={() => { void triggerTick(); props.onLocation(); }}><MapPin size={15} strokeWidth={1.5}/><span>{settings.location?.label ?? "Set your location"}</span></button>
         <Link className="ns-compass" to="/app/qibla" aria-label="Qibla"><Compass size={22} strokeWidth={1.7}/></Link>
       </PageHeader>
       <section className="ns-hero" aria-label="Next prayer">
-        <div className="ns-countdown" data-testid="salah-countdown" aria-label={`${big} ${secs}`}><span>{big}</span><small>{secs}</small></div>
-        <button className={`ns-until${dotOn ? " is-on" : ""}`} onClick={props.onMuteNext} disabled={!nextSalah} aria-pressed={dismissed} aria-label={nextSalah ? `${dismissed ? "Unmute" : "Mute"} the next adhan` : undefined}>
+        <div className={`ns-countdown ${settings.location && nextSalah ? (h * 60 + m < 10 ? "is-red" : h * 60 + m < 30 ? "is-amber" : "") : ""}`} data-testid="salah-countdown" aria-label={`${big} ${secs}`}><span>{big}</span><small>{secs}</small></div>
+        <button className={`ns-until${dotOn ? " is-on" : ""}`} onClick={() => { void triggerHaptic(dismissed ? "medium" : "light"); props.onMuteNext(); }} disabled={!nextSalah} aria-pressed={dismissed} aria-label={nextSalah ? `${dismissed ? "Unmute" : "Mute"} the next adhan` : undefined}>
           <i aria-hidden="true"/>
           <span>{!settings.location ? "Sample countdown" : nextSalah ? `Until ${nextSalah.label} · ${formatMinutes(nextSalah.minutes)}${dismissed ? " · Muted" : ""}` : loading ? "Loading prayer times" : "Waiting for prayer times"}</span>
         </button>
@@ -55,10 +56,10 @@ export function NewSalah(props: NewSalahProps) {
       </section>
       {!settings.location && <div className="ns-location">{props.locationSetup}</div>}
       <div className="ns-actions">
-        <button className="ns-action" onClick={props.onAdhkar} aria-label={`Open after ${prayerLabel} adhkar`}>
+        <button className="ns-action" onClick={() => { void triggerTick(); props.onAdhkar(); }} aria-label={`Open after ${prayerLabel} adhkar`}>
           <Beads/><ChevronRight className="ns-chev" size={14} strokeWidth={2}/><strong>After Salah Adhkar</strong><small>{progress.done} of {progress.total} completed</small>
         </button>
-        <button className="ns-action" onClick={props.onAdhanSettings}>
+        <button className="ns-action" onClick={() => { void triggerTick(); props.onAdhanSettings(); }}>
           <Bell size={22} strokeWidth={1.6}/><ChevronRight className="ns-chev" size={14} strokeWidth={2}/><strong>Adhan Settings</strong><small>Sound &amp; alerts</small>
         </button>
       </div>
@@ -75,7 +76,7 @@ export function NewSalah(props: NewSalahProps) {
           const Icon = enabled ? Bell : BellOff;
           return <div className={`ns-row${active ? " is-next" : ""}${past ? " is-past" : ""}`} key={id}>
             <div className="ns-row-main"><span>{PRAYER_LABELS[id]}</span><time>{shown ? formatMinutes(shown.minutes) : "--:--"}</time>
-              <button onClick={() => props.onPrayerEnabled(id, !enabled)} aria-label={`${enabled ? "Turn off" : "Turn on"} ${PRAYER_LABELS[id]} notification`} aria-pressed={enabled}><Icon size={18} strokeWidth={1.5} {...(enabled ? { fill: "currentColor", fillOpacity: 0.18 } : {})}/></button>
+              <button onClick={() => { void triggerHaptic(enabled ? "light" : "medium"); props.onPrayerEnabled(id, !enabled); }} aria-label={`${enabled ? "Turn off" : "Turn on"} ${PRAYER_LABELS[id]} notification`} aria-pressed={enabled}><Icon size={18} strokeWidth={1.5} {...(enabled ? { fill: "currentColor", fillOpacity: 0.18 } : {})}/></button>
             </div>
             {id === "fajr" && <small>Sunrise {sunrise ? formatMinutes(sunrise.minutes) : "--:--"}</small>}
           </div>;

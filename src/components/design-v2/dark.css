@@ -238,3 +238,43 @@ html.dv-dark body:has(.hadith-details-drawer) div[data-state].fixed.inset-0[clas
 /* The profile button sits at the same spot on every main page; the Quran hub nudges its header up 4pt, so the
    button is nudged back. */
 html.dv-dark .qh-overview > .dv-page-header .dv-profile-avatar { translate: 0 calc(4 * var(--qh-unit)); }
+
+/* Pages arrive with a short, soft fade (content only; the background never flashes). */
+@keyframes dv-page-in { from { opacity: 0; } to { opacity: 1; } }
+html.dv-dark :is(.new-library, .new-salah, .qh-overview, .new-more, .new-home > :not(.nh-dock)) { animation: dv-page-in 220ms cubic-bezier(.2, .7, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { html.dv-dark :is(.new-library, .new-salah, .qh-overview, .new-more, .new-home > :not(.nh-dock)) { animation: none; } }
+
+/* Next prayer close: amber (the Salah dots' colour) from 30 minutes, red from 10. */
+html.dv-dark .nh-in { font-weight: 600; color: var(--new-home-ink); }
+html.dv-dark .nh-in.is-amber, html.dv-dark .ns-countdown.is-amber { color: #e6a866; }
+html.dv-dark .nh-in.is-red, html.dv-dark .ns-countdown.is-red { color: #e07b6f; }
+html.dv-dark .ns-countdown { transition: color 400ms ease; }
+html.dv-dark .nh-amber .nh-caption { white-space: nowrap; }
+
+/* The slate accent must win over the classic morning/evening and preset palettes in every case (the
+   classic [data-visual-phase] and [data-preset] rules set green inks on <html>), so listen buttons,
+   counters, badges and classic popups inside the new design are never green. Surfaces fall back to the
+   navy ground when the derived tokens have not been applied yet. */
+html.dv-dark[data-visual-phase], html.dv-dark[data-preset], html.dv-dark {
+  --accent: #8d9ea6 !important; --primary: #8d9ea6 !important; --ring: #8d9ea6 !important;
+  --accent-foreground: #0d171f !important; --primary-foreground: #0d171f !important;
+  --title: #f4f8fb !important; --eyebrow: #a2acb6 !important; --translit: #a9b7bf !important;
+  --source-fg: #c3ccd5 !important; --source-bg: rgba(141, 158, 166, 0.18) !important;
+  --nav-active: #8d9ea6 !important; --dot-active: #8d9ea6 !important; --ring-fill: #8d9ea6 !important;
+  --index-badge-bg: #8d9ea6 !important; --index-badge-fg: #0d171f !important;
+  --count-fg: #f4f8fb !important; --btn-fg: #c3ccd5 !important; --arrow-fg: #c3ccd5 !important;
+  --btn-surface: rgba(141, 158, 166, 0.18) !important; --arrow-bg: rgba(141, 158, 166, 0.18) !important;
+  --preset-ink: #8d9ea6 !important; --preset-ink-strong: #a9b7bf !important; --preset-ink-rgb: 141, 158, 166 !important;
+  --eve-ink: #8d9ea6 !important; --eve-ink-rgb: 141, 158, 166 !important; --eve-nav-active: #8d9ea6 !important;
+  --background: #0d171f; --foreground: #f4f8fb; --card: #16212b; --card-foreground: #f4f8fb;
+  --popover: #16212b; --popover-foreground: #f4f8fb; --surface-card: #16212b; --text-muted: #a2acb6;
+  --muted: rgba(255, 255, 255, 0.06); --muted-foreground: #a2acb6; --border: rgba(141, 158, 166, 0.14);
+  --card-border: rgba(141, 158, 166, 0.14); --pill-bg: rgba(255, 255, 255, 0.06);
+}
+
+/* Sunnah of the day sheet, in the new design's dark sheet style */
+html.dv-dark .sunnah-sheet-backdrop { background: rgb(10 14 22 / .45); }
+html.dv-dark .sunnah-sheet { background: #17212b; color: #f4f8fb; box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 -20px 60px -20px rgb(0 0 0 / .8); font-family: var(--font-new-home); }
+html.dv-dark .sunnah-sheet-handle { background: rgb(255 255 255 / .22); }
+html.dv-dark .sunnah-sheet-btn { background: #f4f8fb; color: #0d171f; }
+html.dv-dark .sunnah-sheet-btn.is-ghost { background: rgb(255 255 255 / .07); color: #dfe6ea; }

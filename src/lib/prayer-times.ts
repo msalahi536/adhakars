@@ -295,6 +295,10 @@ const monthMemo = new Map<string, DayTimes[]>();
  * (Al-Adhan's calendar endpoint, or the official JAKIM month); kept in memory only, never in the
  * per-day cache, so alerts and widgets are untouched.
  */
+/** A month already loaded this session, without waiting (null when it isn't). */
+export const peekMonth = (year: number, month: number, settings: PrayerSettings): DayTimes[] | null =>
+  settings.location ? monthMemo.get(`${sig(settings)}|${year}-${month}`) ?? null : null;
+
 export const fetchMonth = async (year: number, month: number, settings: PrayerSettings): Promise<DayTimes[] | null> => {
   const loc = settings.location;
   if (!loc) return null;

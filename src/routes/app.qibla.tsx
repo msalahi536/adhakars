@@ -156,11 +156,11 @@ function Qibla() {
         const delta = ((r.heading - prev + 540) % 360) - 180;
         // Dead zone: ignore sensor noise below ~0.8° so a still phone
         // shows a still needle.
-        if (Math.abs(delta) < 0.8) return;
+        if (Math.abs(delta) < 0.5) return;
         // Exponential smoothing: small moves get heavy damping, big turns
         // follow faster, so the needle glides instead of twitching.
         const strength = Math.min(1, Math.abs(delta) / 45);
-        const alpha = 0.08 + strength * 0.22;
+        const alpha = 0.2 + strength * 0.35; // the new design glides on every frame too, so less lag here
         next = normalizeHeading(prev + delta * alpha);
       }
       smoothRef.current = next;
@@ -263,6 +263,21 @@ function Qibla() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // iOS (web compass) forgets the motion permission between launches. When it was granted before, the
+  // first tap anywhere on the page brings the compass back, not only the button. App builds with the
+  // native compass never get here: they start on their own.
+  useEffect(() => {
+    if (phase !== "intro" || !hasStoredPermission()) return;
+    const go = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(".nq-pill, .qb-start, a")) return; // the button starts it itself
+      document.removeEventListener("click", go, { capture: true });
+      void start(false);
+    };
+    document.addEventListener("click", go, { capture: true });
+    return () => document.removeEventListener("click", go, { capture: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   const permState = phase;
 
