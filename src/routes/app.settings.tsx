@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
 import { VoiceLabUnlock } from "@/components/VoiceLabUnlock";
+import { NewSettings } from "@/components/design-v2/NewSettings";
 import { useDesignV2, useHomeDemo, setHomeDemo } from "@/components/design-v2/design-gate";
 import { Switch } from "@/components/ui/switch";
 import { AI_CREDIT } from "@/lib/hifz-ai/notices";
@@ -108,6 +109,12 @@ export const Route = createFileRoute("/app/settings")({
 });
 
 function Settings() {
+  const design = useDesignV2();
+  if (design.enabled) return <NewSettings />;
+  return <ClassicSettings />;
+}
+
+function ClassicSettings() {
   const design = useDesignV2();
   const demo = useHomeDemo();
   const [presetId, setPresetIdState] = useState<string>(DEFAULT_PRESET_ID);
