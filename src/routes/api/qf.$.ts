@@ -14,6 +14,7 @@ const LEGACY = "https://api.quran.com/api/v4";
 // only Qur'an content routes the app uses
 const ALLOWED = /^(verses|chapters|juzs|tafsirs|resources|quran|recitations|chapter_recitations|pages|search)(\/|$)/;
 
+const SCOPES = "content.quran.read content.audio.read content.translations.read content.tafsirs.read content.sync.read content.metadata.read";
 let token: { value: string; until: number } | null = null;
 /** Why the last request fell back (shown in X-Qf-Reason; never contains credentials). */
 let reason = "";
@@ -30,8 +31,9 @@ async function getToken(): Promise<string | null> {
         headers: { Authorization: `Basic ${btoa(`${id}:${secret}`)}`, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Husn/1.0" },
         body: `grant_type=client_credentials${scope ? `&scope=${encodeURIComponent(scope)}` : ""}`,
       });
-      // new server apps get granular scopes: ask for all granted ones first, then the documented Qur'an read scope
-      let res = await ask();
+      // the production permissions granted to the Husn app in the developer console (Dec 2026); a token
+      // without a scope comes back with none, so they are listed
+      let res = await ask(SCOPES);
       if (!res.ok) res = await ask("content.quran.read");
       if (!res.ok) { const body = (await res.text()).slice(0, 120).replace(/[^\w .:,_-]/g, ""); reason = `token ${res.status} ${body}`; console.error("qf token", res.status, body); return null; }
       const j = (await res.json()) as { access_token: string; expires_in?: number };
