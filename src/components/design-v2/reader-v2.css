@@ -621,3 +621,7 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-personalize2 button:focus { outline: none; }
 .dv-personalize2 button:focus-visible { outline: 2px solid #8d9ea6; outline-offset: 3px; }
 .dv-p2-check svg { width: 11px; height: 11px; margin: 0; color: #0d171f; }
+
+/* Reciting: the mic is simply a pause button (slate circle, navy pause), no voice meter */
+.dv-dock.is-reciting .dv-reader-mic, .dv-reader.q2-chrome-visible .dv-dock.is-reciting .dv-reader-mic { flex-direction: row; gap: 0; background: #8d9ea6; color: #0d171f; }
+.dv-dock .dv-reader-mic .dv-mic-pause { width: calc(26 * var(--nh-unit)); height: calc(26 * var(--nh-unit)); }
