@@ -1,0 +1,19 @@
+.km-pill { position: fixed; z-index: 260; top: max(14px, calc(env(safe-area-inset-top, 0px) + 8px)); right: 14px; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: rgb(13 23 31 / .78); color: #f4f8fb; font: 600 12px/1 var(--font-new-home); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.km-backdrop { position: fixed; inset: 0; z-index: 420; display: grid; place-items: center; padding: 24px; background: rgb(6 11 16 / .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.km-card { width: min(100%, 320px); padding: 24px 20px 16px; border-radius: 26px; background: #121c25; color: #f4f8fb; text-align: center; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); font-family: var(--font-new-home); }
+.km-card h2 { margin: 0 0 4px; font-size: 19px; }
+.km-card p, .km-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #a2acb6; }
+.km-pad { display: grid; gap: 16px; justify-items: center; }
+.km-dots { display: flex; gap: 14px; }
+.km-dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #8d9ea6; }
+.km-dots i.is-on { background: #8d9ea6; }
+.km-keys { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
+.km-keys button { height: 56px; border: 0; border-radius: 18px; background: rgb(255 255 255 / .07); color: #f4f8fb; font: 500 22px/1 var(--font-new-home); }
+.km-keys button:active { background: rgb(141 158 166 / .35); }
+.km-cancel { margin-top: 12px; height: 40px; padding: 0 16px; border: 0; background: none; color: #a2acb6; font: 500 14px/1 var(--font-new-home); }
+.km-setup { display: grid; gap: 12px; }
+.km-homes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.km-homes button { height: 44px; border-radius: 12px; border: 0; background: rgb(255 255 255 / .07); color: #f4f8fb; font: 600 14px/1 var(--font-new-home); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.km-homes button.is-on { background: #8d9ea6; color: #0d171f; }
+.km-tip { margin: 0; font-size: 12.5px; line-height: 1.45; color: #8d96a1; }
+.km-next { height: 48px; border-radius: 999px; border: 0; background: #f4f8fb; color: #0d171f; font: 600 15px/1 var(--font-new-home); }

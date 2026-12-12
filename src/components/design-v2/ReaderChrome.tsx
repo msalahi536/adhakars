@@ -1,6 +1,6 @@
 import "./sheets";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Users, Volume2 } from "lucide-react";
+import { Check, CheckCheck, ChevronDown, FileAudio, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -76,9 +76,14 @@ export function DvReaderBar({ options, play, playing, mistakes, hidden, eye, mic
   </nav>;
 }
 
-export function DvMicActions({ sheikh, echo, close }: { sheikh: () => void; echo: () => void; close: () => void }) {
+export function DvMicActions({ sheikh, echo, close, checkFile }: { sheikh: () => void; echo: () => void; close: () => void; checkFile?: (file: File) => void }) {
+  const fileInput = useRef<HTMLInputElement>(null);
   return <DvSheet title="Recite" close={close}>
     <div className="dv-action-list">
+      {checkFile && <>
+        <button type="button" onClick={() => fileInput.current?.click()}><FileAudio size={20} strokeWidth={1.5}/><span>Check a recording<small>A voice note or recording of this page. It's checked on your phone.</small></span><ChevronRight size={16}/></button>
+        <input ref={fileInput} type="file" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.aac,.ogg,.opus,.webm" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) checkFile(f); }}/>
+      </>}
       <button type="button" onClick={sheikh}><Users size={20} strokeWidth={1.5}/><span>Recite with a Sheikh<small>Take turns or repeat after the qari</small></span><ChevronRight size={16}/></button>
       <button type="button" onClick={echo}><Repeat size={20} strokeWidth={1.5}/><span>Echo mode<small>Listen, then repeat each ayah</small></span><ChevronRight size={16}/></button>
     </div>

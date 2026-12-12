@@ -6,10 +6,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import {
-  ALargeSmall, Bell, BookOpen, CloudUpload, Check, ChevronLeft, ChevronRight, Database, FileText, Flame, Heart, Highlighter, Info,
+  ALargeSmall, Bell, BookOpen, CloudUpload, Lock, Check, ChevronLeft, ChevronRight, Database, FileText, Flame, Heart, Highlighter, Info,
   Languages, LogOut, Mail, MapPin, Mic, ScrollText, Settings2, Sparkles, Star, Sun, Moon, Trash2, Type, UserRound, Vibrate, Volume2, GraduationCap, Scale,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { KidModeSetup } from "./KidMode";
 import { Switch } from "@/components/ui/switch";
 import { HomeSky } from "@/components/home/HomeSky";
 import { VoiceLabUnlock } from "@/components/VoiceLabUnlock";
@@ -319,7 +320,9 @@ function SettingsPage({ back, go }: { back: () => void; go: (v: View) => void })
   const demo = useHomeDemo();
   const navigate = useNavigate();
   const method = prayer.source === "jakim" ? "JAKIM" : CALC_METHODS.find(m => m.id === prayer.method)?.name ?? "Auto";
+  const [kidOpen, setKidOpen] = useState(false);
   return <Page title="Settings" back={back}>
+    <Sheet open={kidOpen} close={() => setKidOpen(false)} label="Kid mode"><h2>Kid mode</h2><KidModeSetup done={() => setKidOpen(false)}/></Sheet>
     <Group label="Appearance">
       <Row icon={<ALargeSmall/>} label="Display" sub="Text size and what to show" onClick={() => go("display")}/>
       <Row icon={<BookOpen/>} label="Personalize mushaf" onClick={() => { try { localStorage.removeItem("quran-v2:personalized"); } catch { /* blocked */ } void navigate({ to: "/app/quran", search: { s: 1 } as never }); }}/>
@@ -335,6 +338,9 @@ function SettingsPage({ back, go }: { back: () => void; go: (v: View) => void })
       <Row icon={<BookOpen/>} label="Calculation method" value={method.replace(/ \(.*\)$/, "")} onClick={() => go("prayer")}/>
       {prayer.source !== "jakim" && <Toggle icon={<Scale/>} label="Hanafi Asr" value={prayer.hanafi} onChange={v => { const n = { ...getPrayerSettings(), hanafi: v }; setPrayer(n); setPrayerSettings(n); void rescheduleAdhanNotifications(n); }}/>}
       <Row icon={<Volume2/>} label="Adhan sounds" sub="Set for each prayer on the Salah page" onClick={() => void navigate({ to: "/app/salah" })}/>
+    </Group>
+    <Group label="Family">
+      <Row icon={<Lock/>} label="Kid mode" sub="Lock the app to the Quran with a PIN" onClick={() => setKidOpen(true)}/>
     </Group>
     <Group label="Support and feedback">
       <Row icon={<Bell/>} label="Reminders" onClick={() => go("reminders")}/>

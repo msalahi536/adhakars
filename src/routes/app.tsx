@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { QuranMiniPlayer } from "@/components/QuranMiniPlayer";
 import { RecitationMiniPlayer } from "@/components/RecitationMiniPlayer";
 import { NewAdhkarMiniPlayer } from "@/components/design-v2/NewAdhkarMiniPlayer";
-import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { NewLaunch } from "@/components/design-v2/NewLaunch";
 import { DayMilestoneMoment } from "@/components/design-v2/DayMilestone";
+import { KidModeLock, useKidMode } from "@/components/design-v2/KidMode";
+import { kidAllowed } from "@/lib/kid-mode";
 import { NewOnboarding, isOnboarded } from "@/components/design-v2/NewOnboarding";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
 import "@/components/design-v2/dark.css";
@@ -84,6 +86,10 @@ function AppLayout() {
   const [personalBackgrounds, setPersonalBackgrounds] = useState<Partial<Record<VisualPhase, string>>>({});
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const design = useDesignV2();
+  // Kid mode: the app stays in the chosen area until a parent enters the PIN
+  const kid = useKidMode();
+  const kidNavigate = useNavigate();
+  useEffect(() => { if (kid && !kidAllowed(pathname, kid.home)) void kidNavigate({ to: kid.home }); }, [kid, pathname]);
   // New design: first-launch onboarding (once per device).
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   useEffect(() => { setNeedsOnboarding(design.enabled && !isOnboarded()); }, [design.enabled]);
@@ -390,7 +396,7 @@ function AppLayout() {
       </div>
       {design.enabled ? <NewQuranMiniPlayer /> : <QuranMiniPlayer />}
       {design.enabled ? <NewAdhkarMiniPlayer /> : !newHome && <RecitationMiniPlayer />}
-      {newDock ? <NewDock /> : <BottomNav />}
+      {kid ? <KidModeLock /> : newDock ? <NewDock /> : <BottomNav />}
       {needsOnboarding && <NewOnboarding onDone={() => setNeedsOnboarding(false)} />}
       {design.enabled && <NewLaunch ready={ready} />}
       {design.enabled && ready && !needsOnboarding && <DayMilestoneMoment />}
