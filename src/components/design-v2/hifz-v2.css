@@ -174,7 +174,7 @@ button.hz2-set-row { cursor: pointer; }
 
 /* milestone */
 .hz2-milestone .surah-banner { width: 100%; --banner-color: #c4a878; color: #e6d3ae; }
-body:has(.hz2-flow) .nh-dock, body:has(.hz2-flow) .quran-player, body:has(.hz2-flow) .mini-pill { visibility: hidden; }
+body:has(.hz2-flow) .nh-dock, body:has(.hz2-flow) .bn-wrap, body:has(.hz2-flow) .quran-player, body:has(.hz2-flow) .mini-pill { visibility: hidden; }
 .hz2-milestone-mark { display: grid; place-items: center; width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: 50%; background: rgb(196 168 120 / .16); box-shadow: inset 0 0 0 1px rgb(196 168 120 / .4); color: #d9c39a; }
 .hz2-milestone-mark svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); stroke-width: 1.4; }
 
