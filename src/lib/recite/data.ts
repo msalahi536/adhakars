@@ -2,11 +2,14 @@ import { QURAN_API } from "@/lib/qf-base";
 import { queryOptions } from "@tanstack/react-query";
 import { getChapters, stripTags } from "@/lib/quran";
 import type { RecitePage, ReciteVerse } from "./model";
-import { cachedJson, destinationFromIndex, pageFontData, rawPage } from "./offline";
+import { cachedJson, destinationFromIndex, pageFontData, pageWordMeanings, rawPage, type WordMeanings } from "./offline";
 const API = QURAN_API;
+const wordAudio = (path?: string) => (path ? `https://audio.qurancdn.com/${path}` : null);
 export async function fetchRecitePage(page: number): Promise<RecitePage> {
   const verses: ReciteVerse[] = [];
   const seen = new Set<string>();
+  // Word meanings are not part of Content Sync: fetched per page (kept a week); without them the page still opens.
+  const meanings: WordMeanings = await settleWithin(pageWordMeanings(page).catch((): WordMeanings => ({})), 4000, {} as WordMeanings);
   // Verse membership follows its first word; an ending can belong to the next page.
   for (const membership of page > 1 ? [page-1,page] : [page]) {
     // Saved on the device after the first visit (see ./offline), so this works without internet.
@@ -20,8 +23,9 @@ export async function fetchRecitePage(page: number): Promise<RecitePage> {
       words: v.words.filter((w) => w.page_number === page).map((w) => ({
         key: `${v.verse_key}:${w.position}`, verse: v.verse_key, position: w.position, page: w.page_number, line: w.line_number,
         text: w.text_uthmani, qpc: w.text_qpc_hafs, glyph: w.code_v2, tajweed: w.text_uthmani_tajweed, end: w.char_type_name === "end",
-        audio: w.audio_url ? `https://audio.qurancdn.com/${w.audio_url}` : null,
-        translation: stripTags(w.translation?.text ?? ""), transliteration: w.transliteration?.text ?? "",
+        audio: wordAudio(w.audio_url ?? meanings[`${v.verse_key}:${w.position}`]?.a),
+        translation: stripTags(w.translation?.text ?? meanings[`${v.verse_key}:${w.position}`]?.t ?? ""),
+        transliteration: w.transliteration?.text ?? meanings[`${v.verse_key}:${w.position}`]?.tr ?? "",
       })),
     });
     }
