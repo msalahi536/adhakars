@@ -252,7 +252,7 @@ export function NewHifzHome({ state, update, reset }: { state: HifzState; update
       <Row icon={<BookOpen/>} label="My Mushaf" value={`${summary.pages} pages`} onClick={() => go("mushaf")}/>
       <Row icon={<Mic/>} label="Voice quiz" onClick={() => void navigate({ to: "/app/hifz/drills" })}/>
       <Row icon={<ListOrdered/>} label="Line quiz" onClick={() => void navigate({ to: "/app/hifz/lines" })}/>
-      <Row icon={<Moon/>} label="Sleep practice" onClick={() => void navigate({ to: "/app/hifz/sleep" })}/>
+      <Row icon={<Moon/>} label="Sleep practice" onClick={() => void navigate({ to: "/app/hifz/sleep", search: { mode: "preview" } })}/>
       <Row icon={<MoonStar/>} label="Recited in salah" onClick={() => go("salah")}/>
       <Row icon={<Bell/>} label="Reminders" onClick={() => go("reminders")}/>
       <Row icon={<SlidersHorizontal/>} label="Edit plan" onClick={() => go("plan")}/>

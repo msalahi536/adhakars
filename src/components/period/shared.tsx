@@ -1,7 +1,7 @@
 /* Period Companion pieces shared by the classic page and the new-design (dark) page:
    checklist items, symptoms, dialogs (log/edit a period, relief duas), gratitude notes and Sunnah cards. */
 import { useEffect, useMemo, useState } from "react";
-import { BatteryLow, BookOpen, Brain, CalendarIcon, CircleDot, Frown, Zap } from "lucide-react";
+import { BatteryLow, BookOpen, Brain, CalendarIcon, ChevronRight, CircleDot, Frown, Zap } from "lucide-react";
 import { triggerHaptic } from "@/lib/theme";
 import {
   EVENT, getChecklist, getGratitude, gratitudeHistory, keyOf, parseK, saveCycleRange, setGratitude, todayK, toggleChecklist,
