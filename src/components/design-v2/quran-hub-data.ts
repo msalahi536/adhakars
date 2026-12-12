@@ -36,3 +36,14 @@ export function preferredHubReciter() {
 export async function playHubSurah(surah: number, name: string, ayah?: number) {
   await playback.select(preferredHubReciter(),surah,name,ayah);
 }
+/** Listen opens where you left off: the last surah you listened to, with that reciter, at the saved spot,
+ *  loaded but not playing, so Listen never starts audio on its own. */
+export async function cueLastListen(fallbackSurah: number, nameOf: (s: number) => string) {
+  let s = fallbackSurah, r = preferredHubReciter();
+  try {
+    const last = JSON.parse(localStorage.getItem("adhkar:quran:last") ?? "{}") as { s?: number; r?: number; mode?: string };
+    if (Number.isInteger(last.s) && last.s! >= 1 && last.s! <= 114) s = last.s!;
+    if (last.mode === "listen" && Number.isInteger(last.r)) r = findReciter(last.r!).id;
+  } catch { /* reading history */ }
+  await quranPlayer.select(r, s, nameOf(s), false);
+}

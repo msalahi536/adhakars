@@ -11,7 +11,7 @@ import { reciteChaptersOptions, reciteDestinationPage, fetchRecitePage } from "@
 import { useQuranPlayer } from "@/lib/quran-player";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { HUB_TABS, hubTab, hubMatches, validHubLocations, queryJuz, normalizedHubSearch, versesLeft, dismissDown, type HubLocation } from "./quran-hub-rules";
-import { hubJuzOptions, playHubSurah, useHubPlaybackPending } from "./quran-hub-data";
+import { cueLastListen, hubJuzOptions, playHubSurah, useHubPlaybackPending } from "./quran-hub-data";
 import { HubRow } from "./HubRow";
 import { recitationCaption } from "./page-header-rules";
 import { openListen } from "./NowPlaying";
@@ -57,15 +57,13 @@ export function QuranHub() {
     if (busy) return;setBusy(true);
     try {const data=await fetchRecitePage(page);const verse=data.verses[0];if(!verse)throw new Error("This page could not be loaded.");await navigate({to:"/app/quran",search:{s:verse.chapter,v:verse.number,page}});} catch(error){fail(error);} finally{setBusy(false);}
   };
-  const listen = (dest: Destination) => { setSheet(null);void playHubSurah(dest.s,dest.name,dest.v).catch(fail); };
+  const listen = (dest: Destination) => { setSheet(null);openListen();void playHubSurah(dest.s,dest.name,dest.v).catch(fail); };
   const resume: Destination = {s:spot?.surah??1,v:spot?.ayah??1,page:spot?.page??1,name:spot?.name??"Al-Fatihah",arabic:chapters.find(c=>c.id===(spot?.surah??1))?.name_arabic??""};
   const mode = (title: string) => {
     if(title==="Memorize") {void navigate({to:"/app/hifz"});return;}
     if(title==="Listen") {
       if(player.chapter) {openListen();return;}
-      let s=player.chapter??spot?.surah??1;
-      if(!player.chapter)try{const last=JSON.parse(localStorage.getItem("adhkar:quran:last")??"{}");if(Number.isInteger(last.s)&&last.s>=1&&last.s<=114)s=last.s;}catch{/* Use reading history. */}
-      const chapter=chapters.find(c=>c.id===s);openListen();listen({s,name:chapter?.name_simple??resume.name,arabic:chapter?.name_arabic??""});return;
+      openListen();void cueLastListen(spot?.surah??1,id=>chapters.find(c=>c.id===id)?.name_simple??resume.name).catch(fail);return;
     }
     void open(resume,title==="Recite");
   };

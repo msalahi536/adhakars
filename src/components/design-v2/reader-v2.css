@@ -26,16 +26,16 @@
   --dv-marker: rgba(140, 108, 52, 0.92);
 }
 .dv-reader.dv-mushaf-night {
-  --dv-r-glass: rgba(36, 38, 44, 0.55);
+  --dv-r-glass: rgba(22, 33, 43, 0.55);
   --dv-r-glass-border: rgba(255, 255, 255, 0.08);
   --dv-r-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.45);
-  --dv-r-icon: #c9c4b8;
+  --dv-r-icon: #c3ccd5;
   --dv-r-mic: #e9e4d8;
   --dv-r-mic-ink: #14161a;
-  --dv-r-header-ink: #e9e4d8;
-  --dv-r-header-muted: #a39e93;
-  --dv-r-chip: rgba(40, 42, 46, 0.72);
-  --dv-r-chip-ink: #e9e4d8;
+  --dv-r-header-ink: #f4f8fb;
+  --dv-r-header-muted: #a2acb6;
+  --dv-r-chip: rgba(24, 36, 47, 0.72);
+  --dv-r-chip-ink: #f4f8fb;
   --dv-frame: rgba(141, 158, 166, 0.30);
   --dv-hide-bar: rgba(233, 228, 216, 0.10);
   --dv-page-muted: #8f8a7f;
@@ -409,7 +409,7 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-tafsir-note { color: #64748b; font-size: 14px; }
 .dv-reader .dv-verse-bar { background: rgba(255, 252, 246, 0.95); }
 .dv-reader.dv-mushaf-white .dv-verse-bar { background: rgba(255, 255, 255, 0.96); }
-.dv-reader.dv-mushaf-night .dv-verse-bar { background: rgba(36, 38, 44, 0.95); }
+.dv-reader.dv-mushaf-night .dv-verse-bar { background: rgba(22, 33, 43, 0.95); }
 /* tapping the page while reciting hides the whole bar, mic included (recording keeps going) */
 .dv-reader:not(.q2-chrome-visible) .dv-reader-bar { opacity: 0; pointer-events: none; }
 .dv-reader:not(.q2-chrome-visible) .dv-reader-bar * { pointer-events: none; }
@@ -436,7 +436,7 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-reader .q2-player button:nth-child(2) { font-size: 13px; font-weight: 500; }
 .dv-reader .q2-player button:nth-child(3) { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .75; }
 .dv-reader.dv-mushaf-paper .q2-player { background: rgba(255, 252, 246, 0.86); }
-.dv-reader.dv-mushaf-night .q2-player { background: rgba(36, 38, 44, 0.82); border-color: rgba(255,255,255,.08); }
+.dv-reader.dv-mushaf-night .q2-player { background: rgba(22, 33, 43, 0.82); border-color: rgba(255,255,255,.08); }
 
 /* playing word, pass 2: no block. The word itself lights up: deeper ink, a hair of extra weight
    (text-stroke, which never changes layout) and a soft glow around the letters. */
@@ -454,7 +454,7 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 /* the reader uses the same mini player as the Quran tab (it opens Now Playing); the old pill goes */
 .dv-reader .q2-player { display: none !important; }
 body:has(.dv-reader) .qh-mini { display: block !important; z-index: 200; width: min(calc(100% - 40px), 350px); bottom: calc(max(24px, env(safe-area-inset-bottom, 0px) + 14px) + 66px + 10px); }
-body:has(.dv-reader.dv-mushaf-night) .qh-mini { --qh-mini: rgba(36, 38, 44, 0.86); --qh-mini-edge: rgba(255, 255, 255, 0.08); color: #ece6d8; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
+body:has(.dv-reader.dv-mushaf-night) .qh-mini { --qh-mini: rgba(22, 33, 43, 0.86); --qh-mini-edge: rgba(255, 255, 255, 0.08); color: #ece6d8; backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
 body:has(.dv-reader.dv-mushaf-night) .qh-mini small { color: rgba(236, 230, 216, 0.6); }
 /* while the chrome is hidden for reading, the mini player steps aside too */
 body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
@@ -465,3 +465,90 @@ body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; pointer-even
 .dv-personalize-done { display: block; width: 100%; height: 48px; margin: 18px 0 calc(env(safe-area-inset-bottom, 0px) + 6px); border: 0; border-radius: 999px; background: #16202c; color: #fff; font: 600 15px/1 var(--font-new-home); cursor: pointer; }
 html.dv-dark .dv-personalize-intro { color: var(--dv-secondary); }
 html.dv-dark .dv-personalize-done { background: #f4f8fb; color: #0d171f; }
+
+/* Night is the app's own navy (same ground and top-left glow as every other page), and the reader opens
+   with a soft rise instead of appearing all at once. */
+.dv-reader.dv-mushaf-night { background: radial-gradient(85% 42% at 0% 0%, #1e2835 0%, rgb(30 40 53 / 0) 72%), #0d171f !important; }
+.dv-reader { animation: dv-reader-in 320ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes dv-reader-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dv-reader { animation: none; } }
+
+/* ---- dock pass: the reader bar is the app's dock (same size, glass, labels and round mic as Home) ---- */
+.dv-reader-bar.dv-dock {
+  --nh-unit: min(calc(100vw / 390), calc(480px / 390));
+  left: 50%; translate: -50% 0; width: calc(353 * var(--nh-unit)); height: calc(66 * var(--nh-unit));
+  bottom: calc(max(12px, calc(11 * var(--nh-unit))) + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-new-home);
+}
+.dv-dock .dv-reader-glass {
+  inset: 0 auto auto 0; width: calc(279 * var(--nh-unit)); height: calc(66 * var(--nh-unit));
+  display: flex; grid-template-columns: none; gap: 0; padding: calc(4 * var(--nh-unit)) calc(5 * var(--nh-unit)); box-sizing: border-box;
+  border: 0; border-radius: calc(33 * var(--nh-unit));
+  background: var(--new-home-dock-glass, rgb(26 34 45 / .88)); box-shadow: var(--new-home-dock-shadow, inset 0 0 0 1px rgb(255 255 255 / .1), 0 16px 34px -12px rgb(0 0 0 / .7));
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+}
+.dv-dock .dv-reader-glass > button {
+  position: relative; display: block; flex: 1 1 0; min-width: 0; height: calc(58 * var(--nh-unit)); padding: 0;
+  border: 0; border-radius: calc(29 * var(--nh-unit)); background: none;
+  color: var(--new-home-nav-muted, #9da6b1); font: 500 calc(11.5 * var(--nh-unit)) / calc(14 * var(--nh-unit)) var(--font-new-home);
+  transition: background-color 200ms ease, color 200ms ease, transform 100ms ease;
+}
+.dv-dock .dv-reader-glass > button > svg, .dv-dock .dv-reader-glass > button > .dv-mistakes-icon, .dv-dock .dv-aa {
+  position: absolute; top: calc(9 * var(--nh-unit)); left: 50%; translate: -50% 0; width: calc(22 * var(--nh-unit)); height: calc(22 * var(--nh-unit));
+}
+.dv-dock .dv-mistakes-icon svg { width: 100%; height: 100%; }
+.dv-dock .dv-aa { display: grid; place-items: center; font: 600 calc(17 * var(--nh-unit)) / 1 var(--font-new-home); letter-spacing: -.3px; }
+.dv-dock .dv-dock-label { position: absolute; top: calc(35 * var(--nh-unit)); left: 0; width: 100%; text-align: center; white-space: nowrap; }
+.dv-dock .dv-reader-glass > button.is-on { background: var(--new-home-active, rgb(255 255 255 / .12)); box-shadow: var(--new-home-active-shadow, none); color: var(--new-home-active-ink, #fff); font-weight: 600; }
+.dv-dock .dv-reader-glass > button:active { transform: scale(.96); }
+.dv-dock .dv-mic-slot { display: none; }
+.dv-dock .dv-reader-mic {
+  left: calc(287 * var(--nh-unit)); top: 0; translate: none; width: calc(66 * var(--nh-unit)); height: calc(66 * var(--nh-unit)); padding: 0;
+  border: 0; border-radius: 50%; gap: 0; justify-content: center;
+  background: var(--new-home-dock-glass, rgb(26 34 45 / .88)); box-shadow: var(--new-home-dock-shadow, inset 0 0 0 1px rgb(255 255 255 / .1), 0 16px 34px -12px rgb(0 0 0 / .7));
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--new-home-mic-ink, #93a2aa); transition: background-color 240ms ease, color 240ms ease, transform 120ms ease;
+}
+.dv-dock .dv-reader-mic > svg { width: calc(30 * var(--nh-unit)); height: calc(30 * var(--nh-unit)); }
+/* reciting: the mic circle turns slate and shows the live voice, with a small stop mark under it */
+.dv-dock.is-reciting .dv-reader-mic, .dv-reader.q2-chrome-visible .dv-dock.is-reciting .dv-reader-mic {
+  width: calc(66 * var(--nh-unit)); height: calc(66 * var(--nh-unit)); translate: none; padding: 0;
+  flex-direction: column; gap: calc(4 * var(--nh-unit)); justify-content: center; background: #8d9ea6; color: #0d171f;
+}
+.dv-dock.is-reciting .dv-mic-wave { height: calc(18 * var(--nh-unit)); max-width: calc(34 * var(--nh-unit)); overflow: hidden; }
+.dv-dock.is-reciting .dv-mic-wave > * { height: calc(18 * var(--nh-unit)); color: #0d171f; }
+.dv-dock.is-reciting .dv-mic-stop, .dv-reader.q2-chrome-visible .dv-dock.is-reciting .dv-mic-stop { display: grid; width: calc(14 * var(--nh-unit)); height: calc(14 * var(--nh-unit)); border-radius: 4px; background: rgb(13 23 31 / .18); }
+/* reciting with the page tapped away: only the mic stays, where it always is */
+.dv-dock.is-reciting .dv-reader-glass { opacity: 0; transform: scale(.96); pointer-events: none; }
+.dv-reader.q2-chrome-visible .dv-dock.is-reciting .dv-reader-glass { opacity: 1; transform: none; pointer-events: auto; }
+/* light mushafs keep the same dock */
+.dv-mushaf-paper .dv-dock, .dv-mushaf-white .dv-dock { --new-home-dock-glass: rgb(26 34 45 / .9); }
+
+/* "You're reciting … · Go there": a dark glass toast in the new design */
+.dv-reader .q2-elsewhere {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 8px 10px 16px;
+  border: 0; border-radius: 22px; background: rgb(26 34 45 / .92); color: #f4f8fb;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .08), 0 16px 34px -12px rgb(0 0 0 / .7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  font: 500 13.5px/18px var(--font-new-home); animation: dv-toast-in 260ms cubic-bezier(.2, .7, .2, 1) both;
+}
+.dv-reader .q2-elsewhere > div { min-width: 0; }
+.dv-reader .q2-elsewhere > button:not([aria-label]) { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: #f4f8fb; color: #0d171f; font: 600 13px/1 var(--font-new-home); white-space: nowrap; }
+.dv-reader .q2-elsewhere > button[aria-label] { width: 30px; height: 30px; border-radius: 50%; color: #a2acb6; background: rgb(255 255 255 / .06); }
+@keyframes dv-toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Tapping the page hides everything over the mushaf, the mini player too, so the whole page is visible. */
+body:has(.dv-reader) .qh-mini { transition: opacity 240ms ease, transform 240ms ease; }
+body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.dv-session-tips { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: rgb(230 168 102 / .1); box-shadow: inset 0 0 0 1px rgb(230 168 102 / .25); color: inherit; text-align: left; font-family: var(--font-new-home); }
+.dv-session-tips i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #e6b84a; }
+.dv-session-tips span { flex: 1; min-width: 0; }
+.dv-session-tips strong { display: block; font-size: 14.5px; font-weight: 600; }
+.dv-session-tips small { display: block; margin-top: 2px; font-size: 12.5px; opacity: .7; }
+.dv-notice-list { display: flex; flex-direction: column; gap: 14px; margin: 6px 0 4px; padding: 0; list-style: none; }
+.dv-notice-list li { display: flex; gap: 12px; align-items: flex-start; font: 400 14.5px/20px var(--font-new-home); }
+.dv-notice-list svg { flex: none; margin-top: 1px; color: #8d9ea6; }
+
+/* Pages mode: a vertical drag gives a little, then a calm hint */
+.dv-reader .q2-page-turn { transform: translate(var(--q2-drag, 0px), var(--q2-pull, 0px)); transition: transform .18s ease; }
+.dv-pull-hint { position: fixed; z-index: 8; left: 50%; bottom: calc(max(12px, 11 * min(100vw / 390, 480px / 390)) + env(safe-area-inset-bottom, 0px) + 80px); translate: -50% 0; padding: 10px 16px; border-radius: 999px; background: rgb(26 34 45 / .92); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 14px 30px -12px rgb(0 0 0 / .7); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #f4f8fb; font: 500 13.5px/1 var(--font-new-home); white-space: nowrap; pointer-events: none; animation: dv-toast-in 260ms cubic-bezier(.2, .7, .2, 1) both; }
