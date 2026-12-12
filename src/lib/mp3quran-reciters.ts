@@ -2,6 +2,11 @@
 // Generated from https://www.mp3quran.net/api/v3/reciters — ids are 100000 + mp3quran id.
 export type Mp3Reciter = { id: number; name: string; sync: "verse" | "none"; group: 1 | 3; server: string; read?: number; surahs?: string };
 export const MP3_RECITERS: Mp3Reciter[] = [
+  // Added Dec 2026 (requested by users): Egyptian-school recordings Quran.com doesn't carry. ids = 200000 + mp3quran moshaf id.
+  {"id": 200119, "name": "Mahmoud Khalil Al-Husary (Mujawwad)", "sync": "none", "group": 1, "server": "https://cdn.mp3quran.net/audio/mahmoud-husary/r2/"},
+  {"id": 200121, "name": "Mahmoud Ali Al-Banna (Murattal)", "sync": "none", "group": 1, "server": "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/"},
+  {"id": 200122, "name": "Mahmoud Ali Al-Banna (Mujawwad)", "sync": "none", "group": 1, "server": "https://cdn.mp3quran.net/audio/mahmoud-banna/r2/"},
+  {"id": 210924, "name": "Al-Minshawi (1967 recording)", "sync": "none", "group": 1, "server": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/"},
   {"id": 100307, "name": "Abdelaziz sheim [Warsh A'n Nafi']", "sync": "none", "group": 3, "server": "https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/", "surahs": "1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112"},
   {"id": 121199, "name": "Abdelmoujib Benkirane [Warsh A'n Nafi']", "sync": "none", "group": 3, "server": "https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/"},
   {"id": 121193, "name": "Abdul Rahman bin Abdul Razzaq Al Badr", "sync": "none", "group": 1, "server": "https://cdn.mp3quran.net/audio/abdulrahman-badr/r1/"},

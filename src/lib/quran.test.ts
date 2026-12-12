@@ -29,7 +29,8 @@ test("mp3quran reciters only add people Quran.com lacks and keep Quran.com first
   expect(new Set(ids).size).toBe(ids.length);
   const firstNoPhoto = RECITERS.findIndex((r) => !reciterHasPhoto(r));
   expect(RECITERS.slice(firstNoPhoto).every((r) => !reciterHasPhoto(r))).toBe(true);
-  expect(RECITERS.some((r) => r.server && /alafas|minshawi|husary|sudaes|ghamdi/i.test(r.name))).toBe(false);
+  // a Quran.com reciter only comes from mp3quran as a different recording Quran.com lacks (Mujawwad, a dated recording)
+  expect(RECITERS.some((r) => r.server && /alafas|minshawi|husary|sudaes|ghamdi/i.test(r.name) && !/mujawwad|recording/i.test(r.name))).toBe(false);
 });
 
 describe("Quran home reciter strip", () => {

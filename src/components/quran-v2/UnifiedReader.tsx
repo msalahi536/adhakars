@@ -122,9 +122,14 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [stuckKeys,setStuckKeys]=useState<Set<string>>(()=>new Set());
   const moveSig=useRef(""),lastMove=useRef(0),liveWords=useRef<CheckResult["words"]>([]);
   const dwellTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  // Mistake sound timing: instant, once the ayah is finished (gives room to think), or off
+  const cueMode=useRef<"instant"|"ayah"|"off">("instant"),heldCue=useRef<"wrong"|"skip"|"small"|null>(null),cueVerse=useRef("");
+  const CUE_RANK={small:1,skip:2,wrong:3} as const;
+  const cue=(e:"wrong"|"skip"|"small")=>{if(cueMode.current==="off")return;if(cueMode.current==="instant"){feedback(e);return;}if(!heldCue.current||CUE_RANK[e]>CUE_RANK[heldCue.current])heldCue.current=e;};
+  const flushCue=()=>{const e=heldCue.current;heldCue.current=null;if(e&&cueMode.current==="ayah")feedback(e);};
   useEffect(()=>()=>{if(dwellTimer.current)clearTimeout(dwellTimer.current);},[]);
   const voice=useReaderVoice({
-    update:r=>{if(resetPending.current)return;{const sig=`${r.words.filter(w=>w.status!=="pending").length}|${r.words.find(w=>w.status==="in_progress")?.key??""}`;if(sig!==moveSig.current){moveSig.current=sig;lastMove.current=performance.now();}liveWords.current=r.words;}noteTajweedResult(r);const next:Marks={};for(const w of r.words)next[w.key]=w.status;const rewound=r.words.filter(w=>w.status==="pending"&&liveMarks.current[w.key]&&liveMarks.current[w.key]!=="pending").map(w=>w.key);if(rewound.length){setRevealed(old=>{const fresh=new Set(old);for(const key of rewound)fresh.delete(key);return fresh;});setHighlight(old=>old&&rewound.includes(old)?null:old);}liveMarks.current=next;const added=addedWordKeys(r);liveAdded.current=new Set(added);liveOpener.current={sura:Number((r.startKey||r.words[0]?.key||"").split(":")[0]),state:r.openers?.basmala,words:r.openers?.basmalaWords??0};liveTips.current=new Set((r.polish??[]).flatMap(t=>t.keys));if(root.current)paintLiveWords(root.current,next,true,null,liveAdded.current,liveOpener.current,liveTips.current);for(const k of added){if(!seenAdded.current.has(k)){seenAdded.current.add(k);feedback("small");}}setResult(r);setMarks(next);if(beta||debugEnabled())debugUpdates.current.push({elapsed:(performance.now()-debugStart.current)/1000,result:structuredClone(r)});for(const w of r.words){if((w.status==="wrong"||w.status==="skipped")&&seenMarks.current.get(w.key)!==w.status)feedback(w.status==="wrong"?"wrong":"skip");seenMarks.current.set(w.key,w.status);}},
+    update:r=>{if(resetPending.current)return;{const sig=`${r.words.filter(w=>w.status!=="pending").length}|${r.words.find(w=>w.status==="in_progress")?.key??""}`;if(sig!==moveSig.current){moveSig.current=sig;lastMove.current=performance.now();}liveWords.current=r.words;}noteTajweedResult(r);const next:Marks={};for(const w of r.words)next[w.key]=w.status;const rewound=r.words.filter(w=>w.status==="pending"&&liveMarks.current[w.key]&&liveMarks.current[w.key]!=="pending").map(w=>w.key);if(rewound.length){setRevealed(old=>{const fresh=new Set(old);for(const key of rewound)fresh.delete(key);return fresh;});setHighlight(old=>old&&rewound.includes(old)?null:old);}liveMarks.current=next;const added=addedWordKeys(r);liveAdded.current=new Set(added);liveOpener.current={sura:Number((r.startKey||r.words[0]?.key||"").split(":")[0]),state:r.openers?.basmala,words:r.openers?.basmalaWords??0};liveTips.current=new Set((r.polish??[]).flatMap(t=>t.keys));if(root.current)paintLiveWords(root.current,next,true,null,liveAdded.current,liveOpener.current,liveTips.current);{const said=r.words.filter(w=>w.status!=="pending");const verse=said.length?said[said.length-1]!.key.split(":").slice(0,2).join(":"):"";if(verse&&verse!==cueVerse.current){if(cueVerse.current)flushCue();cueVerse.current=verse;}}for(const k of added){if(!seenAdded.current.has(k)){seenAdded.current.add(k);cue("small");}}setResult(r);setMarks(next);if(beta||debugEnabled())debugUpdates.current.push({elapsed:(performance.now()-debugStart.current)/1000,result:structuredClone(r)});for(const w of r.words){if((w.status==="wrong"||w.status==="skipped")&&seenMarks.current.get(w.key)!==w.status)cue(w.status==="wrong"?"wrong":"skip");seenMarks.current.set(w.key,w.status);}},
     elsewhere:p=>{
       const token=++locationGeneration.current;
       if(jumpTimer.current)clearTimeout(jumpTimer.current);
@@ -141,6 +146,8 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     position:(p:FollowPosition)=>{if(!p.locked)return;const token=++locationGeneration.current;setHighlight(p.key);setReadingKey(`${p.sura}:${p.aya}`);void followLocation(p.sura,p.aya,p.word).then(target=>{if(token!==locationGeneration.current)return;if(target!==viewingPage()?.page)void gotoRef.current(p.sura,p.aya,target,false);}).catch(()=>undefined);},
     answer:a=>{const top=a.matches[0];if(a.confident&&top){void gotoRef.current(top.sura,top.aya,undefined,false).then(()=>{const p=currentRef.current;if(p)void withRecitationAudioSession(()=>voiceRef.current.request("smart",sessionRanges(p)));});}else {setError("Not sure yet. Recite a little more.");setSheet("search");}},
   });
+  useEffect(()=>{cueMode.current=prefs.mistakeCue??"instant";},[prefs.mistakeCue]);
+  useEffect(()=>{if(voice.phase==="finishing"||voice.phase==="idle")flushCue();if(voice.phase==="active"){heldCue.current=null;cueVerse.current="";}},[voice.phase]);
   const stuckPhase=useRef(voice.phase);
   useEffect(()=>{const was=stuckPhase.current;stuckPhase.current=voice.phase;if(voice.phase==="active"&&was!=="active"){setStuckKeys(new Set());moveSig.current="";lastMove.current=performance.now();liveWords.current=[];}},[voice.phase]);
   useEffect(()=>{
@@ -152,7 +159,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       lastMove.current=performance.now();
       if(!key)return;
       setStuckKeys(old=>{if(old.has(key))return old;const next=new Set(old);next.add(key);return next;});
-      feedback("small");
+      cue("small");
     },400);
     return()=>clearInterval(timer);
   },[prefs.stuckSeconds,voice.phase,voice.mode]);
