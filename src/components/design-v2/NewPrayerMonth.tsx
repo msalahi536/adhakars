@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Portal } from "@/components/Portal";
 import { triggerHaptic } from "@/lib/theme";
-import { PRAYER_ORDER, dateKey, fetchMonth, getPrayerSettings, type DayTimes } from "@/lib/prayer-times";
+import { PRAYER_ORDER, dateKey, fetchMonth, getPrayerSettings, peekMonth, type DayTimes } from "@/lib/prayer-times";
 import "./prayer-month.css";
 
 const COLS: { id: (typeof PRAYER_ORDER)[number]; label: string }[] = [
@@ -16,6 +16,11 @@ const hm = (mins: number) => { const m = ((mins % 1440) + 1440) % 1440; const h 
 
 export function NewPrayerMonth({ trigger }: { trigger: (open: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
+  // load this month quietly while the Salah page is open, so the timetable opens already filled in
+  useEffect(() => {
+    const t = setTimeout(() => { const d = new Date(); void fetchMonth(d.getFullYear(), d.getMonth() + 1, getPrayerSettings()).catch(() => null); }, 900);
+    return () => clearTimeout(t);
+  }, []);
   return <>
     {trigger(() => { setOpen(true); void triggerHaptic("light"); })}
     {open && <Portal><Month onClose={() => setOpen(false)}/></Portal>}
@@ -26,16 +31,20 @@ function Month({ onClose }: { onClose: () => void }) {
   const today = new Date();
   const todayKey = dateKey(today);
   const [ym, setYm] = useState({ y: today.getFullYear(), m: today.getMonth() + 1 });
-  const [days, setDays] = useState<DayTimes[] | null>(null);
-  const [failed, setFailed] = useState(false);
   const settings = getPrayerSettings();
+  const [days, setDays] = useState<DayTimes[] | null>(() => peekMonth(today.getFullYear(), today.getMonth() + 1, settings));
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let live = true;
-    setDays(null); setFailed(false);
-    void fetchMonth(ym.y, ym.m, settings).then(d => { if (!live) return; if (d) setDays(d); else setFailed(true); });
+    setFailed(false);
+    const ready = peekMonth(ym.y, ym.m, settings);
+    if (ready) { setDays(ready); setLoading(false); return; }
+    setLoading(true); // the previous month stays on screen, dimmed, until this one arrives
+    void fetchMonth(ym.y, ym.m, settings).then(d => { if (!live) return; setLoading(false); if (d) setDays(d); else { setDays(null); setFailed(true); } });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ym.y, ym.m]);
@@ -72,10 +81,10 @@ function Month({ onClose }: { onClose: () => void }) {
       <div className="npm-row npm-head" aria-hidden="true">
         <span/>{COLS.map(c => <span key={c.id} className={c.id === "sunrise" ? "is-dim" : ""}>{c.label}</span>)}
       </div>
-      <div className="npm-scroll" ref={scrollRef}>
+      <div className={`npm-scroll${loading ? " is-loading" : ""}`} ref={scrollRef}>
         {!settings.location ? <p className="npm-note">Set your location on the Salah page to see the month.</p>
           : failed ? <p className="npm-note">Could not load this month. Check your connection and try again.</p>
-          : !days ? <p className="npm-note">Loading…</p>
+          : !days ? <div className="npm-skeleton" aria-label="Loading">{Array.from({ length: 10 }, (_, i) => <i key={i}/>)}</div>
           : days.map(d => {
             const [y, m, dd] = d.key.split("-").map(Number);
             const date = new Date(y, m - 1, dd);

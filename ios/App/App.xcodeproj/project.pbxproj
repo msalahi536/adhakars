@@ -37,6 +37,7 @@
 		4F9BE1B1306A5DB7005AFABA /* AdhanAudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9BE1AE306A5DB7005AFABA /* AdhanAudioManager.swift */; };
 		4F9BE1B2306A5DB7005AFABA /* AdhanAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9BE1AD306A5DB7005AFABA /* AdhanAppIntents.swift */; };
 		4F9BE1B4306B0229005AFABA /* AdhanPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9BE1B3306B0229005AFABA /* AdhanPlugin.swift */; };
+		4F9BE1C4306B0229005AFABA /* NativeCompassPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9BE1C3306B0229005AFABA /* NativeCompassPlugin.swift */; };
 		4F9BE1C4306C0000005AFABA /* adhan-fajr-madinah-30.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4F9BE1C0306C0000005AFABA /* adhan-fajr-madinah-30.caf */; };
 		4F9BE1C5306C0000005AFABA /* adhan-fajr-madinah-full.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 4F9BE1C1306C0000005AFABA /* adhan-fajr-madinah-full.mp3 */; };
 		4F9BE1C6306C0000005AFABA /* adhan-fajr-mishary-30.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4F9BE1C2306C0000005AFABA /* adhan-fajr-mishary-30.caf */; };
@@ -101,6 +102,7 @@
 		4F9BE1AD306A5DB7005AFABA /* AdhanAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhanAppIntents.swift; sourceTree = "<group>"; };
 		4F9BE1AE306A5DB7005AFABA /* AdhanAudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhanAudioManager.swift; sourceTree = "<group>"; };
 		4F9BE1B3306B0229005AFABA /* AdhanPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhanPlugin.swift; sourceTree = "<group>"; };
+		4F9BE1C3306B0229005AFABA /* NativeCompassPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCompassPlugin.swift; sourceTree = "<group>"; };
 		4F9BE1C0306C0000005AFABA /* adhan-fajr-madinah-30.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "adhan-fajr-madinah-30.caf"; sourceTree = "<group>"; };
 		4F9BE1C1306C0000005AFABA /* adhan-fajr-madinah-full.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan-fajr-madinah-full.mp3"; sourceTree = "<group>"; };
 		4F9BE1C2306C0000005AFABA /* adhan-fajr-mishary-30.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "adhan-fajr-mishary-30.caf"; sourceTree = "<group>"; };
@@ -207,6 +209,7 @@
 			children = (
 				4F9BE0673064D9E4005AFABA /* AppRelease.entitlements */,
 				4F9BE1B3306B0229005AFABA /* AdhanPlugin.swift */,
+				4F9BE1C3306B0229005AFABA /* NativeCompassPlugin.swift */,
 				4F9BE1AD306A5DB7005AFABA /* AdhanAppIntents.swift */,
 				4F9BE1AE306A5DB7005AFABA /* AdhanAudioManager.swift */,
 				4F9BE1A8306A52F0005AFABA /* AdhanActivityAttributes.swift */,
@@ -375,6 +378,7 @@
 				4F9BE1B1306A5DB7005AFABA /* AdhanAudioManager.swift in Sources */,
 				4F9BE1B2306A5DB7005AFABA /* AdhanAppIntents.swift in Sources */,
 				4F9BE1B4306B0229005AFABA /* AdhanPlugin.swift in Sources */,
+				4F9BE1C4306B0229005AFABA /* NativeCompassPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

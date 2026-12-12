@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Home, Mic } from "lucide-react";
 import { MosqueIcon, MoreIcon } from "./dock-icons";
@@ -17,6 +17,15 @@ export function NewDock() {
   const [pressed, setPressed] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Load every tab's code (and the reader's) once the app is idle, so a tap switches pages at once
+  // instead of waiting on the network first.
+  const router = useRouter();
+  useEffect(() => {
+    const warm = () => { for (const to of [...DOCK_TABS.map(t => t.to), "/app/quran", "/app/morning", "/app/evening", "/app/tasbih", "/app/qibla"]) void router.preloadRoute({ to } as never).catch(() => {}); };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(warm, { timeout: 2500 }) : window.setTimeout(warm, 1200);
+    return () => { if (!w.requestIdleCallback) clearTimeout(id); };
+  }, [router]);
   const press = (index: number) => {
     clearTimeout(timer.current);
     if (index !== active) void triggerTick();

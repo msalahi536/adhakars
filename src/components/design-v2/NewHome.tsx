@@ -28,6 +28,9 @@ function RisingLine() {
   const glow = `nh-adhkar-glow-${useId().replace(/:/g, "")}`;
   return <svg className="nh-line" width="64" height="40" viewBox="0 0 64 40" fill="none" aria-hidden="true"><defs><linearGradient id={glow} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#E98A9B" stopOpacity="0.32"/><stop offset="55%" stopColor="#E98A9B" stopOpacity="0.12"/><stop offset="100%" stopColor="#E98A9B" stopOpacity="0"/></linearGradient></defs><path d="M2 22 C 9 15, 15 13, 22 16 C 29 19, 34 23, 41 21 C 48 19, 54 12, 62 6 L 62 40 L 2 40 Z" fill={`url(#${glow})`}/><path d="M2 22 C 9 15, 15 13, 22 16 C 29 19, 34 23, 41 21 C 48 19, 54 12, 62 6" stroke="#E5788C" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
+/** The next prayer's countdown turns amber 30 minutes before and red 10 minutes before. */
+export function urgency(minutes: number) { return minutes <= 10 ? "is-red" : minutes <= 30 ? "is-amber" : ""; }
+
 function Card({ title, icon, tone, children, onClick }: { title: string; icon: ReactNode; tone: string; children: ReactNode; onClick: () => void }) {
   return <button className={`nh-card nh-${tone}`} onClick={() => { void triggerTick(); onClick(); }}><span className="nh-card-title"><span className="nh-icon">{icon}</span>{title}</span><span className="nh-card-bottom">{children}</span></button>;
 }
@@ -61,6 +64,7 @@ export function NewHome() {
   const adhkar = demo ? (isEveningAdhkarTime(new Date(), salah?.asrMinutes, salah?.fajrMinutes) ? DEMO_ADHKAR : DEMO_MORNING_ADHKAR) : adhkarToday(new Date(), salah?.asrMinutes, salah?.fajrMinutes);
   const prayerName = demo ? "Asr" : salah?.name ?? "Salah";
   const prayerCountdown = demo ? "1h 12m" : salah ? countdown(salah.inMinutes) : null;
+  const prayerUrgency = demo || !salah ? "" : urgency(salah.inMinutes);
   const prayerTime = demo ? "3:24 PM" : salah ? salah.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Set your location";
   const passedPrayers = demo ? 3 : salah?.passedToday ?? 0;
   const openReader = (smart = false) => void navigate({ to: "/app/quran", search: { s: realSpot?.surah ?? 1, v: realSpot?.ayah ?? 1, ...(smart ? { voice: "smart" as const } : {}) } });
@@ -70,7 +74,7 @@ export function NewHome() {
     <button className="nh-hero" onClick={() => { void triggerHaptic("medium"); openReader(true); }} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong>{today.accuracy ?? 99}<small>%</small></strong><span>{sample ? <>Sample score<br/>Recite to see yours</> : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><span className="nh-fan-wrap"><TajweedFan rules={today.rules}/></span></button>
     <section className="nh-grid" aria-label="Your day">
       <Card title="Continue" icon={<BookOpen size={22} strokeWidth={1.6}/>} tone="sage" onClick={() => openReader()}><span className="nh-hint">{spot ? `Page ${spot.page}` : ""}</span><span className="nh-value">{spot ? <>{spot.percent ?? "—"}<small>%</small></> : "Start"}</span><span className="nh-caption">{spot ? `${spot.name} · Ayah ${spot.ayah}` : "Open the Quran"}</span><Gauge value={spot?.percent ?? 0}/></Card>
-      <Card title="Salah" icon={<MosqueIcon/>} tone="amber" onClick={() => void navigate({ to: "/app/salah" })}><span className="nh-value nh-prayer">{prayerName}{prayerCountdown && <small>in {prayerCountdown}</small>}</span><span className="nh-caption">{prayerTime}</span><span className="nh-dots" aria-label={`${passedPrayers} prayers passed today`}>{[0,1,2,3,4].map(i => <i key={i} className={i < passedPrayers ? "is-filled" : ""}/>)}</span></Card>
+      <Card title="Salah" icon={<MosqueIcon/>} tone="amber" onClick={() => void navigate({ to: "/app/salah" })}><span className="nh-value nh-prayer">{prayerName}</span><span className="nh-caption">{prayerCountdown ? <><b className={`nh-in ${prayerUrgency}`}>in {prayerCountdown}</b> · {prayerTime}</> : prayerTime}</span><span className="nh-dots" aria-label={`${passedPrayers} prayers passed today`}>{[0,1,2,3,4].map(i => <i key={i} className={i < passedPrayers ? "is-filled" : ""}/>)}</span></Card>
       <Card title="Hifz Review" icon={<Repeat2 size={22} strokeWidth={1.6}/>} tone="purple" onClick={() => void navigate({ to: "/app/hifz" })}><span className="nh-value">{review ? <>{review.duePages}<small> pages</small></> : "Start"}</span><span className="nh-caption" aria-label={review ? hifzCaption(review.streak) : undefined}>{review ? <>due today{review.streak > 0 && <> · <br/><span className="nh-streak">{review.streak}-day streak</span></>}</> : <>Begin your<br/>hifz plan</>}</span><Bars days={review?.lastDays ?? [0,0,0,0,0]}/></Card>
       <Card title={adhkar.title} icon={<AdhkarIcon evening={adhkar.kind === "evening"}/>} tone="pink" onClick={() => void navigate({ to: adhkar.route === "/app" ? "/app/morning" : adhkar.route })}><span className="nh-value">{adhkar.done}<small> / {adhkar.total}</small></span><span className="nh-caption">{adhkar.hint}</span><RisingLine/></Card>
     </section>

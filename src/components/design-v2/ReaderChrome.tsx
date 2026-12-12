@@ -17,6 +17,7 @@ import type { CheckingLevel, ReaderPreferences } from "@/components/quran-v2/Rea
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
 import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
+import { triggerHaptic, triggerTick } from "@/lib/theme";
 
 export function DvSheet({ title, close, children, className = "" }: { title: string; close: () => void; children: ReactNode; className?: string }) {
   return <Dialog open onOpenChange={v => { if (!v) close(); }}>
@@ -53,18 +54,18 @@ export function DvReaderBar({ options, play, playing, mistakes, hidden, eye, mic
   useEffect(() => cancel, []);
   return <nav className={`dv-reader-bar ${active ? "is-reciting" : ""}`} aria-label="Reader actions">
     <div className="dv-reader-glass">
-      <button type="button" aria-label={total ? `Mistakes, ${total} to fix` : "Mistakes"} onClick={mistakes}><span className="dv-mistakes-icon"><ListChecks size={22} strokeWidth={1.5}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span></button>
-      <button type="button" aria-label="Mushaf options" className="dv-aa" onClick={options}>Aa</button>
+      <button type="button" aria-label={total ? `Mistakes, ${total} to fix` : "Mistakes"} onClick={() => { void triggerTick(); mistakes(); }}><span className="dv-mistakes-icon"><ListChecks size={22} strokeWidth={1.5}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span></button>
+      <button type="button" aria-label="Mushaf options" className="dv-aa" onClick={() => { void triggerTick(); options(); }}>Aa</button>
       <span className="dv-mic-slot" aria-hidden="true"/>
-      <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} onClick={play}>{playing ? <Pause size={22} strokeWidth={1.5}/> : <Play size={22} strokeWidth={1.5}/>}</button>
-      <button type="button" aria-label={hidden ? "Show words" : "Hide words (memorize)"} aria-pressed={hidden} className={hidden ? "is-on" : ""} onClick={eye}>{hidden ? <EyeOff size={22} strokeWidth={1.5}/> : <Eye size={22} strokeWidth={1.5}/>}</button>
+      <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} onClick={() => { void triggerTick(); play(); }}>{playing ? <Pause size={22} strokeWidth={1.5}/> : <Play size={22} strokeWidth={1.5}/>}</button>
+      <button type="button" aria-label={hidden ? "Show words" : "Hide words (memorize)"} aria-pressed={hidden} className={hidden ? "is-on" : ""} onClick={() => { void triggerTick(); eye(); }}>{hidden ? <EyeOff size={22} strokeWidth={1.5}/> : <Eye size={22} strokeWidth={1.5}/>}</button>
     </div>
     <button type="button" className="dv-reader-mic" disabled={disabled}
       aria-label={active ? "Stop recitation" : "Start smart recite"}
-      onPointerDown={() => { fired.current = false; cancel(); if (!active) timer.current = setTimeout(() => { fired.current = true; longPress(); }, 500); }}
+      onPointerDown={() => { fired.current = false; cancel(); if (!active) timer.current = setTimeout(() => { fired.current = true; void triggerHaptic("medium"); longPress(); }, 500); }}
       onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
       onContextMenu={e => { e.preventDefault(); if (!active) { fired.current = true; longPress(); } }}
-      onClick={() => { if (fired.current) { fired.current = false; return; } mic(); }}>
+      onClick={() => { if (fired.current) { fired.current = false; return; } if (!active) void triggerTick(); mic(); }}>
       {active ? <><span className="dv-mic-wave"><VoiceBars stream={stream}/></span><span className="dv-mic-stop"><Square size={10} fill="currentColor"/></span></> : <Mic size={24} strokeWidth={1.7}/>}
     </button>
   </nav>;

@@ -7,7 +7,8 @@
   --u: var(--new-design-unit);
   position: relative; z-index: 1; width: var(--new-design-page-width); margin: 0 auto; box-sizing: border-box;
   height: calc(100% - max(12px, 11 * var(--u)) - 82 * var(--u) - env(safe-area-inset-bottom, 0px));
-  padding: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px)) calc(20 * var(--u)) calc(20 * var(--u));
+  --nl-pad-top: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px));
+  padding: var(--nl-pad-top) calc(20 * var(--u)) calc(20 * var(--u));
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   font-family: var(--font-new-home); color: var(--new-home-ink);
 }
@@ -16,6 +17,18 @@
 .new-library :focus-visible { outline: 2px solid #8d9ea6; outline-offset: 3px; }
 
 .nl-top { display: flex; align-items: center; justify-content: space-between; height: calc(44 * var(--u)); }
+/* The back button stays put while the page scrolls under a soft frosted band (like iOS), instead of the
+   whole page, button included, sliding away. */
+.new-library > .nl-top {
+  position: sticky; top: 0; z-index: 6;
+  margin: calc(-1 * var(--nl-pad-top)) calc(-20 * var(--u)) calc(-14 * var(--u));
+  padding: var(--nl-pad-top) calc(20 * var(--u)) calc(14 * var(--u));
+  height: auto; box-sizing: content-box; min-height: calc(44 * var(--u));
+  background: rgb(13 23 31 / .5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16 * var(--u)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16 * var(--u)), transparent);
+}
 .nl-circle { display: grid; place-items: center; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: var(--new-home-bell); box-shadow: var(--new-home-bell-shadow); color: var(--new-home-ink); transition: transform 120ms ease; }
 .nl-circle svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); stroke-width: 1.8; }
 .nl-circle:active, .nl-lang:active { transform: scale(.94); }

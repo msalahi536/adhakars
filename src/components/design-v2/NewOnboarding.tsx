@@ -18,7 +18,6 @@ import "./onboarding.css";
 export const ONBOARDED_KEY = "husn:onboarded";
 export const NAME_KEY = "husn:name";
 const TERMS_KEY = "husn:terms-accepted";
-const INTERESTS_KEY = "husn:interests";
 const TERMS_VERSION = 1;
 
 export function isOnboarded() {
@@ -377,24 +376,16 @@ function Score({ onNext }: { onNext: () => void }) {
 
 /* ---------------- Name ---------------- */
 
-const INTERESTS = ["Adhkar", "Qur'an", "Salah times", "Memorising", "Learning Arabic"];
-
 function NameStep({ name, setName, onNext }: { name: string; setName: (n: string) => void; onNext: () => void }) {
-  const [picked, setPicked] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(INTERESTS_KEY) ?? "[]") as string[]; } catch { return []; } });
   const save = () => {
-    try {
-      if (name.trim()) localStorage.setItem(NAME_KEY, name.trim()); else localStorage.removeItem(NAME_KEY);
-      localStorage.setItem(INTERESTS_KEY, JSON.stringify(picked));
-    } catch { /* ignore */ }
+    try { if (name.trim()) localStorage.setItem(NAME_KEY, name.trim()); else localStorage.removeItem(NAME_KEY); } catch { /* ignore */ }
     onNext();
   };
   return <>
-    <div className="hob-top"><h1 className="hob-title">What should we call you?</h1></div>
+    <div className="hob-top"><h1 className="hob-title">What should we call you?</h1><p className="hob-sub">So Husn can greet you by name</p></div>
     <div className="hob-center">
-      <input className="hob-name" value={name} onChange={e => setName(e.target.value.slice(0, 40))} placeholder="Your name" autoComplete="given-name" aria-label="Your name" onKeyDown={e => { if (e.key === "Enter") save(); }}/>
-      <p className="hob-q">What brings you here?</p>
-      <div className="hob-chips">{INTERESTS.map(i => <button key={i} type="button" aria-pressed={picked.includes(i)} className={picked.includes(i) ? "is-on" : ""}
-        onClick={() => { setPicked(p => p.includes(i) ? p.filter(x => x !== i) : [...p, i]); void triggerTick(); }}>{i}</button>)}</div>
+      <input className="hob-name" value={name} onChange={e => { const v = e.target.value.slice(0, 40); setName(v.charAt(0).toUpperCase() + v.slice(1)); }} autoCapitalize="words" placeholder="Your name" autoComplete="given-name" aria-label="Your name" onKeyDown={e => { if (e.key === "Enter") save(); }}/>
+      <p className="hob-note">{name.trim() ? `Assalamu alaikum, ${name.trim()}` : "Skip it and we'll simply call you friend"}</p>
     </div>
     <div className="hob-bottom">
       <button type="button" className="hob-btn" onClick={save}>Continue</button>
