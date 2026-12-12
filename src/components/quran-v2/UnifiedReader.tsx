@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import { playQariWord } from "@/lib/recite/qari-word";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";
 import {toast} from "sonner";
@@ -322,7 +323,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   wordAction.current=w=>{if(lesson)lesson.onWord(w);else if(hidden)reveal(false);else{setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}};
   const onReaderWord=useCallback((w:ReciteWord)=>wordAction.current(w),[]);
   const play=()=>{if(lesson){lesson.listen();return;}if(player.playing){quranPlayer.pause();quranPlayer.repeatVerse(null);setLoopVerse(null);return;}voice.cancel();if(first)void quranPlayer.select(reciter,first.chapter,name,true,first.key).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
-  const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);if(w?.audio){const a=new Audio(w.audio);audio.current=a;void a.play().catch(()=>setError("Tap again to play this word."));}};
+  const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);void playQariWord(key,{url:w?.audio,onAudio:a=>{audio.current=a;}}).then(ok=>{if(!ok)setError("Tap again to play this word.");});};
   const bookmark=()=>{if(!first)return;const r={s:first.chapter,v:first.number,page,name};setBookmarks(old=>{const next=old.some(b=>b.page===page)?old.filter(b=>b.page!==page):[r,...old];localStorage.setItem("quran-v2:bookmarks",JSON.stringify(next));return next;});toast("Bookmark updated");};
   const mic=()=>{unlockHifzFeedbackAudio();if(lesson){lesson.mic();return;}if(design&&voice.phase!=="active"&&!reciteNoticeSeen()){setDvSheet("notice");return;}if(voice.phase==="active")void voice.stop();else {const viewed=viewingPage();if(viewed){currentRef.current=viewed;sessionPage.current=viewed.page;setPage(viewed.page);seenMarks.current.clear();liveMarks.current={};liveTips.current=new Set();setMarks({});setResult(null);setTips([]);setHighlight(null);locationGeneration.current++;setElsewhere(null);if(jumpTimer.current)clearTimeout(jumpTimer.current);const ranges=micRanges(viewed,pageAbove(viewed));micStart.current=ranges;if(beta){const sessionId=crypto.randomUUID(),startedAt=new Date().toISOString();betaTake.current={sessionId,sittingId:beta.sittingId,startedAt,active:false};setBetaSessionId(sessionId);beta.onTakeStart({sessionId,sittingId:beta.sittingId,startedAt,passages:ranges});}void requestVoice("smart",ranges);}}};
   async function dvMistakeJump(key:string,practise:boolean){
@@ -345,12 +346,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     const generation=++dvQariGeneration.current;audio.current?.pause();quranPlayer.pause();
     try{
       const parts=key.split(":");const position=Number(parts[2]);if(!position)throw new Error("Missing word");
-      const destination=await wordLocation(parts.slice(0,2).join(":"),position);
-      if(!destination)throw new Error("Missing page");
-      const data=await client.ensureQueryData(recitePageOptions(destination));
-      if(generation!==dvQariGeneration.current)return;
-      const word=pageWords(data).find(w=>w.key===key);if(!word?.audio)throw new Error("Missing word audio");
-      const a=new Audio(word.audio);audio.current=a;await a.play();
+      // the word's clip, or the same word cut from the full recitation when Quran.com has no clip for it (lib/recite/qari-word)
+      const ok=await playQariWord(key,{onAudio:a=>{if(generation===dvQariGeneration.current)audio.current=a;else a.pause();}});
+      if(!ok)throw new Error("Missing word audio");
     }catch{if(generation===dvQariGeneration.current)toast("Couldn’t play this word. Please try again.");}
   }
   const leaveReader=()=>{if(beta&&(voice.phase==="active"||voice.phase==="finishing")){betaExit.current=true;if(voice.phase==="active")void voice.stop();return;}voice.cancel();back();};
@@ -427,7 +425,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       copy:()=>{const {verse,page:pg}=verseMenu;setVerseMenu(null);void verseShareText(verse,pg,surahTitle(Number(verse.split(":")[0])),translationMap[verse]).then(t=>navigator.clipboard.writeText(t)).then(()=>toast("Copied"),()=>toast("Couldn’t copy"));},
     }}/>}
     {design&&tafsirFor&&<DvTafsirSheet verse={tafsirFor} title={surahTitle(Number(tafsirFor.split(":")[0]))} translation={translationMap[tafsirFor]} close={()=>setTafsirFor(null)}/>}
-    {design&&dvSheet==="summary"&&result&&<DvSummarySheet credited={hifzCredit.length} result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={correct} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
+    {design&&dvSheet==="summary"&&result&&<DvSummarySheet credited={hifzCredit.length} result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={key=>void dvMistakeQari(key)} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}
     <VoiceConsent phase={voice.phase} progress={voice.progress} error={voice.error} begin={()=>{unlockHifzFeedbackAudio();seenMarks.current.clear();void withRecitationAudioSession(()=>withBetaStrict(()=>voice.begin()));}} cancel={voice.cancel}/>
     {sheet==="navigation"&&<ReaderNavigation className={design?"dv-goto":""} chapters={chapters} recent={recent} bookmarks={bookmarks} go={(s,v,p)=>void go(s,v,p)} close={()=>setSheet(null)}/>}
