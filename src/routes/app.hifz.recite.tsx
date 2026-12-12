@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { playQariWord } from "@/lib/recite/qari-word";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuranV2 } from "@/lib/quran-v2";
@@ -439,11 +440,10 @@ function Recite() {
     finally { turning.current = false; }
   }
   async function playWord(word: ReciteWord) {
-    if (!word.audio || micBusy.current) return;
+    if (micBusy.current) return;
     stopAudio(); quranPlayer.pause(); recitationPlayer.pause();
-    const a = new Audio(word.audio); audio.current = a; a.playbackRate = saved.settings.speed;
-    a.onended = () => setPlaying(false); a.onerror = () => { setPlaying(false); setAudioError("Audio could not play. Check your connection and try again."); };
-    try { await a.play(); setPlaying(true); setAudioError(""); } catch { setAudioError("Tap again to play the qari audio."); }
+    const ok = await playQariWord(word.key, { url: word.audio, rate: saved.settings.speed, onAudio: (a) => { audio.current = a; }, onEnd: () => setPlaying(false) });
+    if (ok) { setPlaying(true); setAudioError(""); } else setAudioError("Audio could not play. Check your connection and try again.");
   }
 
   async function playAyah(key: string) {

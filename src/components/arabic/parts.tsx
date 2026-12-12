@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import type { Makhraj } from "@/lib/arabic";
+import { playQariWord } from "@/lib/recite/qari-word";
 
 const ar = { fontFamily: "var(--font-arabic)" };
 
@@ -12,6 +13,13 @@ export function useAudio() {
   const play = (url?: string) => {
     if (!url) return;
     ref.current?.pause();
+    // Quran.com word clips: fall back to the full recitation when a clip is missing (lib/recite/qari-word)
+    const wbw = url.match(/\/wbw\/(\d{3})_(\d{3})_(\d{3})\.mp3$/);
+    if (wbw) {
+      setPlaying(url);
+      void playQariWord(wbw.slice(1).map(Number).join(":"), { url, onAudio: (a) => { ref.current = a; }, onEnd: () => setPlaying(null) }).then((ok) => { if (!ok) setPlaying(null); });
+      return;
+    }
     const a = new Audio(url);
     ref.current = a;
     a.onended = () => setPlaying(null);

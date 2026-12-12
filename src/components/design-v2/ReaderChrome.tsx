@@ -7,8 +7,8 @@ import { Slider } from "@/components/ui/slider";
 import { findReciter, reciterName, reciterPhoto } from "@/lib/quran";
 import { localReciterPhoto } from "@/lib/reciter-photos";
 import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
-import { createWordClipPlayer, heardWord, mistakeRows } from "@/lib/hifz-ai/word-clip";
-import { ADDED_CLIP, mistakeCount } from "@/components/recite/ai-feedback";
+import { mistakeRows } from "@/lib/hifz-ai/word-clip";
+import { mistakeCount } from "@/components/recite/ai-feedback";
 import { useMistakes } from "@/lib/recite/use-mistakes";
 import { clearMistakes } from "@/lib/recite/mistake-log";
 import type { Chapter } from "@/lib/quran";
@@ -283,17 +283,6 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
   // wrong, skipped and added words: the same set mistakeCount counts
   const mistakes = mistakeRows(result);
   const count = mistakeCount(result);
-  const [playingKey, setPlayingKey] = useState<string | null>(null);
-  // exact single-word clips from the decoded recording (lib/hifz-ai/word-clip); decoding starts now
-  const player = useMemo(() => createWordClipPlayer(recording, result), [recording, result]);
-  useEffect(() => { player.prepare(mistakeRows(result).map(m => ({ key: m.key, span: m.added ? ADDED_CLIP : undefined }))); return () => player.dispose(); }, [player, result]);
-  const you = (key: string, added: boolean) => {
-    const id = added ? `${key}+` : key;
-    if (playingKey === id) { player.stop(); setPlayingKey(null); return; }
-    setPlayingKey(id);
-    const done = () => setPlayingKey(k => (k === id ? null : k));
-    void player.play(key, done, added ? ADDED_CLIP : undefined).then(ok => { if (!ok) done(); });
-  };
   const title = ayat.length ? `${surah(ayat[0]!.sura)} ${ayatRangeLabel(ayat)}` : "Recitation";
   return <DvSheet title={title} close={close} className="dv-summary">
     <p className="dv-summary-score">{accuracy === null ? "—" : `${accuracy}%`}</p>
@@ -304,10 +293,9 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
       <span className="is-tip"><i/>{plural(tips.length, "tip", "tips")}</span>
     </div>
     <div className="dv-summary-list">
-      {mistakes.map(m => { const id = m.added ? `${m.key}+` : m.key, heard = heardWord(result, m.key); return <section key={id} className="dv-summary-row">
+      {mistakes.map(m => { const id = m.added ? `${m.key}+` : m.key; return <section key={id} className="dv-summary-row">
         <div><strong lang="ar" dir="rtl">{m.text}</strong><small>{m.added ? "A word was added before this one" : m.word ? mistakeExplanation(m.word) : ""}</small></div>
         <div className="dv-summary-buttons">
-          <button type="button" disabled={!recording || !heard} title={heard ? undefined : "You didn’t say this word"} aria-pressed={playingKey === id} onClick={() => you(m.key, m.added)}><Volume2 size={13}/>You</button>
           <button type="button" onClick={() => qari(m.key)}><Volume2 size={13}/>Qari</button>
         </div>
       </section>; })}
