@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Check, ChevronLeft, ChevronRight, Bell, ListOrdered, Mic, Moon, Search, SlidersHorizontal, Target, Lightbulb, MoonStar } from "lucide-react";
+import { ArrowUpDown, BookOpen, Check, ChevronLeft, ChevronRight, Bell, ListOrdered, Mic, Moon, Search, SlidersHorizontal, Target, Lightbulb, MoonStar } from "lucide-react";
 import { HomeSky } from "@/components/home/HomeSky";
 import { Switch } from "@/components/ui/switch";
 import { SurahBanner } from "@/components/quran-v2/SurahBanner";
@@ -252,6 +252,7 @@ export function NewHifzHome({ state, update, reset }: { state: HifzState; update
       <Row icon={<BookOpen/>} label="My Mushaf" value={`${summary.pages} pages`} onClick={() => go("mushaf")}/>
       <Row icon={<Mic/>} label="Voice quiz" onClick={() => void navigate({ to: "/app/hifz/drills" })}/>
       <Row icon={<ListOrdered/>} label="Line quiz" onClick={() => void navigate({ to: "/app/hifz/lines" })}/>
+      <Row icon={<ArrowUpDown/>} label="Line order" onClick={() => void navigate({ to: "/app/hifz/order" })}/>
       <Row icon={<Moon/>} label="Sleep practice" onClick={() => void navigate({ to: "/app/hifz/sleep", search: { mode: "preview" } })}/>
       <Row icon={<MoonStar/>} label="Recited in salah" onClick={() => go("salah")}/>
       <Row icon={<Bell/>} label="Reminders" onClick={() => go("reminders")}/>

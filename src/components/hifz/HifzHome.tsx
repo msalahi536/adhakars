@@ -9,7 +9,7 @@ import { reciteChaptersOptions } from "@/lib/recite/data";
 import { PopupHandle } from "./PopupHandle";
 import { pageRecitationLabel } from "./page-label";
 import {
-  BookOpen, CalendarDays, ChevronRight, Flame, Layers, Link2, MoonStar, Play,
+  ArrowUpDown, BookOpen, CalendarDays, ChevronRight, Flame, Layers, Link2, MoonStar, Play,
   Settings2, Sparkles, Bell, ChartNoAxesColumnIncreasing, Check, Target, Mic, ListOrdered, AudioLines, type LucideIcon,
 } from "lucide-react";
 import {
@@ -169,6 +169,7 @@ export function HifzHome({ state, update, reset }: { state: HifzState; update: (
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/mushaf" })}><BookOpen /><span>My Mushaf</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/drills" })}><AudioLines /><span>Voice quizzes</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/lines" })}><ListOrdered /><span>Line quiz</span></Button>
+          <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/order" })}><ArrowUpDown /><span>Line order</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/recite" })}><Mic /><span>Free recite</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => setSheet("reminders")}><Bell /><span>Reminders</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => setSheet("plan")}><Settings2 /><span>Edit plan</span></Button>

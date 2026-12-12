@@ -39,3 +39,42 @@ export function positionPages(pages:RecitePage[]) {
 export function completedStudyDates(state: Pick<HifzState, "dayLog">) {
   return Object.entries(state.dayLog).filter(([, log]) => log.newLines > 0 || log.reviews > 0).map(([date]) => date).sort();
 }
+
+// ---- Line order quiz: a few lines of a memorized page, shuffled, tapped back into order ----
+export type OrderLine = { line: number; text: string };
+/** The page's text lines, in mushaf order. Ayah-number markers are left out so they can't give the order away. */
+export function pageTextLines(page: RecitePage): OrderLine[] {
+  const byLine = new Map<number, string[]>();
+  for (const v of page.verses) for (const w of v.words) {
+    if (w.end || w.page !== page.page) continue;
+    const list = byLine.get(w.line);
+    const text = w.text || w.qpc || "";
+    if (list) list.push(text); else byLine.set(w.line, [text]);
+  }
+  return [...byLine.entries()].sort((a, b) => a[0] - b[0]).map(([line, words]) => ({ line, text: words.join(" ") }));
+}
+function seeded(seed: string) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+}
+export type OrderRound = { page: number; answer: OrderLine[]; shuffled: OrderLine[] };
+/** One round: `size` consecutive lines from the page, shuffled (never left in order). Same seed, same round. */
+export function orderRound(page: RecitePage, seed: string, size = 4): OrderRound | null {
+  const lines = pageTextLines(page);
+  const n = Math.min(size, lines.length);
+  if (n < 2) return null;
+  const rand = seeded(`${seed}:${page.page}`);
+  const start = Math.floor(rand() * (lines.length - n + 1));
+  const answer = lines.slice(start, start + n);
+  const shuffled = [...answer];
+  for (let tries = 0; tries < 8 && shuffled.every((l, i) => l.line === answer[i].line); tries++) {
+    for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+  }
+  if (shuffled.every((l, i) => l.line === answer[i].line)) shuffled.reverse();
+  return { page: page.page, answer, shuffled };
+}
+/** Which placed lines sit in the right spot. */
+export function orderMarks(placed: number[], answer: OrderLine[]): boolean[] {
+  return answer.map((l, i) => placed[i] === l.line);
+}
