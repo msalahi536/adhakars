@@ -68,11 +68,11 @@ const fill = (html, page) => html
   .replaceAll("{{year}}", String(year));
 
 const out = join(root, "dist");
-// CSS/JS are cached by browsers for a day (public/_headers), so each link carries a hash of the file:
+// CSS/JS (a day) and images (30 days) are cached by browsers (public/_headers), so each link carries a hash of the file:
 // a changed file gets a new URL and shows up on the next visit.
 const hashOf = (rel) => createHash("sha256").update(readFileSync(join(root, "public", rel))).digest("hex").slice(0, 10);
-const assetVersions = ["css/site.css", "js/site.js"].map((rel) => [`/${rel}"`, `/${rel}?v=${hashOf(rel)}"`]);
-const versioned = (html) => assetVersions.reduce((h, [from, to]) => h.replaceAll(from, to), html);
+// Same for images (cached 30 days): any "/img/…", "/css/…" or "/js/…" link in a page gets the file's hash.
+const versioned = (html) => html.replace(/(["(])\/((?:img|css|js)\/[^"?#)\s]+)(?=[")])/g, (m, q, rel) => existsSync(join(root, "public", rel)) ? `${q}/${rel}?v=${hashOf(rel)}` : m);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, "public"), out, { recursive: true });
