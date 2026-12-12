@@ -8,7 +8,7 @@ import { triggerTick } from "@/lib/theme";
 export const SHEET_SELECTOR = ".dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet";
 /** Every other Radix popup in the app (classic or new): it gets the same grabber (sheets.css) and can be
  *  dragged down and flung away too. Vaul drawers drag themselves; `data-no-swipe` opts a popup out. */
-export const POPUP_SELECTOR = '[role="dialog"][data-state="open"]:not([data-vaul-drawer]):not([data-no-swipe]), [data-swipe-close]';
+export const POPUP_SELECTOR = '[role="dialog"][data-state="open"]:not([data-vaul-drawer]):not([data-no-swipe]):not(.dl-player), [data-swipe-close]';
 const TOP_ZONE = 64;
 const CLOSE_DISTANCE = 110;
 const CLOSE_VELOCITY = 0.55; // px per ms

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { HomeSky } from "@/components/home/HomeSky";
+import { triggerTick } from "@/lib/theme";
 import "./library.css";
 import "./adhkar-v2.css";
 
@@ -48,7 +49,7 @@ export function AfterSalahHeader({ title, index, total, completed, prayers, pray
     <p className="nl-subtitle" aria-label={`After salah. Dhikr ${index + 1} of ${total}, ${completed} completed`}>After salah · {index + 1} of {total}</p>
     <div className="na-switch na-prayers" role="group" aria-label="Prayer" style={{ ["--i" as string]: i, ["--n" as string]: prayers.length }}>
       <span aria-hidden="true"/>
-      {prayers.map(p => <button key={p.id} type="button" aria-pressed={p.id === prayer} className={p.id === prayer ? "is-on" : ""} onClick={() => onPrayer(p.id)}>{p.label}</button>)}
+      {prayers.map(p => <button key={p.id} type="button" aria-pressed={p.id === prayer} className={p.id === prayer ? "is-on" : ""} onClick={() => { void triggerTick(); onPrayer(p.id); }}>{p.label}</button>)}
     </div>
   </header>;
 }

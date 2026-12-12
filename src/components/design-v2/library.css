@@ -17,17 +17,12 @@
 .new-library :focus-visible { outline: 2px solid #8d9ea6; outline-offset: 3px; }
 
 .nl-top { display: flex; align-items: center; justify-content: space-between; height: calc(44 * var(--u)); }
-/* The back button stays put while the page scrolls under a soft frosted band (like iOS), instead of the
-   whole page, button included, sliding away. */
-.new-library > .nl-top {
-  position: sticky; top: 0; z-index: 6;
-  margin: calc(-1 * var(--nl-pad-top)) calc(-20 * var(--u)) calc(-14 * var(--u));
-  padding: var(--nl-pad-top) calc(20 * var(--u)) calc(14 * var(--u));
-  height: auto; box-sizing: content-box; min-height: calc(44 * var(--u));
-  background: rgb(13 23 31 / .5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16 * var(--u)), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 16 * var(--u)), transparent);
+/* The back button stays put while the page scrolls; content fades out as it passes under the status bar
+   and fades in softly at the bottom edge (no band, no hard cut). */
+.new-library > .nl-top { position: sticky; top: var(--nl-pad-top); z-index: 6; }
+.new-library {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--nl-pad-top), #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--nl-pad-top), #000 calc(100% - 28px), transparent 100%);
 }
 .nl-circle { display: grid; place-items: center; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: var(--new-home-bell); box-shadow: var(--new-home-bell-shadow); color: var(--new-home-ink); transition: transform 120ms ease; }
 .nl-circle svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); stroke-width: 1.8; }
@@ -124,3 +119,5 @@
 .nl-clear { display: grid; place-items: center; width: calc(28 * var(--u)); height: calc(28 * var(--u)); margin-right: calc(-6 * var(--u)); padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .08); color: var(--dv-secondary, #a2acb6); cursor: pointer; }
 .nl-clear svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
 .nl-dua-results { display: grid; gap: calc(12 * var(--u)); margin-top: calc(16 * var(--u)); }
+/* pages that don't scroll keep every edge crisp (adhkar dots, tasbih dots) */
+.new-library.na-page, .new-library.nt-page { -webkit-mask-image: none; mask-image: none; }

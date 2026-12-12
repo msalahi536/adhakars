@@ -351,31 +351,43 @@ export const fetchMonth = async (year: number, month: number, settings: PrayerSe
  * Look a city up by name. The Al-Adhan address endpoint returns placeholder
  * coordinates for many queries, so we geocode with Open Meteo instead.
  */
+type GeoHit = { name?: string; latitude?: number; longitude?: number; admin1?: string; country?: string; country_code?: string; population?: number };
+const geoSearch = async (name: string): Promise<GeoHit[]> => {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=10&language=en&format=json`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    return ((await res.json()) as { results?: GeoHit[] }).results ?? [];
+  } catch { return []; }
+};
+const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Finds a city anywhere in the world. Understands "City, Region" / "City Region Country" (Dearborn,
+ * Michigan · Cairo Egypt · London Ontario): the place name is searched and the rest picks the right match
+ * by region or country; otherwise the biggest place with that name wins.
+ */
 export const lookupCity = async (query: string): Promise<PrayerLocation | null> => {
   const q = query.trim();
   if (!q) return null;
-  const url =
-    `https://geocoding-api.open-meteo.com/v1/search` +
-    `?name=${encodeURIComponent(q)}&count=1&language=en&format=json`;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      results?: {
-        name?: string;
-        latitude?: number;
-        longitude?: number;
-        admin1?: string;
-        country_code?: string;
-      }[];
-    };
-    const r = json.results?.[0];
-    if (!r || typeof r.latitude !== "number" || typeof r.longitude !== "number") return null;
-    const label = [r.name ?? q, r.country_code].filter(Boolean).join(", ");
-    return { lat: r.latitude, lng: r.longitude, label, verified: true };
-  } catch {
-    return null;
+  const parts = q.includes(",") ? q.split(",").map(p => p.trim()).filter(Boolean) : [q];
+  const words = parts[0].split(/\s+/);
+  // try "City, rest" first; without a comma, peel words off the end as the qualifier ("Dearborn Michigan")
+  const tries: { name: string; hint: string }[] = [{ name: parts[0], hint: parts.slice(1).join(" ") }];
+  if (parts.length === 1) for (let n = words.length - 1; n >= 1; n--) tries.push({ name: words.slice(0, n).join(" "), hint: words.slice(n).join(" ") });
+  for (const t of tries) {
+    const hits = (await geoSearch(t.name)).filter(h => typeof h.latitude === "number" && typeof h.longitude === "number");
+    if (!hits.length) continue;
+    const hint = norm(t.hint);
+    const fits = (h: GeoHit) => !hint || [h.admin1, h.country, h.country_code].some(v => v && (norm(v).startsWith(hint) || hint.startsWith(norm(v)) || hint.split(" ").every(w => norm(v).includes(w))));
+    const exact = (h: GeoHit) => (norm(h.name ?? "") === norm(t.name) ? 1 : 0);
+    const ranked = hits.filter(fits).sort((a, b) => exact(b) - exact(a) || (b.population ?? 0) - (a.population ?? 0));
+    if (hint && !ranked.length) continue;
+    const r = ranked[0] ?? hits[0];
+    const label = [r.name ?? t.name, r.admin1 && r.country_code === "US" ? r.admin1 : null, r.country_code].filter(Boolean).join(", ");
+    return { lat: r.latitude!, lng: r.longitude!, label, verified: true };
   }
+  return null;
 };
 
 /**
@@ -431,10 +443,10 @@ export const claimSalahLocationRequest = (): boolean => {
   return true;
 };
 
-export const resolveLocation = async (force = false): Promise<PrayerLocation | null> => {
+export const resolveLocation = async (force = false, coarse = false): Promise<PrayerLocation | null> => {
   const cached: Coords | null = force ? null : getCachedPosition();
   const coords = cached ?? (await (async () => {
-    const pos = await getPosition({ force });
+    const pos = await getPosition({ force, coarse });
     return pos.ok ? pos.coords : null;
   })());
   if (!coords) return null;

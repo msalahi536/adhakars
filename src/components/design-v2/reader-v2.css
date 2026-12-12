@@ -597,7 +597,6 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-mini-row.is-banner { justify-content: center; }
 .dv-mini-row .surah-banner { width: 100%; }
 .dv-mini-row .is-mark { color: color-mix(in srgb, var(--ink) 70%, transparent); }
-.dv-mini-row .surah-banner.is-night { --banner-color: rgba(141, 158, 166, .9); --banner-ink: #e8edf1; --banner-fill: rgba(141, 158, 166, .12); }
 .is-paper .dv-p2-swatch { --ink: #1f1a12; }
 .is-white .dv-p2-swatch { --ink: #111827; }
 .is-night .dv-p2-swatch { --ink: #e8edf1; }
