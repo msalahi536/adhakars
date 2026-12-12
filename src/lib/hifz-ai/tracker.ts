@@ -63,6 +63,8 @@ export function letterConf(heard: { c: string; p: number }[]): number {
 /** Beginner level: how sure the model must be of every letter of a word before it turns red. */
 export const BEGINNER = { letterConf: 0.9 };
 
+/** How sure the model must be of a ي heard as و (or و as ي) for it to count as a swapped word. */
+export const LONG_VOWEL_SWAP_CONF = 0.85;
 export function letterSwap(expected: string, heard: { c: string; p: number }[], minConf = TRACKER.swapConf): boolean {
   const nasal = (c: string) => (c === "ں" ? "ن" : c);
   const exp = skeleton(expected).map(nasal);
@@ -78,6 +80,10 @@ export function letterSwap(expected: string, heard: { c: string; p: number }[], 
   const diff = exp.map((c, i) => i).filter((i) => exp[i] !== got[i].c);
   if (diff.length !== 1) return false;
   const i = diff[0], e = exp[i], h = got[i].c;
+  // a long ī said as ū (or the other way) inside the word changes the word itself (ٱلْعَٰلَمِينَ said
+  // "al-'alamūn"): a clear mistake when the model is very sure; a ي / و glide anywhere else is left alone
+  const ya = (c: string) => c === "ي" || c === "ى";
+  if (i > 0 && ((ya(e) && h === "و") || (e === "و" && ya(h)))) return got[i].p >= Math.max(minConf, LONG_VOWEL_SWAP_CONF);
   if (same(e, h) || SOFT.has(e) || SOFT.has(h) || e === "ي" || e === "و" || h === "ي" || h === "و") return false;
   return got[i].p >= minConf;
 }

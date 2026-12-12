@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { HomeSky } from "@/components/home/HomeSky";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ReciterPicker } from "./ReciterPicker";
-import { findReciter, getChapters, getVerses, reciterName } from "@/lib/quran";
+import { findReciter, getChapters, getVerses, reciterName, reciterPhoto } from "@/lib/quran";
+import { localReciterPhoto } from "@/lib/reciter-photos";
 import { quranPlayer, useQuranPlayer } from "@/lib/quran-player";
 import { playHubSurah } from "./quran-hub-data";
 import { FollowAlong, ListenProgress, ListenTransport } from "./FollowAlong";
@@ -47,7 +48,9 @@ export function NowPlaying({ open, close }: { open: boolean; close: () => void }
   const ayah = Number(p.pos.key?.split(":")[1]) || 1;
   const current = verses.find(v => v.key === p.pos.key) ?? verses[0];
   const count = verses.length || p.audio?.timings.length || 1;
-  const name = reciterName(findReciter(p.reciterId));
+  const reciter = findReciter(p.reciterId);
+  const name = reciterName(reciter);
+  const photo = localReciterPhoto(name) ?? reciterPhoto(reciter);
   useEffect(() => { if (!open) { setFollowState(false); setSheet(null); } }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -101,7 +104,12 @@ export function NowPlaying({ open, close }: { open: boolean; close: () => void }
     <DialogTitle className="sr-only">Now playing {p.chapterName}</DialogTitle><HomeSky tone="quran"/>
     <div className={`dl-now${follow ? " is-covered" : ""}`} inert={follow || undefined} aria-hidden={follow}>
       <header className="dl-top" onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => { start.current = null; }}><button ref={closeButton} aria-label="Close Now playing" onClick={close}><ChevronDown size={24}/></button><button aria-label="More listening options" onClick={() => setSheet("menu")}><MoreHorizontal size={24}/></button></header>
-      <div className="dl-art" onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => { start.current = null; }}><div className="dl-calligraphy" dir="ltr" style={{fontSize: calligraphySize}} aria-label={`Surah ${p.chapterName}`}>{`${String(chapter).padStart(3, "0")} surah`}</div><div className="dl-ornament" aria-hidden="true"><i/><b/><i/></div><button className="dl-current" dir="rtl" lang="ar" aria-label="Follow current ayah" onClick={() => setFollow(true)}>{current?.words.filter(w => !w.isEnd).map(w => w.qpc ?? w.text).join(" ") ?? ""}</button></div>
+      <div className="dl-art" onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => { start.current = null; }}>
+        {/* the reciter's portrait is the artwork, like an album cover; tap it to follow along */}
+        <button className={`dl-cover${p.playing ? " is-playing" : ""}`} aria-label="Follow along" onClick={() => setFollow(true)}>
+          {photo ? <img src={photo} alt="" draggable={false}/> : <span>{name.split(" ").map(n => n[0]).slice(0, 2).join("")}</span>}
+        </button>
+      </div>
       <div className="dl-details"><div className="dl-title"><h2>{title || (p.chapter ? `Surah ${chapter}` : "Loading recitation…")}</h2><button aria-label={saved ? "Remove ayah bookmark" : "Bookmark current ayah"} aria-pressed={saved} disabled={!current?.page} onClick={bookmark}><Bookmark size={24} fill={saved ? "currentColor" : "none"}/></button></div><button className="dl-reciter" onClick={() => setSheet("reciter")}>{name}<ChevronDown size={16}/></button>
         <ListenProgress/><div className="dl-times"><span>{listenTime(p.cur)}</span><span>Ayah {ayah} of {count}</span><span>−{listenTime(p.dur - p.cur)}</span></div>
         <div className="dl-controls"><button className={p.ayahRepeat > 1 ? "is-on" : ""} aria-label="Repeat each ayah" aria-pressed={p.ayahRepeat > 1} onClick={() => quranPlayer.cycleAyahRepeat()}><Repeat1 size={26}/><small>{p.ayahRepeat > 1 ? `${p.ayahRepeat}×` : "Repeat"}</small></button><ListenTransport large/><button className={p.range ? "is-on" : ""} aria-label="Loop ayah range" aria-pressed={!!p.range} disabled={!p.audio?.timings.length} onClick={openRange}><Brackets size={26}/><small>{p.range ? `${p.range.from.split(":")[1]}–${p.range.to.split(":")[1]}` : "Range"}</small></button></div>
@@ -117,7 +125,7 @@ export function NowPlaying({ open, close }: { open: boolean; close: () => void }
       {sheet === "queue" && <>
         <button className="dl-autoplay" role="switch" aria-checked={p.continuous} onClick={() => quranPlayer.setContinuous(!p.continuous)}><span><strong>Play the next surah</strong><small>Keep going when {title || "this surah"} ends</small></span><i aria-hidden="true"/></button>
         <p className="dl-queue-note">Up next</p>
-        {chapters.isPending ? <p className="dl-queue-note">Loading…</p> : chapters.data?.filter(c => c.id > chapter).slice(0, 12).map(c => <button key={c.id} className="dl-queue-row" onClick={() => { void playHubSurah(c.id, c.name_simple).then(() => setSheet(null)).catch(() => toast.error("This surah’s audio could not be loaded. Please try again.")); }}>
+        {chapters.isPending ? <p className="dl-queue-note">Loading…</p> : chapters.data?.filter(c => c.id > chapter).map(c => <button key={c.id} className="dl-queue-row" onClick={() => { void playHubSurah(c.id, c.name_simple).then(() => setSheet(null)).catch(() => toast.error("This surah’s audio could not be loaded. Please try again.")); }}>
           <span className="dl-queue-num">{c.id}</span><span className="dl-queue-name"><strong>{c.name_simple}</strong><small>{c.translated_name.name} · {c.verses_count} ayat</small></span><span className="dl-queue-glyph" dir="ltr" aria-hidden="true">{String(c.id).padStart(3, "0")}</span>
         </button>)}
         {chapter >= 114 && <p className="dl-queue-note">This is the last surah.</p>}

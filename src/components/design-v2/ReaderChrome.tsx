@@ -17,6 +17,7 @@ import type { CheckingLevel, ReaderPreferences } from "@/components/quran-v2/Rea
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
 import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
+import { AI_DISCLAIMER } from "@/lib/hifz-ai/notices";
 import { triggerHaptic, triggerTick } from "@/lib/theme";
 
 export function DvSheet({ title, close, children, className = "" }: { title: string; close: () => void; children: ReactNode; className?: string }) {
@@ -52,13 +53,13 @@ export function DvReaderBar({ options, play, playing, mistakes, hidden, eye, mic
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null), fired = useRef(false);
   const cancel = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
   useEffect(() => cancel, []);
-  return <nav className={`dv-reader-bar ${active ? "is-reciting" : ""}`} aria-label="Reader actions">
+  // Laid out exactly like the app's dock: a glass pill of four labelled tabs and the round mic beside it.
+  return <nav className={`dv-reader-bar dv-dock ${active ? "is-reciting" : ""}`} aria-label="Reader actions">
     <div className="dv-reader-glass">
-      <button type="button" aria-label={total ? `Mistakes, ${total} to fix` : "Mistakes"} onClick={() => { void triggerTick(); mistakes(); }}><span className="dv-mistakes-icon"><ListChecks size={22} strokeWidth={1.5}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span></button>
-      <button type="button" aria-label="Mushaf options" className="dv-aa" onClick={() => { void triggerTick(); options(); }}>Aa</button>
-      <span className="dv-mic-slot" aria-hidden="true"/>
-      <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} onClick={() => { void triggerTick(); play(); }}>{playing ? <Pause size={22} strokeWidth={1.5}/> : <Play size={22} strokeWidth={1.5}/>}</button>
-      <button type="button" aria-label={hidden ? "Show words" : "Hide words (memorize)"} aria-pressed={hidden} className={hidden ? "is-on" : ""} onClick={() => { void triggerTick(); eye(); }}>{hidden ? <EyeOff size={22} strokeWidth={1.5}/> : <Eye size={22} strokeWidth={1.5}/>}</button>
+      <button type="button" aria-label={total ? `Mistakes, ${total} to fix` : "Mistakes"} onClick={() => { void triggerTick(); mistakes(); }}><span className="dv-mistakes-icon"><ListChecks strokeWidth={1.6}/>{total > 0 && <b className="dv-mistakes-badge">{total > 99 ? "99+" : total}</b>}</span><span className="dv-dock-label">Mistakes</span></button>
+      <button type="button" aria-label="Mushaf options" onClick={() => { void triggerTick(); options(); }}><span className="dv-aa">Aa</span><span className="dv-dock-label">Mushaf</span></button>
+      <button type="button" aria-label={playing ? "Pause recitation" : "Listen"} className={playing ? "is-on" : ""} onClick={() => { void triggerTick(); play(); }}>{playing ? <Pause strokeWidth={1.6}/> : <Play strokeWidth={1.6}/>}<span className="dv-dock-label">{playing ? "Pause" : "Listen"}</span></button>
+      <button type="button" aria-label={hidden ? "Show words" : "Hide words (memorize)"} aria-pressed={hidden} className={hidden ? "is-on" : ""} onClick={() => { void triggerTick(); eye(); }}>{hidden ? <EyeOff strokeWidth={1.6}/> : <Eye strokeWidth={1.6}/>}<span className="dv-dock-label">{hidden ? "Show" : "Hide"}</span></button>
     </div>
     <button type="button" className="dv-reader-mic" disabled={disabled}
       aria-label={active ? "Stop recitation" : "Start smart recite"}
@@ -66,7 +67,7 @@ export function DvReaderBar({ options, play, playing, mistakes, hidden, eye, mic
       onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
       onContextMenu={e => { e.preventDefault(); if (!active) { fired.current = true; longPress(); } }}
       onClick={() => { if (fired.current) { fired.current = false; return; } if (!active) void triggerTick(); mic(); }}>
-      {active ? <><span className="dv-mic-wave"><VoiceBars stream={stream}/></span><span className="dv-mic-stop"><Square size={10} fill="currentColor"/></span></> : <Mic size={24} strokeWidth={1.7}/>}
+      {active ? <><span className="dv-mic-wave"><VoiceBars stream={stream}/></span><span className="dv-mic-stop"><Square size={9} fill="currentColor"/></span></> : <Mic strokeWidth={1.5}/>}
     </button>
   </nav>;
 }
@@ -136,15 +137,22 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
   </DvSheet>;
 }
 
-export function DvMistakesSheet({ chapters, jump, practise, qari, close }: {
+export function DvMistakesSheet({ chapters, jump, practise, qari, close, sessionTips = 0, sessionUnsure = 0, openSession }: {
   chapters: Chapter[]; jump: (verse: string) => void; practise: (verse: string) => void;
   qari: (key: string) => void; close: () => void;
+  /** The yellow marks of the recitation on screen (tajweed tips and unsure words). They are not saved as
+   *  mistakes, so they are listed here and open that recitation's review. */
+  sessionTips?: number; sessionUnsure?: number; openSession?: () => void;
 }) {
   const { total, groups } = useMistakes();
   const [confirmClear, setConfirmClear] = useState(false);
+  const yellow = sessionTips + sessionUnsure;
   return <DvSheet title="Mistakes" close={close} className="dv-saved-mistakes">
     <p className="dv-mistakes-subtitle">{total} words to fix</p>
-    {total === 0 ? <div className="dv-mistakes-empty"><Check size={30} strokeWidth={1.5} aria-hidden="true"/><strong>No mistakes to fix</strong><p>Recite with the mic and any missed word shows up here until you get it right.</p></div> : <>
+    {yellow > 0 && openSession && <button type="button" className="dv-session-tips" onClick={openSession}>
+      <i aria-hidden="true"/><span><strong>This recitation</strong><small>{[sessionTips ? plural(sessionTips, "tajweed tip", "tajweed tips") : "", sessionUnsure ? plural(sessionUnsure, "word to check", "words to check") : ""].filter(Boolean).join(" · ")}</small></span><ChevronRight size={16}/>
+    </button>}
+    {total === 0 ? <div className="dv-mistakes-empty"><Check size={30} strokeWidth={1.5} aria-hidden="true"/><strong>No mistakes to fix</strong><p>{yellow ? "The yellow marks are tips, not mistakes. Open this recitation above to see them." : "Recite with the mic and any missed word shows up here until you get it right."}</p></div> : <>
       <div className="dv-summary-list dv-mistakes-groups">
         {groups.map(group => <section key={group.sura} aria-label={chapters.find(c => c.id === group.sura)?.name_simple ?? `Surah ${group.sura}`}>
           <div className="dv-mistakes-group-head"><h3>{chapters.find(c => c.id === group.sura)?.name_simple ?? `Surah ${group.sura}`}</h3><button type="button" onClick={() => { const verse = group.verses[0]; if (verse) practise(verse); }}>Practise</button></div>
@@ -158,6 +166,18 @@ export function DvMistakesSheet({ chapters, jump, practise, qari, close }: {
       </div>
       <footer className="dv-mistakes-footer">{confirmClear ? <div role="group" aria-label="Confirm clear mistakes"><p>Clear all saved mistakes?</p><button type="button" onClick={() => setConfirmClear(false)}>Cancel</button><button type="button" className="dv-clear-confirm" onClick={() => { clearMistakes(); setConfirmClear(false); }}>Clear all mistakes</button></div> : <button type="button" onClick={() => setConfirmClear(true)}>Clear all</button>}</footer>
     </>}
+  </DvSheet>;
+}
+
+/** Shown once, before the first recitation: what the checker is, instead of a line over the mushaf. */
+export function DvReciteNotice({ start, close }: { start: () => void; close: () => void }) {
+  return <DvSheet title="Before you recite" close={close} className="dv-recite-notice">
+    <ul className="dv-notice-list">
+      <li><Mic size={18} strokeWidth={1.6}/><span>Husn listens on your phone and marks each word as you go. Your voice is never saved or sent.</span></li>
+      <li><Check size={18} strokeWidth={1.6}/><span>It checks your recitation against Hafs 'an 'Asim.</span></li>
+      <li><Users size={18} strokeWidth={1.6}/><span>{AI_DISCLAIMER}</span></li>
+    </ul>
+    <button type="button" className="dv-personalize-done" onClick={start}>Start reciting</button>
   </DvSheet>;
 }
 
