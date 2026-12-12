@@ -50,14 +50,14 @@ export function MoneyField({
   }, [value]);
   const id = `f-${label.replace(/\W+/g, "-")}`;
   return (
-    <label htmlFor={id} className="block">
-      <span className="text-[14px] font-semibold">{label}</span>
-      <div className="mt-1.5 flex min-h-[56px] items-center rounded-[18px] px-4 focus-within:ring-2 focus-within:ring-[color:var(--accent)]" style={{ background: "color-mix(in oklab, var(--foreground) 3.5%, var(--card))", border: "1px solid color-mix(in oklab, var(--foreground) 7%, transparent)" }}>
-        <span className="mr-2 text-sm" style={{ color: "var(--muted-foreground)" }}>{symbolFor(currency)}</span>
+    <label htmlFor={id} className="zk-money block">
+      <span className="zk-money-label text-[14px] font-semibold">{label}</span>
+      <div className="zk-money-box mt-1.5 flex min-h-[56px] items-center rounded-[18px] px-4 focus-within:ring-2 focus-within:ring-[color:var(--accent)]" style={{ background: "color-mix(in oklab, var(--foreground) 3.5%, var(--card))", border: "1px solid color-mix(in oklab, var(--foreground) 7%, transparent)" }}>
+        <span className="zk-money-sym mr-2 text-sm" style={{ color: "var(--muted-foreground)" }}>{symbolFor(currency)}</span>
         <input
           id={id}
           inputMode="decimal"
-          className="w-full bg-transparent py-2 text-[20px] font-semibold tabular-nums outline-none"
+          className="zk-money-input w-full bg-transparent py-2 text-[20px] font-semibold tabular-nums outline-none"
           placeholder="0"
           value={text}
           onChange={(e) => {
@@ -66,11 +66,12 @@ export function MoneyField({
             onChange(toCents(f));
           }}
         />
+        <span className="zk-money-code">{currency}</span>
       </div>
       {warnAbove != null && value > warnAbove * 10 && warnAbove > 0 && (
         <span className="mt-1 block text-[11px] text-destructive">This is much higher than before. Please check for a typo.</span>
       )}
-      {helper && <span className="mt-1 block text-[11px] leading-snug" style={{ color: "var(--muted-foreground)" }}>{helper}</span>}
+      {helper && <span className="zk-money-help mt-1 block text-[11px] leading-snug" style={{ color: "var(--muted-foreground)" }}>{helper}</span>}
     </label>
   );
 }

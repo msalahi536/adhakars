@@ -370,24 +370,24 @@ export function Guided({ s, update, onDone }: { s: ZakatState; update: Update; o
   const stopChild = step === "who" && s.input.forWhom === "child" && !r.childWealthZakatable;
   return (
     <div className="space-y-3">
-      <Card className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
+      <Card className="zk-flow space-y-4">
+        <div className="zk-flow-head flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Label>Step {idx + 1} of {GUIDED_STEPS.length}</Label>
             <h2 className="app-page-title mt-1" style={{ fontSize: 25, lineHeight: 1.15 }}>{STEP_TITLES[step]}</h2>
           </div>
-          <span className="shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold" style={{ background: "color-mix(in oklab, var(--accent) 14%, var(--card))", color: "var(--accent)" }}>
+          <span className="zk-flow-pct shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold" style={{ background: "color-mix(in oklab, var(--accent) 14%, var(--card))", color: "var(--accent)" }}>
             {Math.round(((idx + 1) / GUIDED_STEPS.length) * 100)}%
           </span>
         </div>
-        <div className="flex gap-1" aria-hidden="true">
+        <div className="zk-flow-bars flex gap-1" aria-hidden="true">
           {GUIDED_STEPS.map((st, n) => (
             <button key={st} type="button" tabIndex={-1} onClick={() => setIdx(n)} className="h-1.5 flex-1 rounded-full motion-safe:transition-all" style={{ background: n <= idx ? "var(--accent)" : "color-mix(in oklab, var(--foreground) 12%, transparent)" }} />
           ))}
         </div>
-        <div className="h-px" style={{ background: "color-mix(in oklab, var(--foreground) 8%, transparent)" }} />
-        <GuidedStepView step={step} s={s} update={update} goto={(st) => setIdx(GUIDED_STEPS.indexOf(st))} />
-        <div className="flex gap-2 pt-2">
+        <div className="zk-flow-rule h-px" style={{ background: "color-mix(in oklab, var(--foreground) 8%, transparent)" }} />
+        <div className="zk-flow-body"><GuidedStepView step={step} s={s} update={update} goto={(st) => setIdx(GUIDED_STEPS.indexOf(st))} /></div>
+        <div className="zk-flow-actions flex gap-2 pt-2">
           {idx > 0 && (
             <button type="button" onClick={() => setIdx(idx - 1)} aria-label="Back" className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: "color-mix(in oklab, var(--foreground) 5%, var(--card))", border: "1px solid color-mix(in oklab, var(--foreground) 8%, transparent)" }}>
               <ArrowLeft size={19} />
