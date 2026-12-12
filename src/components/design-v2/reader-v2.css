@@ -538,8 +538,8 @@ html.dv-dark .dv-personalize-done { background: #f4f8fb; color: #0d171f; }
 @keyframes dv-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Tapping the page hides everything over the mushaf, the mini player too, so the whole page is visible. */
-body:has(.dv-reader) .qh-mini { transition: opacity 240ms ease, transform 240ms ease; }
-body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; transform: translateY(10px); pointer-events: none; }
+body:has(.dv-reader) .qh-mini { transition: opacity 240ms ease, translate 240ms ease; }
+body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; translate: 0 10px; pointer-events: none; }
 .dv-session-tips { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: rgb(230 168 102 / .1); box-shadow: inset 0 0 0 1px rgb(230 168 102 / .25); color: inherit; text-align: left; font-family: var(--font-new-home); }
 .dv-session-tips i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #e6b84a; }
 .dv-session-tips span { flex: 1; min-width: 0; }
@@ -588,14 +588,16 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-p2-theme.is-on .dv-p2-swatch { box-shadow: 0 0 0 2px #17212b, 0 0 0 3.5px #8d9ea6; }
 .dv-p2-theme.is-on .dv-p2-label { color: #f4f8fb; font-weight: 600; }
 .dv-p2-label { font: 500 13px/1 var(--font-new-home); }
-/* the mini page: banner, basmala and Al-Ikhlas, in the theme's own colours */
-.dv-swatch-page { position: absolute; inset: 9% 8%; display: flex; flex-direction: column; align-items: center; gap: 4px; overflow: hidden; }
-.dv-swatch-page .surah-banner { width: 100%; flex: none; }
-.dv-swatch-page .surah-banner.is-night { --banner-color: rgba(141, 158, 166, .9); --banner-ink: #e8edf1; --banner-fill: rgba(141, 158, 166, .12); }
-.dv-swatch-basmala, .dv-swatch-text { font-family: var(--font-arabic, serif); color: var(--ink); text-align: center; }
-.dv-swatch-basmala { font-size: 8px; line-height: 1.6; white-space: nowrap; }
-.dv-swatch-text { font-size: 9px; line-height: 2; }
-.dv-swatch-text b { font-weight: 400; font-size: 7px; opacity: .7; }
+/* the mini page: page 604 drawn like the reader (15 justified lines, banners), scaled to the swatch */
+.dv-p2-swatch { aspect-ratio: 340 / 600 !important; overflow: hidden; }
+.dv-swatch-page { position: absolute; inset: 0; overflow: hidden; }
+.dv-mini-page { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; height: 600px; padding: 15px 14px; transform-origin: top left; }
+.dv-mini-row { display: flex; align-items: center; justify-content: space-between; height: var(--line); flex: none; font: 400 20px/1 UthmanicHafs, var(--font-arabic, serif); color: var(--ink); white-space: nowrap; }
+.dv-mini-row.is-center { justify-content: center; gap: .32em; }
+.dv-mini-row.is-banner { justify-content: center; }
+.dv-mini-row .surah-banner { width: 100%; }
+.dv-mini-row .is-mark { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.dv-mini-row .surah-banner.is-night { --banner-color: rgba(141, 158, 166, .9); --banner-ink: #e8edf1; --banner-fill: rgba(141, 158, 166, .12); }
 .is-paper .dv-p2-swatch { --ink: #1f1a12; }
 .is-white .dv-p2-swatch { --ink: #111827; }
 .is-night .dv-p2-swatch { --ink: #e8edf1; }
