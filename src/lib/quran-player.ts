@@ -117,6 +117,7 @@ function audioEl(): HTMLAudioElement {
   // Starting the Quran pauses any adhkar recitation; its player stays open.
   el.onplay = () => recitationPlayer.pause();
   el.onwaiting = () => set({ loading: true });
+  el.oncanplay = () => { if (el && !el.paused && state.loading) set({ loading: false, playing: true }); };
   el.onpause = () => {
     saveListen(true);
     // A clean pause (phone call, Siri, another app taking audio) is respected:
@@ -127,7 +128,13 @@ function audioEl(): HTMLAudioElement {
   };
   el.onerror = () => recover();
   el.onstalled = () => { if (wanted && el?.paused && (el.error || el.networkState === 3)) recover(); };
-  el.ontimeupdate = () => { enforceLoops(); if (el && current()) set({ cur: el.currentTime, dur: el.duration || 0 }); updatePosition(); saveListen(); };
+  el.ontimeupdate = () => {
+    enforceLoops();
+    // the clock moving means sound is playing: clear a "waiting" spinner even when the browser never sends
+    // a fresh "playing" event after a short stall (iOS)
+    if (el && current()) set({ cur: el.currentTime, dur: el.duration || 0, ...(state.loading && !el.paused && el.readyState >= 3 ? { loading: false, playing: true } : {}) });
+    updatePosition(); saveListen();
+  };
   el.onloadedmetadata = () => {
     if (!el) return;
     el.playbackRate = state.rate;

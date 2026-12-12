@@ -300,3 +300,5 @@
 .new-home .nh-grid { top: calc(351 * var(--nh-unit) - var(--nh-lift)); }
 /* the demo-data pill sits under the avatar, clear of the status bar and the greeting */
 .nh-demo-pill { top: calc(max(calc(78 * var(--nh-unit)), calc(env(safe-area-inset-top, 0px) + 14px)) + 58 * var(--nh-unit)); left: auto; right: calc(20 * var(--nh-unit)); }
+/* the dock moves without animation when the tab changed by something other than a dock tap */
+.nh-dock.is-instant .nh-selected-pill, .nh-dock.is-instant nav a, .nh-dock.is-instant nav a svg, .nh-dock.is-instant .nh-tab-label { transition: none; }

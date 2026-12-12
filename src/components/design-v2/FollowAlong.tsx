@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, ChevronDown, SkipBack, SkipForward, Play, Pause } from "lucide-react";
-import { findReciter, getVerses, reciterName } from "@/lib/quran";
+import { BookOpen, ChevronDown, ChevronsLeft, ChevronsRight, RotateCcw, RotateCw, SkipBack, SkipForward, Play, Pause } from "lucide-react";
+import { findReciter, getChapters, getVerses, reciterName } from "@/lib/quran";
 import { quranPlayer, useQuranPlayer } from "@/lib/quran-player";
 import { toast } from "sonner";
 
+
+/** Follow along highlights word by word (when the recitation has word timings) or each ayah; set in
+ *  Listening options. */
+export const LISTEN_HIGHLIGHT_KEY = "listen:highlight";
+export function listenHighlight(): "word" | "ayah" { try { return localStorage.getItem(LISTEN_HIGHLIGHT_KEY) === "ayah" ? "ayah" : "word"; } catch { return "word"; } }
 
 export function ListenProgress({ compact = false }: { compact?: boolean }) {
   const p = useQuranPlayer();
@@ -17,9 +22,26 @@ export function ListenProgress({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 
-export function ListenTransport({ large = false }: { large?: boolean }) {
+/** Surah back / forward, then ayah back / forward (10 seconds back / forward for recitations without
+ *  ayah timings), around the play button. */
+export function ListenTransport({ large = false, surahs = false }: { large?: boolean; surahs?: boolean }) {
   const p = useQuranPlayer();
-  return <><button aria-label="Previous ayah" disabled={!p.audio} onClick={() => quranPlayer.step(-1)}><SkipBack size={26}/></button><button className={`dl-play${large ? " is-large" : ""}`} aria-label={p.playing ? "Pause recitation" : "Play recitation"} disabled={!p.audio || p.loading} onClick={() => quranPlayer.toggle()}>{p.playing ? <Pause fill="currentColor" size={large ? 40 : 28}/> : <Play fill="currentColor" size={large ? 40 : 28}/>}</button><button aria-label="Next ayah" disabled={!p.audio} onClick={() => quranPlayer.step(1)}><SkipForward size={26}/></button></>;
+  const timed = !!p.audio?.timings.length;
+  const busy = p.loading && !p.playing;
+  const surah = (d: 1 | -1) => {
+    const next = (p.chapter ?? 1) + d;
+    if (next < 1 || next > 114) return;
+    void getChapters().then(list => quranPlayer.select(p.reciterId, next, list.find(c => c.id === next)?.name_simple ?? "", true)).catch(() => toast.error("This surah’s audio could not be loaded. Please try again."));
+  };
+  const back = () => timed ? quranPlayer.step(-1) : quranPlayer.skip(-10);
+  const fwd = () => timed ? quranPlayer.step(1) : quranPlayer.skip(10);
+  return <>
+    {surahs && <button className="dl-surah-step" aria-label="Previous surah" disabled={!p.chapter || p.chapter <= 1} onClick={() => surah(-1)}><ChevronsLeft size={22}/></button>}
+    <button aria-label={timed ? "Previous ayah" : "Back 10 seconds"} disabled={!p.audio} onClick={back}>{timed ? <SkipBack size={26}/> : <RotateCcw size={24}/>}</button>
+    <button className={`dl-play${large ? " is-large" : ""}`} aria-label={p.playing ? "Pause recitation" : "Play recitation"} disabled={!p.audio || busy} onClick={() => quranPlayer.toggle()}>{p.playing ? <Pause fill="currentColor" size={large ? 40 : 28}/> : <Play fill="currentColor" size={large ? 40 : 28}/>}</button>
+    <button aria-label={timed ? "Next ayah" : "Forward 10 seconds"} disabled={!p.audio} onClick={fwd}>{timed ? <SkipForward size={26}/> : <RotateCw size={24}/>}</button>
+    {surahs && <button className="dl-surah-step" aria-label="Next surah" disabled={!p.chapter || p.chapter >= 114} onClick={() => surah(1)}><ChevronsRight size={22}/></button>}
+  </>;
 }
 
 export function FollowAlong({ close, closePlayer }: { close: () => void; closePlayer: () => void }) {
@@ -27,7 +49,7 @@ export function FollowAlong({ close, closePlayer }: { close: () => void; closePl
   const chapter = p.chapter ?? 1;
   const reciter = findReciter(p.reciterId);
   const wordSync = reciter.sync === "word";
-  const [mode, setMode] = useState<"word" | "ayah">(wordSync ? "word" : "ayah");
+  const [mode] = useState<"word" | "ayah">(() => listenHighlight() === "ayah" || !wordSync ? "ayah" : "word");
   const wordMode = wordSync && mode === "word";
   const query = useQuery({ queryKey: ["verses", chapter], queryFn: () => getVerses(chapter), staleTime: Infinity });
   const scroll = useRef<HTMLDivElement>(null);
@@ -60,12 +82,6 @@ export function FollowAlong({ close, closePlayer }: { close: () => void; closePl
     <header className="dl-follow-top">
       <button className="dl-follow-close" aria-label="Close Follow along" onClick={close}><ChevronDown size={26} strokeWidth={2}/></button>
       <span className="dl-follow-title">{p.chapterName}<small> · {reciterName(reciter)}</small></span>
-      {/* one quiet pill that switches Word / Ayah highlighting */}
-      <button className="dl-mode" aria-label={`Highlighting: ${wordMode ? "word by word" : "each ayah"}. Switch`} onClick={() => {
-        if (wordMode) { setMode("ayah"); return; }
-        if (wordSync) setMode("word");
-        else toast(`Word-by-word isn’t available for ${reciterName(reciter)}`, { description: "This recitation has timings for each ayah, so the whole ayah is highlighted." });
-      }}>{wordMode ? "Word" : "Ayah"}</button>
     </header>
     <div className="dl-lyrics" ref={scroll} tabIndex={0} aria-label="Ayat" onWheel={suspend} onTouchMove={suspend} onPointerDown={e => { if (e.target === e.currentTarget) suspend(); }} onKeyDown={e => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) suspend(); }}>
       {query.isPending && <p className="dl-message">Loading ayat…</p>}{query.isError && <button className="dl-message" onClick={() => void query.refetch()}>Ayat could not be loaded. Try again</button>}
