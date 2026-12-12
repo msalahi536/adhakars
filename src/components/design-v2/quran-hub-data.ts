@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { QURAN_API } from "@/lib/qf-base";
 import { quranPlayer } from "@/lib/quran-player";
 import { findReciter } from "@/lib/quran";
 import type { HubJuz } from "./quran-hub-rules";
@@ -12,7 +13,7 @@ export function useHubPlaybackPending() { return useSyncExternalStore(playback.s
 export const hubJuzOptions = queryOptions({
   queryKey: ["quran-hub-juzs"], staleTime: Infinity,
   queryFn: async (): Promise<HubJuz[]> => {
-    const response = await fetch("https://api.quran.com/api/v4/juzs");
+    const response = await fetch(`${QURAN_API}/juzs`);
     if (!response.ok) throw new Error("Juz details could not be loaded.");
     const data = await response.json() as { juzs: { juz_number: number; verse_mapping: Record<string, string> }[] };
     const result = new Map<number, HubJuz>();

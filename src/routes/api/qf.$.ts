@@ -1,0 +1,70 @@
+/**
+ * Private passthrough to the Quran Foundation Content API (apis.quran.foundation/content/api/v4).
+ * Quran Foundation requires an OAuth2 client-credentials token plus x-auth-token / x-client-id headers, and the
+ * client secret must stay on a backend, so the app calls /api/qf/<same v4 path> and this adds the credentials.
+ * Their Developer Terms allow serving content from our own backend inside the app; it is same-origin only (no
+ * CORS), so it is not offered to others. Without credentials, or if Quran Foundation fails, it falls back to the
+ * legacy api.quran.com v4 (deprecated Dec 1 2026, same paths and shapes) so the app keeps working.
+ */
+import { createFileRoute } from "@tanstack/react-router";
+
+const QF = "https://apis.quran.foundation/content/api/v4";
+const TOKEN_URL = "https://oauth2.quran.foundation/oauth2/token";
+const LEGACY = "https://api.quran.com/api/v4";
+// only Qur'an content routes the app uses
+const ALLOWED = /^(verses|chapters|juzs|tafsirs|resources|quran|recitations|chapter_recitations|pages|search)(\/|$)/;
+
+let token: { value: string; until: number } | null = null;
+let tokenPending: Promise<string | null> | null = null;
+
+async function getToken(): Promise<string | null> {
+  const id = process.env.QF_CLIENT_ID, secret = process.env.QF_CLIENT_SECRET;
+  if (!id || !secret) return null;
+  if (token && Date.now() < token.until) return token.value;
+  tokenPending ??= (async () => {
+    try {
+      const ask = (scope?: string) => fetch(TOKEN_URL, {
+        method: "POST",
+        headers: { Authorization: `Basic ${btoa(`${id}:${secret}`)}`, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Husn/1.0" },
+        body: `grant_type=client_credentials${scope ? `&scope=${encodeURIComponent(scope)}` : ""}`,
+      });
+      // new server apps get granular scopes: ask for all granted ones first, then the documented Qur'an read scope
+      let res = await ask();
+      if (!res.ok) res = await ask("content.quran.read");
+      if (!res.ok) { console.error("qf token", res.status, (await res.text()).slice(0, 200)); return null; }
+      const j = (await res.json()) as { access_token: string; expires_in?: number };
+      token = { value: j.access_token, until: Date.now() + Math.max(60, (j.expires_in ?? 3600) - 120) * 1000 };
+      return token.value;
+    } catch (e) { console.error("qf token", e); return null; }
+    finally { tokenPending = null; }
+  })();
+  return tokenPending;
+}
+
+async function forward(path: string, search: string): Promise<Response> {
+  const t = await getToken();
+  if (t) {
+    try {
+      const res = await fetch(`${QF}/${path}${search}`, { headers: { "x-auth-token": t, "x-client-id": process.env.QF_CLIENT_ID!, "User-Agent": "Husn/1.0", Accept: "application/json" } });
+      if (res.status === 401) token = null;
+      if (res.ok || res.status === 404) return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "quran-foundation" } });
+      console.error("qf content", res.status, path);
+    } catch (e) { console.error("qf content", e); }
+  }
+  const res = await fetch(`${LEGACY}/${path}${search}`, { headers: { Accept: "application/json" } });
+  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy" } });
+}
+
+export const Route = createFileRoute("/api/qf/$")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        const url = new URL(request.url);
+        const path = url.pathname.replace(/^\/api\/qf\/?/, "");
+        if (!ALLOWED.test(path) || path.includes("..")) return Response.json({ error: "not found" }, { status: 404 });
+        try { return await forward(path, url.search); }
+        catch (e) { console.error("qf", e); return Response.json({ error: "unavailable" }, { status: 502 }); }
+      },
+    },
+  },
+});

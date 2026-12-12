@@ -1,4 +1,5 @@
 /**
+import { QURAN_API } from "@/lib/qf-base";
  * Glue between the hifz engine (src/lib/hifz) and the screens: Quran index query,
  * session flattening, the performance tracker used by the recite page, plan-draft
  * helpers and reminder text. Pure where possible so it can be tested.
@@ -10,7 +11,7 @@ import type { Grade } from "./types";
 import type { Performance } from "./engine";
 import type { RecitePage, ReciteWord } from "@/lib/recite/model";
 
-const API = "https://api.quran.com/api/v4";
+const API = QURAN_API;
 
 /** The 604-page Madani structure, built once from Quran.com chapters and cached forever. */
 export const quranIndexOptions = queryOptions({

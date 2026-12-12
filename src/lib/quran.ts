@@ -1,10 +1,11 @@
 import { cachedJson } from "./recite/offline";
+import { QURAN_API } from "@/lib/qf-base";
 import { MP3_RECITERS } from "./mp3quran-reciters";
 import { OWNER_RECITERS } from "./owner-reciters";
 import { localReciterPhoto } from "@/lib/reciter-photos";
 // Quran content from the public Quran.com API (v4). Fetched in the browser
 // and cached in memory per session.
-const API = "https://api.quran.com/api/v4";
+const API = QURAN_API;
 
 export type Chapter = {
   id: number;

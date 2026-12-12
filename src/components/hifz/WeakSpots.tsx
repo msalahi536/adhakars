@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { QURAN_API } from "@/lib/qf-base";
 import { useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronRight, Play, Target } from "lucide-react";
@@ -54,7 +55,7 @@ export function WeakSpots() {
   async function playAyah(key: string) { if (ai.phase === "listening") return; audio.current?.pause(); try { const url = await getAyahAudio(key); if (url) { audio.current = new Audio(url); await audio.current.play(); } } catch { setError("Audio couldn’t play. Please retry."); } }
   async function playWord(key: string) {
     if (ai.phase === "listening") return; audio.current?.pause();
-    try { const [s,a,w] = key.split(":"); const r = await fetch(`https://api.quran.com/api/v4/verses/by_key/${s}:${a}?words=true&word_fields=audio_url`); if (!r.ok) throw new Error("audio"); const data = await r.json() as {verse:{words:{position:number;audio_url?:string}[]}}; const url = data.verse.words.find((word) => word.position === Number(w))?.audio_url; if (url) { audio.current = new Audio(`https://audio.qurancdn.com/${url}`); await audio.current.play(); } } catch { setError("Word audio couldn’t play. Please retry."); }
+    try { const [s,a,w] = key.split(":"); const r = await fetch(`${QURAN_API}/verses/by_key/${s}:${a}?words=true&word_fields=audio_url`); if (!r.ok) throw new Error("audio"); const data = await r.json() as {verse:{words:{position:number;audio_url?:string}[]}}; const url = data.verse.words.find((word) => word.position === Number(w))?.audio_url; if (url) { audio.current = new Audio(`https://audio.qurancdn.com/${url}`); await audio.current.play(); } } catch { setError("Word audio couldn’t play. Please retry."); }
   }
   const next = () => { ai.reset(); setAttempt(null); if (spot?.mixUp && part === 0) { setPart(1); return; } setPart(0); setPosition((n) => n + 1); setComparing(true); };
   const compareA = spot?.mixUp ? texts[spot.mixUp.from] : null; const compareB = spot?.mixUp ? texts[spot.mixUp.to] : null;

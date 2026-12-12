@@ -21,6 +21,7 @@ import { Route as TajweedRouteImport } from './routes/tajweed'
 import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiWidgetsRouteImport } from './routes/api/widgets'
+import { Route as ApiQfSplatRouteImport } from './routes/api/qf.$'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAboutRouteImport } from './routes/app.about'
 import { Route as AppAcknowledgementsRouteImport } from './routes/app.acknowledgements'
@@ -116,6 +117,11 @@ const TermsRoute = TermsRouteImport.update({
 const ApiWidgetsRoute = ApiWidgetsRouteImport.update({
   id: '/api/widgets',
   path: '/api/widgets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQfSplatRoute = ApiQfSplatRouteImport.update({
+  id: '/api/qf/$',
+  path: '/api/qf/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
+  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/about': typeof AppAboutRoute
   '/app/acknowledgements': typeof AppAcknowledgementsRoute
   '/app/arabic': typeof AppArabicRouteWithChildren
@@ -361,6 +368,7 @@ export interface FileRoutesByTo {
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
+  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/about': typeof AppAboutRoute
   '/app/acknowledgements': typeof AppAcknowledgementsRoute
   '/app/arabic': typeof AppArabicRouteWithChildren
@@ -412,6 +420,7 @@ export interface FileRoutesById {
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
+  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/about': typeof AppAboutRoute
   '/app/acknowledgements': typeof AppAcknowledgementsRoute
   '/app/arabic': typeof AppArabicRouteWithChildren
@@ -464,6 +473,7 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/terms'
     | '/api/widgets'
+    | '/api/qf/$'
     | '/app/about'
     | '/app/acknowledgements'
     | '/app/arabic'
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/terms'
     | '/api/widgets'
+    | '/api/qf/$'
     | '/app/about'
     | '/app/acknowledgements'
     | '/app/arabic'
@@ -563,6 +574,7 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/terms'
     | '/api/widgets'
+    | '/api/qf/$'
     | '/app/about'
     | '/app/acknowledgements'
     | '/app/arabic'
@@ -614,6 +626,7 @@ export interface RootRouteChildren {
   TeacherRoute: typeof TeacherRoute
   TermsRoute: typeof TermsRoute
   ApiWidgetsRoute: typeof ApiWidgetsRoute
+  ApiQfSplatRoute: typeof ApiQfSplatRoute
   ApiPublicTajweedUploadRoute: typeof ApiPublicTajweedUploadRoute
 }
 
@@ -701,6 +714,13 @@ declare module '@tanstack/react-router' {
       path: '/api/widgets'
       fullPath: '/api/widgets'
       preLoaderRoute: typeof ApiWidgetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/qf/$': {
+      id: '/api/qf/$'
+      path: '/api/qf/$'
+      fullPath: '/api/qf/$'
+      preLoaderRoute: typeof ApiQfSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -1068,6 +1088,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeacherRoute: TeacherRoute,
   TermsRoute: TermsRoute,
   ApiWidgetsRoute: ApiWidgetsRoute,
+  ApiQfSplatRoute: ApiQfSplatRoute,
   ApiPublicTajweedUploadRoute: ApiPublicTajweedUploadRoute,
 }
 export const routeTree = rootRouteImport

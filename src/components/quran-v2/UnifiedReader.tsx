@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
+import { QURAN_API } from "@/lib/qf-base";
 import { playQariWord } from "@/lib/recite/qari-word";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";
@@ -232,7 +233,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   },[result,current]);
   useEffect(()=>{
     if(prefs.translator===20||!current){setTranslationMap({});return;}let canceled=false;
-    void cachedJson<{verses:{verse_key:string;translations?:{text:string}[]}[]}>(`https://api.quran.com/api/v4/verses/by_page/${page}?translations=${prefs.translator}&per_page=50`).then((data:{verses:{verse_key:string;translations?:{text:string}[]}[]})=>{if(!canceled)setTranslationMap(Object.fromEntries(data.verses.map(v=>[v.verse_key,(v.translations?.[0]?.text??"").replace(/<[^>]*>/g,"")])));}).catch(()=>setError("Translation couldn’t load. Sahih International remains available."));return()=>{canceled=true;};
+    void cachedJson<{verses:{verse_key:string;translations?:{text:string}[]}[]}>(`${QURAN_API}/verses/by_page/${page}?translations=${prefs.translator}&per_page=50`).then((data:{verses:{verse_key:string;translations?:{text:string}[]}[]})=>{if(!canceled)setTranslationMap(Object.fromEntries(data.verses.map(v=>[v.verse_key,(v.translations?.[0]?.text??"").replace(/<[^>]*>/g,"")])));}).catch(()=>setError("Translation couldn’t load. Sahih International remains available."));return()=>{canceled=true;};
   },[page,prefs.translator,current]);
   useEffect(()=>{
     if(!prefs.highlight||!player.pos.key)return;setHighlight(player.pos.word?`${player.pos.key}:${player.pos.word}`:null);
