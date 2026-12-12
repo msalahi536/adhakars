@@ -12,9 +12,11 @@ const QF = "https://apis.quran.foundation/content/api/v4";
 const TOKEN_URL = "https://oauth2.quran.foundation/oauth2/token";
 const LEGACY = "https://api.quran.com/api/v4";
 // only Qur'an content routes the app uses
-const ALLOWED = /^(verses|chapters|juzs|tafsirs|resources|quran|recitations|chapter_recitations|pages|search)(\/|$)/;
+const ALLOWED = /^(verses|chapters|juzs|tafsirs|resources|quran|recitations|chapter_recitations|pages|search|hadith_references|hadiths)(\/|$)/;
 
 const SCOPES = "content.quran.read content.audio.read content.translations.read content.tafsirs.read content.sync.read content.metadata.read";
+/** Hadith for an ayah (sunnah.com through QF). Asked for first; if the console ever drops it, the rest still works. */
+const SCOPES_HADITH = `${SCOPES} content.hadith.read`;
 let token: { value: string; until: number } | null = null;
 /** Why the last request fell back (shown in X-Qf-Reason; never contains credentials). */
 let reason = "";
@@ -33,7 +35,8 @@ async function getToken(): Promise<string | null> {
       });
       // the production permissions granted to the Husn app in the developer console (Dec 2026); a token
       // without a scope comes back with none, so they are listed
-      let res = await ask(SCOPES);
+      let res = await ask(SCOPES_HADITH);
+      if (!res.ok) res = await ask(SCOPES);
       if (!res.ok) res = await ask("content.quran.read");
       if (!res.ok) { const body = (await res.text()).slice(0, 120).replace(/[^\w .:,_-]/g, ""); reason = `token ${res.status} ${body}`; console.error("qf token", res.status, body); return null; }
       const j = (await res.json()) as { access_token: string; expires_in?: number };
@@ -57,7 +60,7 @@ async function forward(path: string, search: string): Promise<Response> {
     } catch (e) { reason = `content error ${String(e).slice(0, 80)}`; console.error("qf content", e); }
   }
   const res = await fetch(`${LEGACY}/${path}${search}`, { headers: { Accept: "application/json" } });
-  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy", "X-Qf-Reason": reason || "unknown", "X-Qf-Build": "scopes-2" } });
+  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy", "X-Qf-Reason": reason || "unknown", "X-Qf-Build": "scopes-3" } });
 }
 
 export const Route = createFileRoute("/api/qf/$")({

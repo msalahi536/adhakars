@@ -388,7 +388,7 @@ button.dv-reader-location:focus-visible { outline: 2px solid var(--dv-r-dot); ou
 .dv-verse-bar.is-open { opacity: 1; transform: none; }
 .dv-verse-bar::after { content: ""; position: absolute; left: calc(var(--caret) - 6px); bottom: -6px; width: 12px; height: 12px; rotate: 45deg; background: inherit; border-right: inherit; border-bottom: inherit; border-radius: 0 0 3px 0; }
 .dv-verse-bar.is-below::after { bottom: auto; top: -6px; border: 0; border-left: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); border-top: 1px solid var(--dv-r-glass-border, rgba(15,23,42,.08)); border-radius: 3px 0 0 0; }
-.dv-verse-bar > button { display: grid; justify-items: center; gap: 3px; min-width: 44px; padding: 7px 4px 6px; border-radius: 13px; color: var(--dv-r-icon); font: 500 10px/1 var(--font-new-home); transition: background-color 120ms ease, transform 120ms ease; }
+.dv-verse-bar > button { display: grid; justify-items: center; gap: 3px; min-width: 40px; padding: 7px 4px 6px; border-radius: 13px; color: var(--dv-r-icon); font: 500 10px/1 var(--font-new-home); transition: background-color 120ms ease, transform 120ms ease; }
 .dv-verse-bar > button:active { transform: scale(.94); background: color-mix(in srgb, var(--dv-r-icon) 10%, transparent); }
 .dv-verse-bar > button.is-on { color: var(--dv-r-dot, #3f6b4e); }
 .dv-verse-bar > button:focus-visible { outline: 2px solid var(--dv-r-dot); outline-offset: 1px; }
@@ -634,3 +634,14 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-reader .dv-flow .dv-run { display: inline; }
 .dv-reader .dv-flow .q2-word { display: inline; height: auto; padding: 0; font-size: 1em !important; line-height: inherit; }
 .dv-reader .dv-flow .dv-ayah-mark { font-size: 1em; }
+/* Hadith for an ayah (same sheet as tafsir) */
+.dv-hadith-item { padding: 12px 0 14px; border-bottom: 1px solid #e5e9ee; }
+.dv-hadith-item:first-child { padding-top: 2px; }
+.dv-hadith-item header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 4px; }
+.dv-hadith-item header strong { font: 600 14.5px/1.3 var(--font-new-home); color: #16202c; }
+.dv-hadith-item header em { font: 500 11.5px/1 var(--font-new-home); font-style: normal; color: #4f6470; background: #eef2f6; padding: 4px 8px; border-radius: 999px; }
+.dv-hadith-item small { display: block; margin-bottom: 8px; font: 400 12.5px/1.4 var(--font-new-home); color: #64748b; }
+.dv-hadith-ar { margin: 0 0 10px; font: 400 19px/1.9 "UthmanicHafs", var(--font-arabic); color: #16202c; }
+.dv-hadith-item a { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font: 500 12.5px/1 var(--font-new-home); color: #4f6470; }
+.dv-hadith-more { display: block; margin: 14px auto 4px; padding: 9px 16px; border-radius: 999px; background: #eef2f6; color: #16202c; font: 500 13px/1 var(--font-new-home); }
+.dv-hadith-credit { margin: 12px 0 0; font: 400 11.5px/1.4 var(--font-new-home); color: #94a3b8; text-align: center; }

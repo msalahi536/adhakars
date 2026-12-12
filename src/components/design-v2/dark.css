@@ -370,3 +370,6 @@ html.dv-dark .app-shell.is-info a.rounded-full { border: 0 !important; backgroun
 html.dv-dark .app-shell.is-info main.scroll-area > div > .header-icon-button + h1 { margin-top: calc(118 * var(--u)) !important; margin-bottom: calc(20 * var(--u)) !important; }
 html.dv-dark .app-shell.is-info main.scroll-area > div > section.space-y-6 > div { padding: calc(14 * var(--u)) calc(16 * var(--u)); border-radius: calc(18 * var(--u)); background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
 html.dv-dark .app-shell.is-info main.scroll-area > div > section.space-y-6 > div p { color: #a2acb6; }
+/* Until the app has read the design switch (first client render), the classic shell would show for a frame:
+   the light bottom bar and old buttons flashed on every load. With the new design on, keep it hidden till then. */
+html.dv-dark .app-shell:not(.dv-checked) > * { visibility: hidden; }

@@ -372,7 +372,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className={`app-shell ${newHome || newHub || newSalah || newMore || newLibrary ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter && quranPlayback.started ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""} ${infoPage ? "is-info" : ""}`}>
+    <div className={`app-shell ${newHome || newHub || newSalah || newMore || newLibrary ? "is-design-v2" : ""} ${design.enabled && quranPlayback.chapter && quranPlayback.started ? "has-design-player" : ""} ${ready ? "is-ready" : ""} ${shownPhase === "evening" ? "is-evening" : ""} ${eveningHold ? "is-evening-hold" : ""} ${isAdhkar ? "is-adhkar" : ""} ${isSettings ? "is-settings" : ""} ${infoPage ? "is-info" : ""} ${design.checked ? "dv-checked" : ""}`}>
       <div
         className="app-background app-background-morning"
         style={{ "--screen-background": `url(${backgrounds.morning})` } as React.CSSProperties}

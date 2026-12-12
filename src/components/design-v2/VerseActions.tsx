@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Bookmark, BookmarkCheck, Copy, Mic, Play, Repeat, Star } from "lucide-react";
+import { BookOpen, Bookmark, BookmarkCheck, Copy, ExternalLink, Mic, Play, Repeat, ScrollText, Star } from "lucide-react";
 import { DvSheet } from "./ReaderChrome";
 import { getTafsir, preferredTafsirBook, saveTafsirProgress, TAFSIR_BOOKS } from "@/lib/tafsir";
+import { hadithForAyah, sunnahLink, type AyahHadith } from "@/lib/ayah-hadith";
 
 export type VerseAnchor = { top: number; bottom: number; left: number; right: number };
 
@@ -10,6 +11,7 @@ export interface VerseActionHandlers {
   repeat: () => void;
   recite: () => void;
   tafsir: () => void;
+  hadith: () => void;
   bookmark: () => void;
   review: () => void;
   copy: () => void;
@@ -47,6 +49,7 @@ export function DvVerseBar({ verse, anchor, at, bookmarked, reviewing, repeating
     {item("Repeat", <Repeat size={18} strokeWidth={1.6}/>, actions.repeat, repeating)}
     {item("Recite", <Mic size={18} strokeWidth={1.6}/>, actions.recite)}
     {item("Tafsir", <BookOpen size={18} strokeWidth={1.6}/>, actions.tafsir)}
+    {item("Hadith", <ScrollText size={18} strokeWidth={1.6}/>, actions.hadith)}
     {item(bookmarked ? "Saved" : "Save", bookmarked ? <BookmarkCheck size={18} strokeWidth={1.6}/> : <Bookmark size={18} strokeWidth={1.6}/>, actions.bookmark, bookmarked)}
     {item("Review", <Star size={18} strokeWidth={1.6}/>, actions.review, reviewing)}
     {item("Copy", <Copy size={18} strokeWidth={1.6}/>, actions.copy)}
@@ -74,6 +77,38 @@ export function DvTafsirSheet({ verse, title, translation, close }: { verse: str
       {failed ? <p className="dv-tafsir-note">Couldn’t load this tafsir. Check your connection and try again.</p>
         : html === null ? <p className="dv-tafsir-note">Loading…</p>
         : html ? <div dangerouslySetInnerHTML={{ __html: html }}/> : <p className="dv-tafsir-note">This tafsir has no note for this ayah; it may be covered with the ayat around it.</p>}
+    </div>
+  </DvSheet>;
+}
+
+/** Hadith that mention or explain one ayah (sunnah.com collections, through Quran Foundation). */
+export function DvHadithSheet({ verse, title, close }: { verse: string; title: string; close: () => void }) {
+  const [items, setItems] = useState<AyahHadith[] | null>(null), [failed, setFailed] = useState(false);
+  const [page, setPage] = useState(1), [more, setMore] = useState(false), [loadingMore, setLoadingMore] = useState(false);
+  useEffect(() => {
+    let live = true; setItems(null); setFailed(false); setPage(1);
+    hadithForAyah(verse, 1).then(r => { if (live) { setItems(r.items); setMore(r.hasMore); } }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [verse]);
+  const loadMore = () => {
+    setLoadingMore(true);
+    hadithForAyah(verse, page + 1).then(r => { setItems(x => [...(x ?? []), ...r.items]); setMore(r.hasMore); setPage(p => p + 1); })
+      .catch(() => setMore(false)).finally(() => setLoadingMore(false));
+  };
+  return <DvSheet title={`${title} · ${verse}`} close={close} className="dv-tafsir dv-hadith">
+    <div className="dv-tafsir-text">
+      {failed ? <p className="dv-tafsir-note">Couldn’t load hadith. Check your connection and try again.</p>
+        : items === null ? <p className="dv-tafsir-note">Loading…</p>
+        : !items.length ? <p className="dv-tafsir-note">No hadith are linked to this ayah yet.</p>
+        : <>{items.map(h => { const link = sunnahLink(h); return <article key={h.urn} className="dv-hadith-item">
+            <header><strong>{h.name}{h.number ? ` ${h.number}` : ""}</strong>{!!h.english?.grades.length && <em>{h.english.grades.join(" · ")}</em>}</header>
+            {h.english?.chapter && <small>{h.english.chapter}</small>}
+            {h.arabic && <div className="dv-hadith-ar" dir="rtl" lang="ar" dangerouslySetInnerHTML={{ __html: h.arabic.body }}/>}
+            {h.english && <div dangerouslySetInnerHTML={{ __html: h.english.body }}/>}
+            {link && <a href={link} target="_blank" rel="noopener noreferrer">sunnah.com <ExternalLink size={12}/></a>}
+          </article>; })}
+          {more && <button type="button" className="dv-hadith-more" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "More hadith"}</button>}
+          <p className="dv-hadith-credit">From sunnah.com, through Quran Foundation.</p></>}
     </div>
   </DvSheet>;
 }
