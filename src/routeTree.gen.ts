@@ -21,7 +21,6 @@ import { Route as TajweedRouteImport } from './routes/tajweed'
 import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiWidgetsRouteImport } from './routes/api/widgets'
-import { Route as ApiQfSplatRouteImport } from './routes/api/qf.$'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAboutRouteImport } from './routes/app.about'
 import { Route as AppAcknowledgementsRouteImport } from './routes/app.acknowledgements'
@@ -49,6 +48,7 @@ import { Route as AppTafsirRouteImport } from './routes/app.tafsir'
 import { Route as AppTasbihRouteImport } from './routes/app.tasbih'
 import { Route as AppTermsRouteImport } from './routes/app.terms'
 import { Route as AppVoiceLabRouteImport } from './routes/app.voice-lab'
+import { Route as ApiQfSplatRouteImport } from './routes/api/qf.$'
 import { Route as AppArabicRecordRouteImport } from './routes/app.arabic.record'
 import { Route as AppHifzDrillsRouteImport } from './routes/app.hifz.drills'
 import { Route as AppHifzLinesRouteImport } from './routes/app.hifz.lines'
@@ -117,11 +117,6 @@ const TermsRoute = TermsRouteImport.update({
 const ApiWidgetsRoute = ApiWidgetsRouteImport.update({
   id: '/api/widgets',
   path: '/api/widgets',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiQfSplatRoute = ApiQfSplatRouteImport.update({
-  id: '/api/qf/$',
-  path: '/api/qf/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -259,6 +254,11 @@ const AppVoiceLabRoute = AppVoiceLabRouteImport.update({
   path: '/voice-lab',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiQfSplatRoute = ApiQfSplatRouteImport.update({
+  id: '/api/qf/$',
+  path: '/api/qf/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppArabicRecordRoute = AppArabicRecordRouteImport.update({
   id: '/record',
   path: '/record',
@@ -318,7 +318,6 @@ export interface FileRoutesByFullPath {
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
-  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/about': typeof AppAboutRoute
   '/app/acknowledgements': typeof AppAcknowledgementsRoute
   '/app/arabic': typeof AppArabicRouteWithChildren
@@ -346,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/app/terms': typeof AppTermsRoute
   '/app/voice-lab': typeof AppVoiceLabRoute
   '/app/': typeof AppIndexRoute
+  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/arabic/record': typeof AppArabicRecordRoute
   '/app/hifz/drills': typeof AppHifzDrillsRoute
   '/app/hifz/lines': typeof AppHifzLinesRoute
@@ -368,7 +368,6 @@ export interface FileRoutesByTo {
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
-  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/about': typeof AppAboutRoute
   '/app/acknowledgements': typeof AppAcknowledgementsRoute
   '/app/arabic': typeof AppArabicRouteWithChildren
@@ -396,6 +395,7 @@ export interface FileRoutesByTo {
   '/app/terms': typeof AppTermsRoute
   '/app/voice-lab': typeof AppVoiceLabRoute
   '/app': typeof AppIndexRoute
+  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/arabic/record': typeof AppArabicRecordRoute
   '/app/hifz/drills': typeof AppHifzDrillsRoute
   '/app/hifz/lines': typeof AppHifzLinesRoute
@@ -420,7 +420,6 @@ export interface FileRoutesById {
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
   '/api/widgets': typeof ApiWidgetsRoute
-  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/about': typeof AppAboutRoute
   '/app/acknowledgements': typeof AppAcknowledgementsRoute
   '/app/arabic': typeof AppArabicRouteWithChildren
@@ -448,6 +447,7 @@ export interface FileRoutesById {
   '/app/terms': typeof AppTermsRoute
   '/app/voice-lab': typeof AppVoiceLabRoute
   '/app/': typeof AppIndexRoute
+  '/api/qf/$': typeof ApiQfSplatRoute
   '/app/arabic/record': typeof AppArabicRecordRoute
   '/app/hifz/drills': typeof AppHifzDrillsRoute
   '/app/hifz/lines': typeof AppHifzLinesRoute
@@ -473,7 +473,6 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/terms'
     | '/api/widgets'
-    | '/api/qf/$'
     | '/app/about'
     | '/app/acknowledgements'
     | '/app/arabic'
@@ -501,6 +500,7 @@ export interface FileRouteTypes {
     | '/app/terms'
     | '/app/voice-lab'
     | '/app/'
+    | '/api/qf/$'
     | '/app/arabic/record'
     | '/app/hifz/drills'
     | '/app/hifz/lines'
@@ -523,7 +523,6 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/terms'
     | '/api/widgets'
-    | '/api/qf/$'
     | '/app/about'
     | '/app/acknowledgements'
     | '/app/arabic'
@@ -551,6 +550,7 @@ export interface FileRouteTypes {
     | '/app/terms'
     | '/app/voice-lab'
     | '/app'
+    | '/api/qf/$'
     | '/app/arabic/record'
     | '/app/hifz/drills'
     | '/app/hifz/lines'
@@ -574,7 +574,6 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/terms'
     | '/api/widgets'
-    | '/api/qf/$'
     | '/app/about'
     | '/app/acknowledgements'
     | '/app/arabic'
@@ -602,6 +601,7 @@ export interface FileRouteTypes {
     | '/app/terms'
     | '/app/voice-lab'
     | '/app/'
+    | '/api/qf/$'
     | '/app/arabic/record'
     | '/app/hifz/drills'
     | '/app/hifz/lines'
@@ -714,13 +714,6 @@ declare module '@tanstack/react-router' {
       path: '/api/widgets'
       fullPath: '/api/widgets'
       preLoaderRoute: typeof ApiWidgetsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/qf/$': {
-      id: '/api/qf/$'
-      path: '/api/qf/$'
-      fullPath: '/api/qf/$'
-      preLoaderRoute: typeof ApiQfSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -911,6 +904,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/voice-lab'
       preLoaderRoute: typeof AppVoiceLabRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/qf/$': {
+      id: '/api/qf/$'
+      path: '/api/qf/$'
+      fullPath: '/api/qf/$'
+      preLoaderRoute: typeof ApiQfSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/arabic/record': {
       id: '/app/arabic/record'
