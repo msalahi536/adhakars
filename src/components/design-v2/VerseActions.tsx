@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Bookmark, BookmarkCheck, Copy, ExternalLink, Flag, Mic, Play, Repeat, ScrollText, Star } from "lucide-react";
+import { BookOpen, Bookmark, BookmarkCheck, Copy, ExternalLink, Flag, Highlighter, Mic, Play, Repeat, ScrollText, Star } from "lucide-react";
+import { AYAH_MARK_COLORS, readAyahMarks, setAyahMark, type AyahMarkColor } from "@/lib/ayah-marks";
 import { DvSheet } from "./ReaderChrome";
 import { getTafsir, preferredTafsirBook, saveTafsirProgress, TAFSIR_BOOKS } from "@/lib/tafsir";
 import { hadithForAyah, sunnahLink, type AyahHadith } from "@/lib/ayah-hadith";
@@ -20,6 +21,7 @@ export interface VerseActionHandlers {
   recite: () => void;
   tafsir: () => void;
   hadith: () => void;
+  mark: () => void;
   bookmark: () => void;
   review: () => void;
   copy: () => void;
@@ -27,8 +29,8 @@ export interface VerseActionHandlers {
 
 /** Long-press bar: a slim pill that opens sideways across the ayah, just above it (below it when
  *  the ayah sits under the header). It grows out from the pressed point and fades in. */
-export function DvVerseBar({ verse, anchor, at, bookmarked, reviewing, repeating, actions, close }: {
-  verse: string; anchor: VerseAnchor; at: number; bookmarked: boolean; reviewing: boolean; repeating: boolean;
+export function DvVerseBar({ verse, anchor, at, bookmarked, reviewing, repeating, marked = false, actions, close }: {
+  verse: string; anchor: VerseAnchor; at: number; bookmarked: boolean; reviewing: boolean; repeating: boolean; marked?: boolean;
   actions: VerseActionHandlers; close: () => void;
 }) {
   const bar = useRef<HTMLDivElement>(null);
@@ -58,6 +60,7 @@ export function DvVerseBar({ verse, anchor, at, bookmarked, reviewing, repeating
     {item("Recite", <Mic size={18} strokeWidth={1.6}/>, actions.recite)}
     {item("Tafsir", <BookOpen size={18} strokeWidth={1.6}/>, actions.tafsir)}
     {item("Hadith", <ScrollText size={18} strokeWidth={1.6}/>, actions.hadith)}
+    {item("Mark", <Highlighter size={18} strokeWidth={1.6}/>, actions.mark, marked)}
     {item(bookmarked ? "Saved" : "Save", bookmarked ? <BookmarkCheck size={18} strokeWidth={1.6}/> : <Bookmark size={18} strokeWidth={1.6}/>, actions.bookmark, bookmarked)}
     {item("Review", <Star size={18} strokeWidth={1.6}/>, actions.review, reviewing)}
     {item("Copy", <Copy size={18} strokeWidth={1.6}/>, actions.copy)}
@@ -120,5 +123,27 @@ export function DvHadithSheet({ verse, title, close }: { verse: string; title: s
           <p className="dv-hadith-credit">From sunnah.com, through Quran Foundation.</p></>}
     </div>
     {!!items?.length && <ReportTextError what="the hadith shown" verse={verse}/>}
+  </DvSheet>;
+}
+
+/** Highlight an ayah in a color and keep a note on it (device only). */
+export function DvAyahMarkSheet({ verse, title, close }: { verse: string; title: string; close: () => void }) {
+  const start = readAyahMarks()[verse];
+  const [color, setColor] = useState<AyahMarkColor | null>(start?.color ?? null);
+  const [note, setNote] = useState(start?.note ?? "");
+  const save = () => { setAyahMark(verse, { color, note }); close(); };
+  const remove = () => { setAyahMark(verse, { color: null, note: null }); close(); };
+  return <DvSheet title={`${title} · ${verse}`} close={close} className="dv-mark-sheet">
+    <h3>Highlight</h3>
+    <div className="dv-mark-colors" role="radiogroup" aria-label="Highlight color">
+      <button type="button" role="radio" aria-checked={color === null} className={`dv-mark-none ${color === null ? "is-on" : ""}`} onClick={() => setColor(null)}>None</button>
+      {AYAH_MARK_COLORS.map(c => <button type="button" role="radio" aria-checked={color === c} aria-label={c} key={c} className={`dv-mark-swatch dv-hl-${c} ${color === c ? "is-on" : ""}`} onClick={() => setColor(c)}/>)}
+    </div>
+    <h3>Note</h3>
+    <textarea className="dv-mark-note" rows={4} maxLength={2000} value={note} onChange={e => setNote(e.target.value)} placeholder="A reminder, a meaning, where you keep slipping…"/>
+    <div className="dv-summary-actions">
+      {start ? <button type="button" className="dv-outline" onClick={remove}>Remove</button> : <button type="button" className="dv-outline" onClick={close}>Cancel</button>}
+      <button type="button" className="dv-primary" onClick={save}>Save</button>
+    </div>
   </DvSheet>;
 }
