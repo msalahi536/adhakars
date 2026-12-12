@@ -1,12 +1,11 @@
 import "./sheets";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Square, Users, Volume2 } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { findReciter, reciterName, reciterPhoto } from "@/lib/quran";
 import { localReciterPhoto } from "@/lib/reciter-photos";
-import { VoiceBars } from "@/components/quran-voice/VoiceBars";
 import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
 import { createWordClipPlayer, heardWord, mistakeRows } from "@/lib/hifz-ai/word-clip";
 import { ADDED_CLIP, mistakeCount } from "@/components/recite/ai-feedback";
@@ -66,12 +65,12 @@ export function DvReaderBar({ options, play, playing, mistakes, hidden, eye, mic
       <button type="button" aria-label={hidden ? "Show words" : "Hide words (memorize)"} aria-pressed={hidden} className={hidden ? "is-on" : ""} onClick={() => { void triggerTick(); eye(); }}>{hidden ? <EyeOff strokeWidth={1.6}/> : <Eye strokeWidth={1.6}/>}<span className="dv-dock-label">{hidden ? "Show" : "Hide"}</span></button>
     </div>
     <button type="button" className="dv-reader-mic" disabled={disabled}
-      aria-label={active ? "Stop recitation" : "Start smart recite"}
+      aria-label={active ? "Pause recitation" : "Start smart recite"}
       onPointerDown={() => { fired.current = false; cancel(); if (!active) timer.current = setTimeout(() => { fired.current = true; void triggerHaptic("medium"); longPress(); }, 500); }}
       onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
       onContextMenu={e => { e.preventDefault(); if (!active) { fired.current = true; longPress(); } }}
       onClick={() => { if (fired.current) { fired.current = false; return; } if (!active) void triggerTick(); mic(); }}>
-      {active ? <><span className="dv-mic-wave"><VoiceBars stream={stream}/></span><span className="dv-mic-stop"><Square size={9} fill="currentColor"/></span></> : <Mic strokeWidth={1.5}/>}
+      {active ? <Pause className="dv-mic-pause" fill="currentColor" strokeWidth={0}/> : <Mic strokeWidth={1.5}/>}
     </button>
   </nav>;
 }
