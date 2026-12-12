@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const src = (...p) => join(root, "src", ...p);
@@ -67,6 +68,11 @@ const fill = (html, page) => html
   .replaceAll("{{year}}", String(year));
 
 const out = join(root, "dist");
+// CSS/JS are cached by browsers for a day (public/_headers), so each link carries a hash of the file:
+// a changed file gets a new URL and shows up on the next visit.
+const hashOf = (rel) => createHash("sha256").update(readFileSync(join(root, "public", rel))).digest("hex").slice(0, 10);
+const assetVersions = ["css/site.css", "js/site.js"].map((rel) => [`/${rel}"`, `/${rel}?v=${hashOf(rel)}"`]);
+const versioned = (html) => assetVersions.reduce((h, [from, to]) => h.replaceAll(from, to), html);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, "public"), out, { recursive: true });
@@ -79,7 +85,7 @@ for (const file of readdirSync(src("pages"))) {
   const slug = file.replace(/\.html$/, "");
   const path = slug === "index" ? "/" : `/${slug}`;
   const page = { path, title: meta.title ?? "husn", description: meta.description ?? config.description };
-  const body = fill(partial("layout").replace("{{content}}", html).replace("{{bodyClass}}", meta.body ?? ""), page);
+  const body = versioned(fill(partial("layout").replace("{{content}}", html).replace("{{bodyClass}}", meta.body ?? ""), page));
   if (slug === "index" || slug === "404") writeFileSync(join(out, `${slug}.html`), body);
   else { mkdirSync(join(out, slug), { recursive: true }); writeFileSync(join(out, slug, "index.html"), body); }
 }
