@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { QURAN_API } from "@/lib/qf-base";
+import { useEffect, useState } from "react";
 import { BookOpen, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";

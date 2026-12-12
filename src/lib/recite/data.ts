@@ -1,5 +1,5 @@
-import { queryOptions } from "@tanstack/react-query";
 import { QURAN_API } from "@/lib/qf-base";
+import { queryOptions } from "@tanstack/react-query";
 import { getChapters, stripTags } from "@/lib/quran";
 import type { RecitePage, ReciteVerse } from "./model";
 import { cachedJson, destinationFromIndex, pageFontData, rawPage } from "./offline";

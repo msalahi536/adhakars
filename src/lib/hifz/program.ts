@@ -1,9 +1,9 @@
 /**
-import { QURAN_API } from "@/lib/qf-base";
  * Glue between the hifz engine (src/lib/hifz) and the screens: Quran index query,
  * session flattening, the performance tracker used by the recite page, plan-draft
  * helpers and reminder text. Pure where possible so it can be tested.
  */
+import { QURAN_API } from "@/lib/qf-base";
 import { cachedJson } from "@/lib/recite/offline";
 import { queryOptions } from "@tanstack/react-query";
 import { buildQuranIndex, juzPages, type HifzState, type QuranIndex, type Session, type WeakSpot } from "./index";
