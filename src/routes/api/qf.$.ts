@@ -50,13 +50,14 @@ async function forward(path: string, search: string): Promise<Response> {
   if (t) {
     try {
       const res = await fetch(`${QF}/${path}${search}`, { headers: { "x-auth-token": t, "x-client-id": process.env.QF_CLIENT_ID!, "User-Agent": "Husn/1.0", Accept: "application/json" } });
-      if (res.status === 401) token = null;
+      // 401 = expired token, 403 = a token issued without the needed scopes: get a fresh one next time
+      if (res.status === 401 || res.status === 403) token = null;
       if (res.ok || res.status === 404) return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "quran-foundation" } });
       reason = `content ${res.status} ${(await res.text()).slice(0, 80).replace(/[^\w .:,_-]/g, "")}`; console.error("qf content", res.status, path);
     } catch (e) { reason = `content error ${String(e).slice(0, 80)}`; console.error("qf content", e); }
   }
   const res = await fetch(`${LEGACY}/${path}${search}`, { headers: { Accept: "application/json" } });
-  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy", "X-Qf-Reason": reason || "unknown" } });
+  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy", "X-Qf-Reason": reason || "unknown", "X-Qf-Build": "scopes-2" } });
 }
 
 export const Route = createFileRoute("/api/qf/$")({
