@@ -88,3 +88,7 @@ html[data-theme="dark"] .new-salah, html.dark .new-salah { --ns-ink: var(--new-h
   .ns-row:has(> small) { height: calc(50 * var(--ns-unit)); }
   .ns-footer { height: calc(40 * var(--ns-unit)); }
 }
+
+/* Today's prayers scroll up and down only: no sideways drag or wobble */
+.ns-rows { overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; }
+.ns-today { touch-action: pan-y; }
