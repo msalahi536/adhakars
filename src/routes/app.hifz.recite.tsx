@@ -86,6 +86,7 @@ const SABAQ_PHASES: { id: SabaqPhase; label: string; hint: string }[] = [
 
 function Recite() {
   const {enabled:quranV2}=useQuranV2();
+  const design = useDesignV2();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const search = Route.useSearch();
@@ -705,7 +706,8 @@ function Recite() {
   const tomorrowSession = hifzState ? buildSession(hifzState, quranIndex, addDays(today, 1)) : null;
   const sessionStats = hifzState ? stats(hifzState, quranIndex, today) : null;
 
-  if(quranV2) return <UnifiedReader initialPage={saved.page} back={()=>{saveActiveSession(null);void navigate({to:activeSession?"/app/hifz":"/app/more"});}} lesson={{
+  // the new design always uses the dark reader for sessions
+  if(quranV2||design.enabled) return <UnifiedReader initialPage={saved.page} back={()=>{saveActiveSession(null);void navigate({to:activeSession?"/app/hifz":"/app/more"});}} lesson={{
     pill:<>{chapter?.name_simple} · {sessionItem?.kind === "review" ? "Review" : "Lesson"}{sabaq&&<span className="rc-pass-dots" aria-label={`${cleanPasses} of 3 clean recitations`}>{[1,2,3].map(n=><i key={n} className={cleanPasses>=n?"is-filled":""}/>)}</span>}</>,
     marks:mode==="ai"?Object.fromEntries(words.map(w=>[w.key,aiWordState(aiCorrection?.statuses[w.key]??aiWords?.statuses[w.key])])):saved.marks,
     hidden:status==="active",stream:ai.stream,busy:analyzing||ai.phase==="loading"||ai.phase==="stopping",mic:horizon,
