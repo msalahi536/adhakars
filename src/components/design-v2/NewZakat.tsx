@@ -22,12 +22,7 @@ export function ZakatShell({ school, openSettings, children }: { school?: string
 }
 
 function ScaleArt() {
-  return <svg className="zk2-art" viewBox="0 0 220 180" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M110 24v128"/><circle cx="110" cy="20" r="5"/><path d="M84 152h52M74 160h72"/>
-    <path d="M42 44l68-10 68 10"/><circle cx="110" cy="38" r="3.5"/>
-    <path d="M42 44 22 100M42 44l20 56"/><path d="M178 44l-20 56M178 44l20 56"/>
-    <path d="M18 100h48c0 13-11 22-24 22s-24-9-24-22z"/><path d="M154 100h48c0 13-11 22-24 22s-24-9-24-22z"/>
-  </svg>;
+  return <img className="zk2-art" src="/zakat/scale.png" alt="" aria-hidden="true" width={560} height={524}/>;
 }
 
 export function ZakatIntro({ start }: { start: () => void }) {
