@@ -18,6 +18,8 @@ import { useDesignV2 } from "@/components/design-v2/design-gate";
 import { configureHifzFeedback, play } from "@/lib/hifzHaptics";
 import { ArabicPlayer, type StepAnswer } from "@/components/arabic/ArabicPlayer";
 import { ArabicMilestone } from "@/components/arabic/ArabicMilestone";
+import { PlacementPart } from "@/components/arabic/PlacementParts";
+import { NewArabicHome, NewArabicPlacement, NewArabicResult } from "@/components/design-v2/NewArabic";
 import { ListenButton, MicButton, useAudio } from "@/components/arabic/parts";
 import "@/components/arabic/arabic.css";
 
@@ -61,7 +63,8 @@ function ArabicHome() {
   const day = localDay();
   const [state, setState] = useState<ArabicState>(() => loadState(day));
   const [session, setSession] = useState<Session | null>(null);
-  const [result, setResult] = useState<{ passed: boolean; score: number; label: string; unlocked?: string; fatihaGrew: boolean } | null>(null);
+  const [result, setResult] = useState<{ passed: boolean; score: number; label: string; unlocked?: string; fatihaGrew: boolean; minutes: number; short: string } | null>(null);
+  const dv = useDesignV2().enabled;
   const [milestone, setMilestone] = useState<Milestone | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -105,14 +108,17 @@ function ArabicHome() {
     let passed = true;
     let unlocked: string | undefined;
     let label = "Review done";
+    let short = "Review";
     if (session.kind === "lesson") {
       const f = finishLesson(state, session.lessonId, score, minutes, day);
       passed = f.passed; unlocked = f.unlocked;
       label = `${LESSON.get(session.lessonId)?.title ?? "Lesson"}`;
+      short = `Lesson ${LESSON.get(session.lessonId)?.day ?? ""}`.trim();
     } else if (session.kind === "vocab") {
       const f = finishVocabDay(state, session.dayNo, score, minutes, day);
       passed = f.passed; unlocked = f.unlocked;
       label = `Day ${session.dayNo}`;
+      short = label;
     } else {
       state.days[day] = (state.days[day] ?? 0) + minutes;
     }
@@ -121,11 +127,56 @@ function ArabicHome() {
     setState({ ...state });
     setSession(null);
     const after = fatihaMeter(knownAfter(overview(state, day).readingDay)).readable;
-    setResult({ passed, score, label, unlocked, fatihaGrew: after > before });
+    setResult({ passed, score, label, unlocked, fatihaGrew: after > before, minutes, short });
     if (found.length) setMilestone(found[0]);
   };
 
-  if (needsPlacement) return <Placement state={state} onDone={(s) => { saveState(s); setState({ ...s }); }} />;
+  if (needsPlacement) return dv
+    ? <NewArabicPlacement state={state} onDone={(s) => { saveState(s); setState({ ...s }); }} />
+    : <Placement state={state} onDone={(s) => { saveState(s); setState({ ...s }); }} />;
+
+  const openVocab = (n: number) => { const d = VOCAB_PLAN().find((x) => x.day === n); if (d && understandOpen(state)) setSession({ kind: "vocab", title: `Day ${d.day}: ${d.theme}`, steps: vocabSteps(d, state, day), dayNo: d.day }); };
+  const settingsSheet = (
+        <div className="ab-sheet" onClick={(e) => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
+          <div className="ab-sheet-inner">
+            <h2>Arabic Companion settings</h2>
+            <div className="ab-setting-row">
+              <span>Daily minutes</span>
+              <span className="ab-segments">
+                {([10, 15, 20, 30] as const).map((m) => (
+                  <button key={m} className={state.settings.dailyMinutes === m ? "ab-on" : ""} onClick={() => update((s) => { s.settings.dailyMinutes = m; })}>{m}</button>
+                ))}
+              </span>
+            </div>
+            <div className="ab-setting-row">
+              <span>Kid mode<small>A parent should listen along: the AI is less reliable for children under 12</small></span>
+              <input type="checkbox" checked={state.settings.kidMode} onChange={(e) => update((s) => { s.settings.kidMode = e.target.checked; })} />
+            </div>
+            <div className="ab-setting-row">
+              <span>Sounds<small>Off by default; vibrations stay on</small></span>
+              <input type="checkbox" checked={state.settings.sounds} onChange={(e) => update((s) => { s.settings.sounds = e.target.checked; })} />
+            </div>
+            <div className="ab-setting-row">
+              <span>Show meanings of words I know in the Quran reader</span>
+              <input type="checkbox" checked={state.settings.showMeanings} onChange={(e) => update((s) => { s.settings.showMeanings = e.target.checked; })} />
+            </div>
+            <button className="ab-link-btn" onClick={() => { update((s) => { delete s.placement; }); setSettingsOpen(false); }}>Redo placement test</button>
+          </div>
+        </div>
+  );
+  const overlays = (
+    <>
+      {session && <ArabicPlayer title={session.kind === "lesson" ? `Lesson ${LESSON.get(session.lessonId)?.day ?? ""}` : session.title} steps={session.steps} state={state} onAnswer={onAnswer} onDone={onDone} onExit={() => setSession(null)} />}
+      {result && !milestone && <NewArabicResult result={{ ...result, label: result.short }} onContinue={() => setResult(null)} onRetry={() => { setResult(null); start(); }} />}
+      {milestone && <ArabicMilestone milestone={milestone} done={() => setMilestone(null)} />}
+      {settingsOpen && settingsSheet}
+    </>
+  );
+
+  if (dv) return <>
+    <NewArabicHome state={state} today={{ lessonLabel: plan.lesson ? `Lesson ${plan.lesson.day} · ${plan.lesson.title}` : plan.vocabDay ? `Understand · Day ${plan.vocabDay.day}` : undefined, minutes: plan.minutes, reviews: plan.reviews.length, canStart: !!(plan.lesson || plan.vocabDay || plan.reviews.length), doneToday: plan.doneToday, lessonDay: plan.lesson?.day }} fatiha={meter} coverage={ov.quranCoverage} onStart={start} onLesson={openLesson} onVocab={openVocab} onSettings={() => setSettingsOpen(true)} />
+    {overlays}
+  </>;
 
   return (
     <div className="ab-page">
@@ -232,34 +283,7 @@ function ArabicHome() {
       )}
       {milestone && <ArabicMilestone milestone={milestone} done={() => setMilestone(null)} />}
 
-      {settingsOpen && (
-        <div className="ab-sheet" onClick={(e) => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
-          <div className="ab-sheet-inner">
-            <h2>Arabic Companion settings</h2>
-            <div className="ab-setting-row">
-              <span>Daily minutes</span>
-              <span className="ab-segments">
-                {([10, 15, 20, 30] as const).map((m) => (
-                  <button key={m} className={state.settings.dailyMinutes === m ? "ab-on" : ""} onClick={() => update((s) => { s.settings.dailyMinutes = m; })}>{m}</button>
-                ))}
-              </span>
-            </div>
-            <div className="ab-setting-row">
-              <span>Kid mode<small>A parent should listen along: the AI is less reliable for children under 12</small></span>
-              <input type="checkbox" checked={state.settings.kidMode} onChange={(e) => update((s) => { s.settings.kidMode = e.target.checked; })} />
-            </div>
-            <div className="ab-setting-row">
-              <span>Sounds<small>Off by default; vibrations stay on</small></span>
-              <input type="checkbox" checked={state.settings.sounds} onChange={(e) => update((s) => { s.settings.sounds = e.target.checked; })} />
-            </div>
-            <div className="ab-setting-row">
-              <span>Show meanings of words I know in the Quran reader</span>
-              <input type="checkbox" checked={state.settings.showMeanings} onChange={(e) => update((s) => { s.settings.showMeanings = e.target.checked; })} />
-            </div>
-            <button className="ab-link-btn" onClick={() => { update((s) => { delete s.placement; }); setSettingsOpen(false); }}>Redo placement test</button>
-          </div>
-        </div>
-      )}
+      {settingsOpen && settingsSheet}
     </div>
   );
 }
@@ -314,80 +338,4 @@ function Placement({ state, onDone }: { state: ArabicState; onDone: (s: ArabicSt
     return null;
   }
   return <PlacementPart key={part} part={part} answers={answers} onPart={(n) => setAnswers({ ...answers, [part]: n })} />;
-}
-
-function PlacementPart({ part, answers, onPart }: { part: "letters" | "syllables" | "words"; answers: PlacementAnswers; onPart: (right: number) => void }) {
-  const [i, setI] = useState(0);
-  const right = useRef(0);
-  const items = part === "letters" ? PLACEMENT_LETTERS : part === "syllables" ? PLACEMENT_SYLLABLES : PLACEMENT_WORDS;
-  const advance = (ok: boolean) => {
-    if (ok) right.current++;
-    if (i + 1 < items.length) setI(i + 1);
-    else onPart(right.current);
-  };
-  if (part === "letters") return <PlacementLetter letter={PLACEMENT_LETTERS[i]} index={i} total={items.length} onAnswer={advance} />;
-  if (part === "syllables") return <PlacementSay text={PLACEMENT_SYLLABLES[i]} index={i} total={items.length} onAnswer={advance} />;
-  const w = PLACEMENT_WORDS[i];
-  return <PlacementSay text={w.text} wordKey={w.key} index={i} total={items.length} onAnswer={advance} />;
-}
-
-function PlacementLetter({ letter, index, total, onAnswer }: { letter: string; index: number; total: number; onAnswer: (ok: boolean) => void }) {
-  const l = LETTER.get(letter)!;
-  const sound = letterSoundAudio(letter);
-  const { play: playAudio } = useAudio();
-  const [picked, setPicked] = useState<string | null>(null);
-  const choices = useMemo(() => {
-    const alikes = [...LOOKALIKES, ...SOUNDALIKES].filter((p) => p.includes(letter)).map((p) => (p[0] === letter ? p[1] : p[0]));
-    const pool = [...new Set([...alikes, ...LETTERS.map((x) => x.ar)])].filter((x) => x !== letter);
-    return [letter, ...pool.slice(0, 3)].sort(() => 0.5 - Math.random());
-  }, [letter]);
-  useEffect(() => { const t = setTimeout(() => playAudio(sound ?? l.example?.audio), 400); return () => clearTimeout(t); }, [letter]);
-  return (
-    <div className="ab-page" style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-      <p className="ab-step-label" style={{ textAlign: "center" }}>Placement · {index + 1} of {total}</p>
-      <h2 style={{ textAlign: "center", fontSize: "1.15rem", fontWeight: 600 }}>{sound ? "Which letter makes this sound?" : "Which letter does this word start with?"}</h2>
-      <div style={{ display: "flex", justifyContent: "center", margin: "1rem 0" }}>
-        <ListenButton url={sound ?? l.example?.audio} label="Replay" />
-      </div>
-      {!sound && l.example && <p dir="rtl" style={{ ...ar, textAlign: "center", fontSize: "2rem" }}>{l.example.ar}</p>}
-      <div className="ab-choices" dir="rtl" style={{ alignSelf: "center" }}>
-        {choices.map((c) => {
-          const tone = picked ? (c === letter ? "ab-right" : c === picked ? "ab-wrong" : "ab-faded") : "";
-          return <button key={c} disabled={!!picked} className={`ab-choice ${tone}`} onClick={() => { setPicked(c); setTimeout(() => onAnswer(c === letter), 600); }}><span style={ar}>{c}</span></button>;
-        })}
-      </div>
-    </div>
-  );
-}
-
-function PlacementSay({ text, wordKey, index, total, onAnswer }: { text: string; wordKey?: string; index: number; total: number; onAnswer: (ok: boolean) => void }) {
-  const [keyPhonemes, setKeyPhonemes] = useState<string | undefined>();
-  const [listening, setListening] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [level, setLevel] = useState(0);
-  const session = useRef<{ stop(): void; cancel(): void } | null>(null);
-  useEffect(() => { if (wordKey) void wordKeyPhonemes(wordKey).then(setKeyPhonemes); }, [wordKey]);
-  useEffect(() => () => session.current?.cancel(), []);
-  const start = async () => {
-    setBusy(true);
-    try {
-      const s = await startSay({ text, keyPhonemes, onLevel: setLevel });
-      session.current = s;
-      setListening(true); setBusy(false);
-      const r = await s.result;
-      onAnswer(r.verdict === "correct" || r.verdict === "close");
-    } catch {
-      onAnswer(false);
-    } finally { setListening(false); setBusy(false); session.current = null; }
-  };
-  return (
-    <div className="ab-page" style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-      <p className="ab-step-label">Placement · {index + 1} of {total}</p>
-      <h2 style={{ fontSize: "1.15rem", fontWeight: 600 }}>Read this aloud</h2>
-      <p dir="rtl" className="ab-big-text">{text}</p>
-      {wordKey && <ListenButton url={quranWordAudio(wordKey)} label="Hear it first" />}
-      <MicButton listening={listening} busy={busy} level={level} onTap={() => (listening ? session.current?.stop() : void start())} />
-      <button className="ab-link-btn" onClick={() => onAnswer(false)}>I can't read this yet</button>
-    </div>
-  );
 }

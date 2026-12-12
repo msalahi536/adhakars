@@ -65,7 +65,10 @@ export function ArabicPlayer({ title, steps, state, onAnswer, onDone, onExit }: 
       <div className="ab-player">
         <div className="ab-player-top">
           <button className="ab-icon-btn" aria-label="Leave lesson" onClick={() => setConfirmLeave(true)}><X size={20} /></button>
-          <div className="ab-progress"><div style={{ width: `${(i / steps.length) * 100}%` }} /></div>
+          <div className="ab-player-mid">
+            <div className="ab-progress"><div style={{ width: `${(i / steps.length) * 100}%` }} /></div>
+            <p className="ab-player-step">{title} · Step {i + 1} of {steps.length}</p>
+          </div>
           <span className="ab-player-title" dir="rtl">{title}</span>
         </div>
         <StepView key={i} step={step} state={state} report={report} next={next} />
@@ -108,11 +111,12 @@ function StepView({ step, state, report, next }: { step: Step; state: ArabicStat
   }
 }
 
-function Body({ label, children, action }: { label: string; children: React.ReactNode; action: React.ReactNode }) {
+function Body({ label, sub, children, action }: { label: string; sub?: string; children: React.ReactNode; action: React.ReactNode }) {
   return (
     <>
       <div className="ab-step-body">
         <p className="ab-step-label">{label}</p>
+        {sub && <p className="ab-step-sub">{sub}</p>}
         {children}
       </div>
       <div className="ab-player-action">{action}</div>
@@ -153,7 +157,7 @@ function MeetLetter({ letter, next }: { letter: string; next: () => void }) {
   const sh = shapes(letter);
   const sound = letterSoundAudio(letter);
   return (
-    <Body label="New letter" action={<button className="ab-primary" onClick={next}>Continue</button>}>
+    <Body label="Meet the letter" sub="See it, hear it, then say it" action={<button className="ab-primary" onClick={next}>Continue</button>}>
       <div className="ab-big-letter"><span>{l.ar}</span></div>
       <p style={{ fontSize: "1.4rem", fontWeight: 600 }}>{l.name} <span dir="rtl" style={{ ...ar, fontSize: "1.1rem", color: "var(--muted-foreground)" }}>{l.nameAr}</span></p>
       <p className="ab-tip">Sounds like “{l.sound}”</p>
@@ -180,7 +184,7 @@ function MeetLetter({ letter, next }: { letter: string; next: () => void }) {
 function MeetSkill({ step, next }: { step: Extract<Step, { kind: "meet-skill" }>; next: () => void }) {
   const note = LESSON.get(step.lessonId)?.note;
   return (
-    <Body label="New rule" action={<button className="ab-primary" onClick={next}>Continue</button>}>
+    <Body label="New rule" sub="Read the examples, then the note" action={<button className="ab-primary" onClick={next}>Continue</button>}>
       <div dir="rtl" style={{ display: "flex", gap: "1.5rem", margin: "1rem 0" }}>
         {step.examples.map((e) => <span key={e} style={{ ...ar, fontSize: "3rem", lineHeight: 1.8 }}>{e}</span>)}
       </div>
@@ -193,7 +197,7 @@ function MeetWord({ step, next }: { step: Extract<Step, { kind: "meet-word" }>; 
   const w = VOCAB_BY_ID.get(step.wordId);
   if (!w) return null;
   return (
-    <Body label="New word" action={<button className="ab-primary" onClick={next}>Continue</button>}>
+    <Body label="Meet a word" sub="Common Quranic vocabulary" action={<button className="ab-primary" onClick={next}>Continue</button>}>
       <p dir="rtl" className="ab-big-text">{w.ar}</p>
       <p style={{ fontSize: "1.1rem", fontWeight: 600 }}>{w.en}</p>
       <p className="ab-tip">Appears {w.freq.toLocaleString()}× in the Quran</p>
@@ -226,7 +230,7 @@ function MeetPiece({ step, next }: { step: Extract<Step, { kind: "meet-piece" }>
   const pattern = PATTERNS.find((p) => p.id === step.pieceId);
   if (!affix && !pattern) return null;
   return (
-    <Body label="A small piece" action={<button className="ab-primary" onClick={next}>Continue</button>}>
+    <Body label="A small piece" sub="It changes what a word means" action={<button className="ab-primary" onClick={next}>Continue</button>}>
       <p dir="rtl" className="ab-big-text">{affix?.ar ?? pattern!.ar}</p>
       <p style={{ fontSize: "1.1rem", fontWeight: 600 }}>{affix?.en ?? pattern!.en}</p>
       <p className="ab-tip">{affix ? `It sits ${affix.at === "front" ? "in front of" : "at the end of"} a word.` : "A verb pattern."}</p>
@@ -299,7 +303,7 @@ function SayStep({ text, strictLetters, kidMode, report, next }: { text: string;
   const retry = () => { setTries((t) => t + 1); void say.start(); };
   const done = say.result && (say.result.verdict === "correct" || say.result.verdict === "close" || tries >= 3);
   return (
-    <Body label="Say it" action={<button className="ab-primary" disabled={!done} onClick={next}>Continue</button>}>
+    <Body label="Say it" sub="Tap the mic and say it out loud" action={<button className="ab-primary" disabled={!done} onClick={next}>Continue</button>}>
       <p dir="rtl" className="ab-big-text">{text}</p>
       <MicButton listening={say.listening} busy={say.busy} level={say.level} onTap={() => (say.listening ? say.stop() : void say.start())} />
       <DownloadBar progress={say.progress} />
@@ -325,7 +329,7 @@ function ReadWord({ step, kidMode, report, next }: { step: Extract<Step, { kind:
   const retry = () => { setTries((t) => t + 1); void say.start(); };
   const done = say.result && (say.result.verdict === "correct" || say.result.verdict === "close" || tries >= 3);
   return (
-    <Body label="Read a Quran word" action={<button className="ab-primary" disabled={!done} onClick={next}>Continue</button>}>
+    <Body label="Read aloud" sub="Tap the mic and read the word" action={<button className="ab-primary" disabled={!done} onClick={next}>Continue</button>}>
       <p dir="rtl" className="ab-big-text">{step.text}</p>
       <ListenButton url={quranWordAudio(step.key)} label="Hear it" />
       <MicButton listening={say.listening} busy={say.busy} level={say.level} onTap={() => (say.listening ? say.stop() : void say.start())} />
@@ -390,7 +394,7 @@ function ReadAyah({ step, kidMode, report, next }: { step: Extract<Step, { kind:
   };
 
   return (
-    <Body label="Read the ayah" action={<button className="ab-primary" disabled={!finished} onClick={next}>Continue</button>}>
+    <Body label="Read the ayah" sub="Read at your own pace, then tap stop" action={<button className="ab-primary" disabled={!finished} onClick={next}>Continue</button>}>
       <div className="ab-ayah">
         {words.map((w) => {
           const st = status[w.key];
@@ -440,7 +444,7 @@ function ListenPick({ step, report, next }: { step: Extract<Step, { kind: "liste
   const { picked, pick } = usePick(step.answer, report, (o) => (o.length === 1 ? `l:${o}` : o));
   useEffect(() => { const t = setTimeout(() => playAudio(url), 400); return () => clearTimeout(t); }, [url]);
   return (
-    <Body label="Listen" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
+    <Body label="Listen and pick" sub="Tap the sound to hear it again" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
       <p style={{ fontSize: "1.1rem", fontWeight: 500 }}>Which one makes this sound?</p>
       <ListenButton url={url} label="Replay" />
       <Choices options={step.choices} answer={step.answer} picked={picked} onPick={pick} render={(o) => <span style={ar}>{o}</span>} />
@@ -475,7 +479,7 @@ function Duel({ step, report, next }: { step: Extract<Step, { kind: "duel" }>; r
   useEffect(() => { if (done) report({ correct: mistakes.current === 0, fast: mistakes.current === 0 }); }, [done]);
 
   return (
-    <Body label={`Quick duel · ${Math.min(round + 1, step.rounds)} of ${step.rounds}`} action={<button className="ab-primary" disabled={!done} onClick={next}>Continue</button>}>
+    <Body label={`Quick duel · ${Math.min(round + 1, step.rounds)} of ${step.rounds}`} sub="Tap the letter you hear" action={<button className="ab-primary" disabled={!done} onClick={next}>Continue</button>}>
       <p style={{ fontSize: "1.1rem", fontWeight: 500 }}>Tap the letter you hear</p>
       <div className="ab-choices" dir="rtl" style={{ gridTemplateColumns: "1fr 1fr" }}>
         {[step.a, step.b].map((o) => {
@@ -490,7 +494,7 @@ function Duel({ step, report, next }: { step: Extract<Step, { kind: "duel" }>; r
 function TraceStep({ step, next }: { step: Extract<Step, { kind: "trace" }>; next: () => void }) {
   const [passed, setPassed] = useState(false);
   return (
-    <Body label="Trace it" action={<button className="ab-primary" disabled={!passed} onClick={next}>Continue</button>}>
+    <Body label="Trace the letter" sub="Follow the shape with your finger" action={<button className="ab-primary" disabled={!passed} onClick={next}>Continue</button>}>
       <p style={{ fontSize: "1rem" }}>Trace the letter with your finger</p>
       <TraceCanvas text={shapes(step.letter)[step.position]} onPass={() => { play("ayahComplete"); setPassed(true); }} />
       {passed && <div className="ab-verdict ab-ok"><Check size={15} style={{ verticalAlign: "-2px" }} /> Beautiful.</div>}
@@ -501,7 +505,7 @@ function TraceStep({ step, next }: { step: Extract<Step, { kind: "trace" }>; nex
 function ShapesStep({ step, report, next }: { step: Extract<Step, { kind: "shapes" }>; report: (a: StepAnswer) => void; next: () => void }) {
   const { picked, pick } = usePick(step.letter, report, (o) => `l:${o}`);
   return (
-    <Body label="Shapes" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
+    <Body label="Shapes" sub="Letters change shape inside a word" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
       <p style={{ fontSize: "1.1rem", fontWeight: 500 }}>Which is <span style={{ ...ar, fontSize: "1.6rem" }}>{step.letter}</span> {POSITION_LABEL[step.position]}?</p>
       <Choices options={step.choices} answer={step.letter} picked={picked} onPick={pick} render={(o) => <span style={ar}>{shapes(o)[step.position]}</span>} />
     </Body>
@@ -512,7 +516,7 @@ function SpotStep({ step, report, next }: { step: Extract<Step, { kind: "spot" }
   const [picked, setPicked] = useState<string | null>(null);
   const pick = (key: string) => { setPicked(key); report({ correct: key === step.answer }); };
   return (
-    <Body label="Spot it" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
+    <Body label="Spot it" sub="Find the letter inside the word" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
       <p style={{ fontSize: "1.1rem", fontWeight: 500 }}>Which word has <span style={{ ...ar, fontSize: "1.6rem" }}>{step.letter}</span>?</p>
       <div className="ab-choices" dir="rtl" style={{ gridTemplateColumns: "1fr" }}>
         {step.choices.map((c) => {
@@ -530,7 +534,7 @@ function ShortLong({ step, report, next }: { step: Extract<Step, { kind: "short-
   const { picked, pick } = usePick(step.answer, report, (o) => o);
   useEffect(() => { const t = setTimeout(() => playAudio(url), 400); return () => clearTimeout(t); }, [url]);
   return (
-    <Body label="Short or long?" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
+    <Body label="Short or long?" sub="Listen to how long the vowel lasts" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
       <ListenButton url={url} label="Replay" />
       <div className="ab-choices" dir="rtl">
         {[step.short, step.long].map((o) => {
@@ -557,7 +561,7 @@ function BuildStep({ step, report, next }: { step: Extract<Step, { kind: "build"
   useEffect(() => { const t = setTimeout(() => playAudio(url), 400); return () => clearTimeout(t); }, [url]);
   const check = () => { if (!letter || !mark) return; setChecked(true); report({ correct: letter + mark === step.target }); };
   return (
-    <Body label="Build it" action={checked ? <button className="ab-primary" onClick={next}>Continue</button> : <button className="ab-primary" disabled={!letter || !mark} onClick={check}>Check</button>}>
+    <Body label="Build the sound" sub="Pick the letter and the mark you hear" action={checked ? <button className="ab-primary" onClick={next}>Continue</button> : <button className="ab-primary" disabled={!letter || !mark} onClick={check}>Check</button>}>
       <p style={{ fontSize: "1.1rem", fontWeight: 500 }}>Build what you hear</p>
       <ListenButton url={url} label="Replay" />
       <p className="ab-step-label" style={{ marginTop: "1rem" }}>Letter</p>
@@ -584,7 +588,7 @@ function MeaningPick({ step, report, next }: { step: Extract<Step, { kind: "mean
   const { picked, pick } = usePick(step.wordId, report, (o) => `v:${o}`);
   if (!w) return null;
   return (
-    <Body label="What does it mean?" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
+    <Body label="What does it mean?" sub="Pick the meaning" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
       <p dir="rtl" className="ab-big-text">{w.ar}</p>
       <div className="ab-choices" style={{ gridTemplateColumns: "1fr" }}>
         {step.choices.map((id) => {
@@ -603,7 +607,7 @@ function PiecePick({ step, report, next }: { step: Extract<Step, { kind: "piece-
   const { picked, pick } = usePick(step.pieceId, report, (o) => o);
   if (!piece) return null;
   return (
-    <Body label="What does this piece mean?" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
+    <Body label="What does this piece mean?" sub="Pick the meaning" action={<button className="ab-primary" disabled={!picked} onClick={next}>Continue</button>}>
       <p dir="rtl" className="ab-big-text">{piece.ar}</p>
       <div className="ab-choices" style={{ gridTemplateColumns: "1fr" }}>
         {step.choices.map((id) => {
@@ -626,7 +630,7 @@ function UnderstandAyah({ step, state, next }: { step: Extract<Step, { kind: "un
   }, [sura, aya, state]);
   const known = rows.filter((r) => r.known).length;
   return (
-    <Body label="Read with understanding" action={<button className="ab-primary" onClick={next}>Continue</button>}>
+    <Body label="Understand the ayah" sub="The words you know are lit" action={<button className="ab-primary" onClick={next}>Continue</button>}>
       <div className="ab-ayah">
         {rows.map((w) => (
           <span key={w.key} className={`ab-w ${w.known ? "" : "ab-w-dim"}`}>
