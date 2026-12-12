@@ -1,5 +1,5 @@
 import "./sheets";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Headphones, Mic, Award, Search, SlidersHorizontal, ArrowRight } from "lucide-react";
@@ -13,6 +13,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { HUB_TABS, hubTab, hubMatches, validHubLocations, queryJuz, normalizedHubSearch, versesLeft, dismissDown, type HubLocation } from "./quran-hub-rules";
 import { cueLastListen, hubJuzOptions, playHubSurah, useHubPlaybackPending } from "./quran-hub-data";
 import { HubRow } from "./HubRow";
+import { loadState, memoryMap, todayISO } from "@/lib/hifz";
+import { quranIndexOptions } from "@/lib/hifz/program";
+import { memoryStrip, type StripRun } from "@/lib/hifz/memory-strip";
+import { useMistakes } from "@/lib/recite/use-mistakes";
 import { recitationCaption } from "./page-header-rules";
 import { openListen } from "./NowPlaying";
 import "./quran-hub.css";
@@ -26,6 +30,23 @@ export function QuranHub() {
   const chapters = chaptersQuery.data ?? [];
   const juzQuery = useQuery(hubJuzOptions);
   const juzs = juzQuery.data ?? [];
+  // memory strip under each surah: Hifz memory of the page each ayah is on, saved mistakes marked
+  const quranIndex = useQuery(quranIndexOptions).data;
+  const mistakes = useMistakes();
+  const [hifz, setHifz] = useState<ReturnType<typeof loadState>>(null);
+  useEffect(() => { setHifz(loadState()); }, []);
+  const strips = useMemo(() => {
+    const out = new Map<number, StripRun[]>();
+    if (!quranIndex) return out;
+    const levels = hifz ? memoryMap(hifz, todayISO()) : null;
+    const weak = new Set(Object.keys(mistakes.log.words).map(k => k.split(":").slice(0, 2).join(":")));
+    if (!levels && !weak.size) return out;
+    for (let s = 1; s <= 114; s++) {
+      const runs = memoryStrip(quranIndex, s, p => levels?.[p - 1]?.level ?? "new", weak);
+      if (runs) out.set(s, runs);
+    }
+    return out;
+  }, [quranIndex, hifz, mistakes.log]);
   const { hubQ = "", hubTab: tabValue, hubFilter = "all" } = route.useSearch();
   const tab = hubTab(tabValue);
   const filter = ["makki","madani"].includes(hubFilter) ? hubFilter : "all";
@@ -69,7 +90,7 @@ export function QuranHub() {
   };
   const rows = chapters.filter(c=>hubMatches(c,hubQ,filter,juzs));
   const left = versesLeft(spot?.versesCount??null,spot?.ayah??1);
-  const row = (d:Destination,n:string,subtitle:string) => <HubRow key={`${n}:${d.s}:${d.v??1}`} number={n} title={d.label??d.name} subtitle={subtitle} arabic={d.arabic} playing={player.chapter===d.s&&player.playing} loading={pending===d.s||player.chapter===d.s&&player.loading} read={()=>void open(d)} listen={()=>listen(d)} actions={()=>setSheet(d)}/>;
+  const row = (d:Destination,n:string,subtitle:string) => <HubRow key={`${n}:${d.s}:${d.v??1}`} number={n} title={d.label??d.name} subtitle={subtitle} arabic={d.arabic} strip={!d.v||d.v===1?strips.get(d.s):undefined} playing={player.chapter===d.s&&player.playing} loading={pending===d.s||player.chapter===d.s&&player.loading} read={()=>void open(d)} listen={()=>listen(d)} actions={()=>setSheet(d)}/>;
   return <><HomeSky tone="quran"/><main className="quran-hub" data-testid="quran-hub">
     <div className="qh-page">
       <div className="qh-overview" data-testid="quran-hub-overview">
