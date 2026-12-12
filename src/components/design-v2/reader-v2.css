@@ -5,6 +5,12 @@
   src: url("https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");
   font-display: block;
 }
+/* IndoPak style: IndoPak Nastaleeq (QF font, `text_indopak_nastaleeq`) on the same lines as Smooth */
+@font-face {
+  font-family: "IndoPak";
+  src: url("https://verses.quran.foundation/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2") format("woff2");
+  font-display: block;
+}
 .dv-reader {
   --dv-r-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --dv-r-glass: rgba(255, 252, 246, 0.62);
@@ -279,7 +285,7 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 
 /* ---- mushaf text style: each line is one continuous run, never spread word by word ---- */
 .dv-run { display: block; width: 100%; white-space: nowrap; text-align: center; text-align-last: center; line-height: 1.5; }
-.dv-style-smooth .dv-run { text-align: justify; text-align-last: justify; }
+.dv-style-smooth .dv-run, .dv-style-indopak .dv-run { text-align: justify; text-align-last: justify; }
 .dv-reader .dv-page .q2-line[data-dv-short] .dv-run { text-align: center; text-align-last: center; }
 /* while fitting, nothing is stretched: a short line must show its own natural width */
 .dv-reader .dv-page .q2-page-body[data-dv-fitting] .dv-run { text-align: center !important; text-align-last: center !important; }
@@ -671,3 +677,6 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-mark-none.is-on { background: #16202c; color: #fff; border-color: #16202c; }
 .dv-mark-note { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #e5e7eb; font: 400 14.5px/1.5 var(--font-new-home); resize: vertical; }
 .dv-verse-bar > button { min-width: 37px; padding: 7px 2px 6px; }
+
+.dv-style-indopak .dv-ayah-mark, .dv-style-indopak .q2-basmala, .dv-reader.dv-style-indopak .dv-page .q2-basmala,
+.dv-reader.dv-style-indopak .dv-flow, .dv-reader.dv-style-indopak .dv-flow-body > .q2-basmala { font-family: "IndoPak", var(--font-arabic); }

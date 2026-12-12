@@ -17,9 +17,12 @@ const BASMALA_QPC=["بِسۡمِ","ٱللَّهِ","ٱلرَّحۡمَٰنِ","�
 
 export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks,hidden,revealed,highlight,size,tajweed,arabic,translit,translation,translitSize,translationSize,onVisible,onWord,preview=false,translations,peek=false,lessonKeys,reciting=false,dv=false,mushafStyle="smooth"}: {
   number:number;chapters:Chapter[];layout:ReaderLayout;marks:Marks;hidden:boolean;revealed:Set<string>;highlight:string|null;size:number;tajweed:boolean;arabic:boolean;translit:boolean;translation:boolean;translitSize:number;translationSize:number;
-  onVisible?:(page:RecitePage,ratio:number)=>void;onWord?:(word:ReciteWord)=>void;preview?:boolean;translations?:Record<string,string>;peek?:boolean;lessonKeys?:Set<string>;reciting?:boolean;dv?:boolean;mushafStyle?:"smooth"|"printed";
+  onVisible?:(page:RecitePage,ratio:number)=>void;onWord?:(word:ReciteWord)=>void;preview?:boolean;translations?:Record<string,string>;peek?:boolean;lessonKeys?:Set<string>;reciting?:boolean;dv?:boolean;mushafStyle?:"smooth"|"printed"|"indopak";
 }) {
-  const smooth=dv&&mushafStyle==="smooth";
+  // IndoPak is a Smooth page set in the IndoPak Nastaleeq script (same lines, same word keys)
+  const indo=dv&&mushafStyle==="indopak";
+  const smooth=dv&&(mushafStyle==="smooth"||indo);
+  const smoothFont=indo?"IndoPak":"UthmanicHafs";
   const query=useQuery(recitePageOptions(number));
   const [font,setFont]=useState<string|null>(null);
   const [failed,setFailed]=useState(false);
@@ -53,7 +56,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     };
     fit();const observer=new ResizeObserver(fit);observer.observe(el);
     // the Uthmanic metrics only exist once its file has arrived
-    if(smooth&&document.fonts)void document.fonts.load('1em "UthmanicHafs"').then(()=>fit()).catch(()=>undefined);
+    if(smooth&&document.fonts)void document.fonts.load(`1em "${smoothFont}"`).then(()=>fit()).catch(()=>undefined);
     return()=>{observer.disconnect();};
   },[font,failed,query.data,layout,size,smooth,mushafStyle,flow]);
   const page=query.data;
@@ -62,12 +65,12 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
   const currentWord=currentRecitationWord(page?.verses.flatMap(v=>v.words)??[],marks,reciting);
   const surahStrip=(chapter:number)=>dv&&layout!=="Translation"?<SurahBanner className="dv-surah-banner" chapter={chapter} name={chapters.find(c=>c.id===chapter)?.name_arabic??""}/>:<div className="q2-opening-cartouche" dir="rtl"><svg viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 23C18 18 17 2 39 2H321C343 2 342 18 358 23 342 28 343 44 321 44H39C17 44 18 28 2 23Z"/><path className="q2-cartouche-inner" d="M52 23C68 23 64 4 86 4H274C296 4 292 23 308 23 292 23 296 42 274 42H86C64 42 68 23 52 23Z"/>{[39,321].map(x=><g key={x} transform={`translate(${x} 23)`}><path d="M0-14C-9-14-9-5 0 0 9-5 9-14 0-14ZM0 14C9 14 9 5 0 0-9 5-9 14 0 14ZM-14 0C-14 9-5 9 0 0-5-9-14-9-14 0ZM14 0C14-9 5-9 0 0 5 9 14 9 14 0M-12-12 12 12M12-12-12 12"/><circle r="2.5"/></g>)}</svg><span>سُورَةُ {chapters.find(c=>c.id===chapter)?.name_arabic??""}</span></div>;
   const word=(w:ReciteWord):ReactNode=>{
-    if(w.end)return smooth?<span key={w.key} className="dv-ayah-mark" aria-label={`Ayah ${w.verse.split(":")[1]}`}>{w.qpc??w.text}</span>:dv&&layout!=="Translation"?<span key={w.key} className={`dv-ayah-mark ${font?"dv-glyph-mark":""}`} aria-label={`Ayah ${w.verse.split(":")[1]}`}>{font?w.glyph:w.qpc??w.text}</span>:<span key={w.key} className="q2-marker">{number<=2&&layout!=="Translation"?<span className="q2-opening-marker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 26 6 33 7 34 14 38 20 34 26 33 33 26 34 20 38 14 34 7 33 6 26 2 20 6 14 7 7 14 6Z"/><circle cx="20" cy="20" r="14"/></svg><span>{toArabicDigits(w.verse.split(":")[1])}</span></span>:<AyahMarker number={Number(w.verse.split(":")[1])} size={19}/>}</span>;
+    if(w.end)return smooth?<span key={w.key} className="dv-ayah-mark" aria-label={`Ayah ${w.verse.split(":")[1]}`}>{indo?w.indopak??w.qpc??w.text:w.qpc??w.text}</span>:dv&&layout!=="Translation"?<span key={w.key} className={`dv-ayah-mark ${font?"dv-glyph-mark":""}`} aria-label={`Ayah ${w.verse.split(":")[1]}`}>{font?w.glyph:w.qpc??w.text}</span>:<span key={w.key} className="q2-marker">{number<=2&&layout!=="Translation"?<span className="q2-opening-marker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 26 6 33 7 34 14 38 20 34 26 33 33 26 34 20 38 14 34 7 33 6 26 2 20 6 14 7 7 14 6Z"/><circle cx="20" cy="20" r="14"/></svg><span>{toArabicDigits(w.verse.split(":")[1])}</span></span>:<AyahMarker number={Number(w.verse.split(":")[1])} size={19}/>}</span>;
     const state=marks[w.key];const feedback=liveWordState(state,false,revealed.has(w.key));const shown=peek||!hidden||(lessonKeys&&!lessonKeys.has(w.key))||feedback.visible;
     // Smooth colours the tajweed letters themselves; the page-font glyphs can only colour whole words
     const group=tajweed&&w.tajweed&&!smooth?parseTajweed(w.tajweed).find(s=>s.group)?.group:undefined;
     return <Button variant="ghost" key={w.key} className={`q2-word ${shown?"":"q2-concealed"} ${lessonKeys?.has(w.key)&&feedback.highlightable?"q2-lesson-word":""} ${feedback.mistake?"q2-wrong":""} ${feedback.recited?"q2-recited":""} ${currentWord===w.key?"q2-current":""} ${feedback.highlightable&&highlight===w.key?"q2-highlight":""} ${group?`rc-qcf-tj-${group}`:""}`} data-q2-word={w.key} data-q2-hidden={hidden&&!peek&&(!lessonKeys||lessonKeys.has(w.key))} data-q2-revealed={revealed.has(w.key)} aria-label={`Word ${w.key}`} onPointerDown={e=>{if(hidden){const el=e.currentTarget;el.setAttribute("data-peek","pending");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="pending")el.setAttribute("data-peek","on");},400);}}} onPointerUp={e=>{e.stopPropagation();e.currentTarget.removeAttribute("data-peek");}} onPointerCancel={e=>e.currentTarget.removeAttribute("data-peek")} onClick={e=>{e.stopPropagation();if(dv&&!shown){const el=e.currentTarget;el.setAttribute("data-peek","on");window.setTimeout(()=>{if(el.getAttribute("data-peek")==="on")el.removeAttribute("data-peek");},2000);return;}onWord?.(w);}}>
-      <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:smooth?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.qpc??w.text:font?w.glyph:w.text}</span>
+      <span>{layout==="Translation"?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.text:indo?w.indopak??w.qpc??w.text:smooth?tajweed&&w.tajweed?<TajweedText markup={w.tajweed}/>:w.qpc??w.text:font?w.glyph:w.text}</span>
       {layout==="Translation"&&meaningFor&&<span className="q2-word-meaning">{meaningFor(w.text)??""}</span>}
     </Button>;
   };
@@ -89,7 +92,7 @@ export const ReaderPage = memo(function ReaderPage({number,chapters,layout,marks
     }
     flush("end");return out;
   };
-  const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""} ${flow?"dv-flow-body":""}`} style={{fontFamily:smooth?"UthmanicHafs, var(--font-arabic)":layout!=="Translation"?font??"var(--font-arabic)":undefined}}>
+  const content=page&&<div ref={body} className={`q2-page-body ${layout==="Translation"?"q2-translation-page":""} ${flow?"dv-flow-body":""}`} style={{fontFamily:smooth?`${smoothFont}, var(--font-arabic)`:layout!=="Translation"?font??"var(--font-arabic)":undefined}}>
     {layout==="Translation"?page.verses.map(v=><section key={v.key} className="q2-verse" data-q2-verse={v.key}>
       {v.number===1&&<>{surahStrip(v.chapter)}{v.chapter!==1&&v.chapter!==9&&<div className="q2-basmala" data-q2-basmala={v.chapter} dir="rtl">{(dv?BASMALA_QPC:BASMALA_WORDS).map((w,i)=><span key={i} className="q2-basmala-word" data-q2-basmala-word={i}>{w}</span>)}</div>}</>}
       <small>{chapters.find(c=>c.id===v.chapter)?.name_simple} · ayah {v.number}</small>

@@ -21,6 +21,7 @@
 - Home and Quran Hub share PageHeader title/avatar geometry; the Hub scopes its single-line header depth without changing Home, and shared content width tokens align the mini player with the collection container.
 - The design_v2 reader skin lives in design-v2/ReaderChrome.tsx and is switched inside UnifiedReader only when design is on and there is no lesson/beta, so Hifz lessons and the Tajweed beta keep their chrome; themes override mushaf tokens via the provider style.
 - New-design mushaf pages are fitted by `quran-v2/dv-fit.ts`: Smooth uses one size for every page (text width / 18.6em, measured over the whole mushaf), justifies every full line, tightens word spaces before shrinking a rare long line, and centres a surah's last line; Printed fits each page's widest QPC line and spreads words edge to edge; pages 1–2 use larger centred lines.
+- IndoPak style = Smooth lines in the IndoPak Nastaleeq font with `text_indopak_nastaleeq` (fetched with the per-page word meanings, `ip`); same 604 pages so Hifz/page data is unchanged.
 - Smooth renders `text_qpc_hafs` (the encoding KFGQPC Uthmanic Hafs is drawn for; `text_uthmani` shows broken glyphs) and colours tajweed per letter from `text_uthmani_tajweed`; Printed colours whole words.
 
 - The reader's mushaf text style is a device choice (Smooth Uthmanic run vs Printed QPC run) rendered by ReaderPage's run(); fitDv measures lines with justification disabled so a short line keeps its natural width and only genuinely full lines stretch.

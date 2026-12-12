@@ -108,7 +108,7 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
   return <DvSheet title={first ? "Personalize your mushaf" : "Mushaf"} close={close} className={first ? "dv-personalize" : ""}>
     {first && <p className="dv-personalize-intro">Set it up the way you like to read. You can change any of this later from the options button.</p>}
     <h3>Style</h3>
-    <div className="dv-mode-row" role="radiogroup" aria-label="Mushaf text style">
+    <div className={`dv-mode-row ${DV_MUSHAF_STYLES.length === 3 ? "is-three" : ""}`} role="radiogroup" aria-label="Mushaf text style">
       {DV_MUSHAF_STYLES.map(s => <button type="button" role="radio" aria-checked={mushafStyle === s.id} key={s.id} className={mushafStyle === s.id ? "is-on" : ""} onClick={() => setMushafStyle(s.id)}>{s.label}<small>{s.hint}</small></button>)}
     </div>
     <h3>Theme</h3>
