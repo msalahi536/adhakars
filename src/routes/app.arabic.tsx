@@ -14,6 +14,7 @@ import {
   type ArabicState, type LearnerType, type Step, type Milestone, type PlacementAnswers,
 } from "@/lib/arabic";
 import { useHifzBeta } from "@/lib/hifz-beta";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
 import { configureHifzFeedback, play } from "@/lib/hifzHaptics";
 import { ArabicPlayer, type StepAnswer } from "@/components/arabic/ArabicPlayer";
 import { ArabicMilestone } from "@/components/arabic/ArabicMilestone";
@@ -37,7 +38,11 @@ export const Route = createFileRoute("/app/arabic")({
 const ar = { fontFamily: "var(--font-arabic)" };
 
 function HiddenArabicCompanion() {
-  const { enabled, checked } = useHifzBeta();
+  const beta = useHifzBeta();
+  const design = useDesignV2();
+  // the new design lists Arabic in More, so it opens for those users too (the recording studio stays owner only)
+  const enabled = beta.enabled || design.enabled;
+  const checked = beta.checked && design.checked;
   const navigate = useNavigate();
   const pathname = useLocation({ select: (l) => l.pathname });
   useEffect(() => { if (checked && !enabled) void navigate({ to: "/app/more", replace: true }); }, [checked, enabled, navigate]);
