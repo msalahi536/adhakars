@@ -649,3 +649,4 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-stuck-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .dv-stuck-row button { min-height: 38px; padding: 0; justify-content: center; }
 .dv-stuck-help { margin: 6px 2px 4px; font: 400 12px/1.4 var(--font-new-home); color: #6b7280; }
+.dv-report-error { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 2px; font: 500 12.5px/1 var(--font-new-home); color: #6b7280; text-decoration: none; }

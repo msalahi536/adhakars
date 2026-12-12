@@ -250,3 +250,10 @@ html.dv-dark .hp-order-answer p, html.dv-dark .hp-order-done p { color: #a2acb6;
 html.dv-dark .hp-order-answer ol { color: #f4f8fb; }
 html.dv-dark .hp-order-done strong { color: #f4f8fb; font-family: var(--font-new-home); }
 html.dv-dark .hp-page .hp-practice-actions button:disabled { opacity: .35; }
+/* Custom test */
+.hz2-test-pick { margin-top: calc(14 * var(--u)); display: grid; gap: calc(10 * var(--u)); }
+.hz2-test-pick label { display: grid; gap: calc(6 * var(--u)); font: 500 calc(13 * var(--u)) / 1.2 var(--font-new-home); color: #a2acb6; }
+.hz2-test-pick select, .hz2-test-pick input { height: calc(46 * var(--u)); padding: 0 calc(14 * var(--u)); border: 0; border-radius: calc(14 * var(--u)); background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #f4f8fb; font: 500 calc(15 * var(--u)) / 1 var(--font-new-home); appearance: none; -webkit-appearance: none; }
+.hz2-test-pick select option { color: #0d171f; }
+.hz2-test-pages { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); }
+.hz2-test-note { margin: 0; font: 400 calc(12.5 * var(--u)) / 1.4 var(--font-new-home); color: #8d96a1; }

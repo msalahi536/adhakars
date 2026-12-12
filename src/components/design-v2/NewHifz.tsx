@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowUpDown, BookOpen, Check, ChevronLeft, ChevronRight, Bell, ListOrdered, Mic, Moon, Search, SlidersHorizontal, Target, Lightbulb, MoonStar } from "lucide-react";
+import { ArrowUpDown, FlaskConical, BookOpen, Check, ChevronLeft, ChevronRight, Bell, ListOrdered, Mic, Moon, Search, SlidersHorizontal, Target, Lightbulb, MoonStar } from "lucide-react";
 import { HomeSky } from "@/components/home/HomeSky";
 import { Switch } from "@/components/ui/switch";
 import { SurahBanner } from "@/components/quran-v2/SurahBanner";
@@ -177,7 +177,7 @@ function PlanPath({ milestones, start }: { milestones: number[]; start?: string 
 
 /* ---------------- home ---------------- */
 
-type View = "home" | "mushaf" | { juz: number } | "weak" | "reminders" | "plan" | "why" | "salah";
+type View = "home" | "mushaf" | { juz: number } | "weak" | "reminders" | "plan" | "why" | "salah" | "test";
 
 export function NewHifzHome({ state, update, reset }: { state: HifzState; update: (s: HifzState) => void; reset: () => void }) {
   const q = useSuspenseQuery(quranIndexOptions).data;
@@ -214,6 +214,7 @@ export function NewHifzHome({ state, update, reset }: { state: HifzState; update
   if (view === "reminders") return <RemindersPage state={state} q={q} back={() => go("home")}/>;
   if (view === "plan") return <PlanPage state={state} q={q} update={update} reset={reset} back={() => go("home")}/>;
   if (view === "why") return <WhyPage close={() => go("home")}/>;
+  if (view === "test") return <CustomTestPage q={q} chapters={chapters} back={() => go("home")}/>;
   if (view === "salah") return <SalahPage state={state} q={q} names={names} update={update} back={() => go("home")}/>;
 
   // today's task in plain words
@@ -251,8 +252,9 @@ export function NewHifzHome({ state, update, reset }: { state: HifzState; update
       <Row icon={<Target/>} label="Weak spots" value={weak.length ? String(weak.length) : undefined} onClick={() => go("weak")}/>
       <Row icon={<BookOpen/>} label="My Mushaf" value={`${summary.pages} pages`} onClick={() => go("mushaf")}/>
       <Row icon={<Mic/>} label="Voice quiz" onClick={() => void navigate({ to: "/app/hifz/drills" })}/>
-      <Row icon={<ListOrdered/>} label="Line quiz" onClick={() => void navigate({ to: "/app/hifz/lines" })}/>
-      <Row icon={<ArrowUpDown/>} label="Line order" onClick={() => void navigate({ to: "/app/hifz/order" })}/>
+      <Row icon={<ListOrdered/>} label="Line quiz" onClick={() => void navigate({ to: "/app/hifz/lines", search: {} })}/>
+      <Row icon={<FlaskConical/>} label="Custom test" value="Any range" onClick={() => go("test")}/>
+      <Row icon={<ArrowUpDown/>} label="Line order" onClick={() => void navigate({ to: "/app/hifz/order", search: {} })}/>
       <Row icon={<Moon/>} label="Sleep practice" onClick={() => void navigate({ to: "/app/hifz/sleep", search: { mode: "preview" } })}/>
       <Row icon={<MoonStar/>} label="Recited in salah" onClick={() => go("salah")}/>
       <Row icon={<Bell/>} label="Reminders" onClick={() => go("reminders")}/>
@@ -421,6 +423,35 @@ const WHY: [string, string][] = [
   ["Honest grading", "What the microphone hears decides how soon a page returns. You can grade yourself harder, never easier."],
   ["Review before new", "New lines pause on their own when review falls behind, so what you already know stays safe."],
 ];
+/** Custom test: pick any surah, juz or page range (memorized or not) and a quiz; up to 5 pages are drawn from it. */
+function CustomTestPage({ q, chapters, back }: { q: QuranIndex; chapters: { id: number; name_simple: string }[]; back: () => void }) {
+  const navigate = useNavigate();
+  const [by, setBy] = useState<"surah" | "juz" | "pages">("surah");
+  const [surah, setSurah] = useState(67), [juz, setJuz] = useState(30), [from, setFrom] = useState(582), [to, setTo] = useState(604);
+  const [kind, setKind] = useState<"order" | "lines">("order");
+  const range: [number, number] = by === "surah" ? (q.surahPages[surah] ?? [1, 1])
+    : by === "juz" ? [q.pages.find(p => p.juz === juz)?.page ?? 1, (q.pages.filter(p => p.juz === juz).pop()?.page) ?? 604]
+    : [Math.max(1, Math.min(from, to)), Math.min(604, Math.max(from, to))];
+  const count = range[1] - range[0] + 1;
+  const begin = () => { void triggerHaptic("medium"); void navigate({ to: kind === "order" ? "/app/hifz/order" : "/app/hifz/lines", search: { from: range[0], to: range[1] } }); };
+  const seg = (items: [string, string][], value: string, set: (v: string) => void) =>
+    <div className="hz2-seg" style={{ ["--n" as string]: items.length, ["--i" as string]: Math.max(0, items.findIndex(([v]) => v === value)) }} role="radiogroup">
+      <span aria-hidden="true"/>{items.map(([v, label]) => <button type="button" role="radio" aria-checked={v === value} key={v} className={v === value ? "is-on" : ""} onClick={() => set(v)}>{label}</button>)}
+    </div>;
+  return <Page title="Custom test" subtitle="Test yourself on any part of the Quran" back={back} footer={<button type="button" className="hz2-btn" onClick={begin}>Start test</button>}>
+    <h2 className="hz2-section">Range</h2>
+    {seg([["surah", "Surah"], ["juz", "Juz"], ["pages", "Pages"]], by, v => setBy(v as typeof by))}
+    <div className="hz2-test-pick">
+      {by === "surah" && <label>Surah<select value={surah} onChange={e => setSurah(Number(e.target.value))}>{chapters.map(c => <option key={c.id} value={c.id}>{c.id}. {c.name_simple}</option>)}</select></label>}
+      {by === "juz" && <label>Juz<select value={juz} onChange={e => setJuz(Number(e.target.value))}>{Array.from({ length: 30 }, (_, i) => <option key={i + 1} value={i + 1}>Juz {i + 1}</option>)}</select></label>}
+      {by === "pages" && <div className="hz2-test-pages"><label>From page<input type="number" inputMode="numeric" min={1} max={604} value={from} onChange={e => setFrom(Number(e.target.value) || 1)}/></label><label>To page<input type="number" inputMode="numeric" min={1} max={604} value={to} onChange={e => setTo(Number(e.target.value) || 1)}/></label></div>}
+      <p className="hz2-test-note">Pages {range[0]}–{range[1]} · {count} page{count === 1 ? "" : "s"}{count > 5 ? ", 5 picked each time" : ""}</p>
+    </div>
+    <h2 className="hz2-section">Test</h2>
+    {seg([["order", "Line order"], ["lines", "Where on the page"]], kind, v => setKind(v as typeof kind))}
+  </Page>;
+}
+
 function WhyPage({ close, overlay = false }: { close: () => void; overlay?: boolean }) {
   const body = <>
     {WHY.map(([h, t]) => <section key={h} className="hz2-why"><h2>{h}</h2><p>{t}</p></section>)}

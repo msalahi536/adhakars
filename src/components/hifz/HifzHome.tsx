@@ -168,8 +168,8 @@ export function HifzHome({ state, update, reset }: { state: HifzState; update: (
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/weak-spots" })}><Target /><span>Weak spots</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/mushaf" })}><BookOpen /><span>My Mushaf</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/drills" })}><AudioLines /><span>Voice quizzes</span></Button>
-          <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/lines" })}><ListOrdered /><span>Line quiz</span></Button>
-          <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/order" })}><ArrowUpDown /><span>Line order</span></Button>
+          <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/lines", search: {} })}><ListOrdered /><span>Line quiz</span></Button>
+          <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/order", search: {} })}><ArrowUpDown /><span>Line order</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => void navigate({ to: "/app/hifz/recite" })}><Mic /><span>Free recite</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => setSheet("reminders")}><Bell /><span>Reminders</span></Button>
           <Button variant="ghost" className="hz-tool" onClick={() => setSheet("plan")}><Settings2 /><span>Edit plan</span></Button>
