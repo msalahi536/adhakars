@@ -14,7 +14,7 @@ const render = (intro: string, sections: LegalSection[]) =>
 
 const websiteForms: LegalSection = {
   heading: "WEBSITE FORMS",
-  body: "When you use a form on husn.app (contact, Talib al-Ilm applications, sponsorships or the creator program) we store what you enter, such as your name, email and message, only to answer you and run that program. We do not sell it or use it for advertising. Ask us at the contact address to see or delete what you sent.",
+  body: "When you use a form on husn.app (contact, Talib al-Ilm applications, sponsorships, the creator program, or gift and family plan reservations) we store what you enter, such as your name, email, a gift recipient's email and your message, only to answer you and run that program. We do not sell it or use it for advertising. Ask us at the contact address to see or delete what you sent.",
 };
 const privacy = [...PRIVACY_SECTIONS.slice(0, 1), websiteForms, ...PRIVACY_SECTIONS.slice(1)];
 writeFileSync(join(out, "legal-privacy.html"), render(PRIVACY_INTRO, privacy) + "\n");
