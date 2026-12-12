@@ -1,4 +1,5 @@
 import "./sheets";
+import { QURAN_API } from "@/lib/qf-base";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bookmark, Brackets, ChevronDown, Clock, Infinity as InfinityIcon, MoreHorizontal, Repeat1, BookOpen, Minus, Plus, Check } from "lucide-react";
@@ -73,7 +74,7 @@ export function NowPlaying({ open, close }: { open: boolean; close: () => void }
     void triggerHaptic(saved ? "light" : "medium");
     // the page is needed to open the bookmark in the mushaf; older device copies of the surah lack it
     let page = current?.page;
-    if (!page && !saved) page = await fetch(`https://api.quran.com/api/v4/verses/by_key/${chapter}:${ayah}?fields=page_number`).then(r => r.json()).then((j: { verse?: { page_number?: number } }) => j.verse?.page_number).catch(() => undefined);
+    if (!page && !saved) page = await fetch(`${QURAN_API}/verses/by_key/${chapter}:${ayah}?fields=page_number`).then(r => r.json()).then((j: { verse?: { page_number?: number } }) => j.verse?.page_number).catch(() => undefined);
     try {
       const raw = JSON.parse(localStorage.getItem("quran-v2:bookmarks") ?? "[]");
       const bookmarks = Array.isArray(raw) ? raw : [];

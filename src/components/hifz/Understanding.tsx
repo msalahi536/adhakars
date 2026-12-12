@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { QURAN_API } from "@/lib/qf-base";
 import { BookOpen, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -9,7 +10,7 @@ import type { ReciteWord } from "@/lib/recite/model";
 import "./enhancements.css";
 type Book = { id: number; name: string; language_name: string };
 async function books(): Promise<Book[]> {
-  const r = await fetch("https://api.quran.com/api/v4/resources/tafsirs");
+  const r = await fetch(`${QURAN_API}/resources/tafsirs`);
   if (!r.ok) throw new Error("Books unavailable");
   const data = await r.json() as { tafsirs: Book[] };
   return data.tafsirs.filter((b) => /english|arabic/i.test(b.language_name));
@@ -43,7 +44,7 @@ export function WordMeaning({ word, play, close }: { word: ReciteWord; play: () 
 function MeaningArabic({ verse }: { verse: VerseDetail }) {
   const [page, setPage] = useState<number>();
   const [font, setFont] = useState<string>();
-  useEffect(() => { let alive = true; void fetch(`https://api.quran.com/api/v4/verses/by_key/${verse.key}?fields=page_number`).then(r => r.json()).then((d: {verse: {page_number: number}}) => {if (alive) setPage(d.verse.page_number);}).catch(() => {}); return () => {alive = false;}; }, [verse.key]);
+  useEffect(() => { let alive = true; void fetch(`${QURAN_API}/verses/by_key/${verse.key}?fields=page_number`).then(r => r.json()).then((d: {verse: {page_number: number}}) => {if (alive) setPage(d.verse.page_number);}).catch(() => {}); return () => {alive = false;}; }, [verse.key]);
   const data = useQuery({...recitePageOptions(page ?? 1), enabled: !!page}).data;
   useEffect(() => { let alive = true; if (page) void loadPageFont(page).then(f => {if (alive && f) setFont(f);}); return () => {alive = false;}; }, [page]);
   const words = data?.verses.find(v => v.key === verse.key)?.words.filter(w => !w.end);

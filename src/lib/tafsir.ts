@@ -1,4 +1,5 @@
 /** Tafsir books and text, read directly from the public Quran.com v4 API. */
+import { QURAN_API } from "@/lib/qf-base";
 import { cached, DAY } from "@/lib/hadith-cache";
 
 export type TafsirBook = { id: number; name: string; author?: string; lang: string; rtl?: boolean };
@@ -38,7 +39,7 @@ export function sanitizeTafsir(html: string): string {
 
 export async function getTafsir(book: number, key: string): Promise<string> {
   return cached(`tafsir:${book}:${key}`, 30 * DAY, async () => {
-    const r = await fetch(`https://api.quran.com/api/v4/tafsirs/${book}/by_ayah/${key}`);
+    const r = await fetch(`${QURAN_API}/tafsirs/${book}/by_ayah/${key}`);
     if (!r.ok) throw new Error("tafsir");
     const j = (await r.json()) as { tafsir?: { text?: string } };
     return sanitizeTafsir(j.tafsir?.text ?? "");
@@ -58,7 +59,7 @@ export function preferredTafsirBook(): number {
   return findTafsirBook(n) ? n : 169;
 }
 
-const API = "https://api.quran.com/api/v4";
+const API = QURAN_API;
 async function j<T>(path: string): Promise<T> {
   const r = await fetch(API + path);
   if (!r.ok) throw new Error(path);

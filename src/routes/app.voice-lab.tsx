@@ -1,4 +1,5 @@
 // Hidden Voice Lab (7 taps on Version in Settings): measures on-device Quran recognition on this phone.
+import { QURAN_API } from "@/lib/qf-base";
 // Audio never leaves the device; the model is downloaded once and cached by the browser.
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -66,7 +67,7 @@ function VoiceLab() {
 
   useEffect(() => {
     setText(""); setResult(null);
-    fetch(`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${surah}`)
+    fetch(`${QURAN_API}/quran/verses/uthmani?chapter_number=${surah}`)
       .then((r) => r.json())
       .then((j: { verses: { text_uthmani: string }[] }) => setText(j.verses.map((v) => v.text_uthmani).join(" ")))
       .catch(() => setText(""));
