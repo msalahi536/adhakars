@@ -38,7 +38,7 @@ import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLoca
 import {useDesignV2} from "@/components/design-v2/design-gate";
 import { recordRecitation } from "@/lib/recite/mistake-log";
 import { isMarkedForReview, markVerseForReview, verseBox, verseKeyOf, verseShareText } from "@/lib/recite/verse-actions";
-import { DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
+import { DvHadithSheet, DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
 import { ReciterPicker } from "@/components/design-v2/ReciterPicker";
 import { creditHifzReview } from "@/lib/recite/hifz-credit";
 import {DvMicActions,DvOptionsSheet,DvPersonalizeSheet,DvReciteNotice,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
@@ -75,7 +75,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const prefs=useMemo(()=>design?{...savedPrefs,...(!savedPrefs.pagingChosen?{paging:"swipe" as const}:{}),...(!savedPrefs.followChosen?{follow:false}:{})}:savedPrefs,[design,savedPrefs]);
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
   // long-press verse bar (design reader): the pressed ayah, where it sits, and the tafsir sheet
-  const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
+  const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[hadithFor,setHadithFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
   const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("night"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"personalize"|"notice"|"mic"|"summary"|"mistakes"|null>(null);
   const [dvPractice,setDvPractice]=useState<{page:number;generation:number}|null>(null);
   const dvQariGeneration=useRef(0);
@@ -421,11 +421,13 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       repeat:()=>{if(loopVerse===verseMenu.verse){quranPlayer.repeatVerse(null);setLoopVerse(null);toast("Repeat off");}else{playVerse(verseMenu.verse,true);toast(`Repeating ${verseMenu.verse}`);}setVerseMenu(null);},
       recite:()=>{setVerseMenu(null);if(voice.phase!=="active")mic();},
       tafsir:()=>{setTafsirFor(verseMenu.verse);setVerseMenu(null);},
+      hadith:()=>{setHadithFor(verseMenu.verse);setVerseMenu(null);},
       bookmark:()=>{toggleVerseBookmark(verseMenu.verse,verseMenu.page);setVerseMenu(null);},
       review:()=>{toast(markVerseForReview(verseMenu.verse,verseMenu.page)?`${verseMenu.verse} will come back in your hifz review`:"Start a hifz plan to review marked ayat");setVerseMenu(null);},
       copy:()=>{const {verse,page:pg}=verseMenu;setVerseMenu(null);void verseShareText(verse,pg,surahTitle(Number(verse.split(":")[0])),translationMap[verse]).then(t=>navigator.clipboard.writeText(t)).then(()=>toast("Copied"),()=>toast("Couldn’t copy"));},
     }}/>}
     {design&&tafsirFor&&<DvTafsirSheet verse={tafsirFor} title={surahTitle(Number(tafsirFor.split(":")[0]))} translation={translationMap[tafsirFor]} close={()=>setTafsirFor(null)}/>}
+    {design&&hadithFor&&<DvHadithSheet verse={hadithFor} title={surahTitle(Number(hadithFor.split(":")[0]))} close={()=>setHadithFor(null)}/>}
     {design&&dvSheet==="summary"&&result&&<DvSummarySheet credited={hifzCredit.length} result={result} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={key=>void dvMistakeQari(key)} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}
     <VoiceConsent phase={voice.phase} progress={voice.progress} error={voice.error} begin={()=>{unlockHifzFeedbackAudio();seenMarks.current.clear();void withRecitationAudioSession(()=>withBetaStrict(()=>voice.begin()));}} cancel={voice.cancel}/>
