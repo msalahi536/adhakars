@@ -149,11 +149,11 @@ function LevelStep({ level, setLevel, onNext }: { level: CheckingLevel; setLevel
     </div>
     <div className="hob-center hob-pick-wrap">
       <div className="hob-preview" aria-label={`Example: ${current.caption}`}>
-        <p className="hob-preview-head"><MicIcon/>Al-Fatihah · Ayah 2</p>
+        <p className="hob-preview-head">Al-Fatihah · Ayah 2</p>
         <p className="hob-preview-ayah" lang="ar" dir="rtl">
           {PREVIEW.map(({ w, mark }) => {
             const on = !!mark && RANK[level] >= RANK[mark.at];
-            return <span key={w} className={`hob-pw${on ? ` is-${mark!.kind}` : ""}`}><b>{w}</b><small dir="ltr">{on ? mark!.label : "\u00a0"}</small></span>;
+            return <span key={w} className={`hob-pw${on ? ` is-${mark!.kind}` : ""}`}><b>{w}</b><small dir="ltr">{mark?.label ?? "\u00a0"}</small></span>;
           })}
         </p>
         <p key={level} className="hob-preview-cap">{current.caption}</p>

@@ -552,3 +552,23 @@ body:has(.dv-reader:not(.q2-chrome-visible)) .qh-mini { opacity: 0; transform: t
 /* Pages mode: a vertical drag gives a little, then a calm hint */
 .dv-reader .q2-page-turn { transform: translate(var(--q2-drag, 0px), var(--q2-pull, 0px)); transition: transform .18s ease; }
 .dv-pull-hint { position: fixed; z-index: 8; left: 50%; bottom: calc(max(12px, 11 * min(100vw / 390, 480px / 390)) + env(safe-area-inset-bottom, 0px) + 80px); translate: -50% 0; padding: 10px 16px; border-radius: 999px; background: rgb(26 34 45 / .92); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 14px 30px -12px rgb(0 0 0 / .7); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #f4f8fb; font: 500 13.5px/1 var(--font-new-home); white-space: nowrap; pointer-events: none; animation: dv-toast-in 260ms cubic-bezier(.2, .7, .2, 1) both; }
+
+/* Translation mode (new design): ayah by ayah, Arabic, transliteration and meaning, on the reader's own
+   ground; a hairline between ayahs, the ayah number as a quiet chip. */
+.dv-reader .q2-translation-page { padding: 0 20px; font-family: var(--font-new-home); }
+.dv-reader .q2-translation-page .q2-verse { padding: 22px 0 20px; border-bottom: 1px solid color-mix(in srgb, var(--dv-r-header-ink, #f4f8fb) 8%, transparent); }
+.dv-reader .q2-translation-page .q2-verse > small { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--dv-r-header-ink, #f4f8fb) 7%, transparent); color: var(--dv-r-header-muted, #a2acb6); font: 500 11.5px/1 var(--font-new-home); }
+.dv-reader .q2-translation-page .q2-arabic-row { margin: 14px 0 10px; font-size: calc(var(--q2-size, 28px) * 1); line-height: 2.05; text-align: right; color: var(--q2-ink); }
+.dv-reader .q2-translation-page .q2-translit { margin: 8px 0 0; font-style: italic; line-height: 1.6; color: #a9b7bf; }
+.dv-mushaf-paper .q2-translation-page .q2-translit, .dv-mushaf-white .q2-translation-page .q2-translit { color: #5b6b74; }
+.dv-reader .q2-translation-page .q2-verse > p:not(.q2-translit) { margin: 8px 0 0; line-height: 1.65; color: color-mix(in srgb, var(--q2-ink) 86%, transparent); }
+.dv-reader .q2-translation-page .dv-surah-banner, .dv-reader .q2-translation-page .q2-opening-cartouche { margin: 6px 0 4px; }
+.dv-reader .q2-translation-page .q2-basmala { justify-content: center; margin: 8px 0 4px; font-size: 24px; }
+
+/* Sheets: room for the grab line above the title */
+.dv-sheet { padding-top: 30px !important; }
+/* Switches in the new design: a visible track when off, white with a navy knob when on */
+html.dv-dark .dv-toggle [role="switch"], .dv-mushaf-night ~ * .dv-toggle [role="switch"] { background: rgb(255 255 255 / .16); border: 0; }
+html.dv-dark .dv-toggle [role="switch"] > span { background: #f4f8fb; box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
+html.dv-dark .dv-toggle [role="switch"][data-state="checked"] { background: #f4f8fb; }
+html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { background: #0d171f; }

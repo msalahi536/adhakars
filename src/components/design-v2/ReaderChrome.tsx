@@ -81,7 +81,7 @@ export function DvMicActions({ sheikh, echo, close }: { sheikh: () => void; echo
   </DvSheet>;
 }
 
-const LEVEL_CHOICES: [CheckingLevel, string, string][] = [["beginner", "Beginner", "Clear mistakes only"], ["standard", "Standard", "Recommended"], ["strict", "Strict", "Harakat too · beta"]];
+const LEVEL_CHOICES: [CheckingLevel, string, string][] = [["beginner", "Beginner", "Clear mistakes only"], ["standard", "Standard", "Recommended"], ["strict", "Strict", "Full tajweed"]];
 
 /** The Mushaf options. `first` turns it into the one-time "Personalize your mushaf" sheet shown the first time
  *  the reader opens: a short intro, the checking level as well, and a Done button. */
@@ -109,10 +109,15 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
       </button>)}
     </div>
     <h3>Mode</h3>
-    <div className="dv-mode-row" role="radiogroup" aria-label="Reading mode">
-      <button type="button" role="radio" aria-checked={prefs.paging === "swipe"} className={prefs.paging === "swipe" ? "is-on" : ""} onClick={() => change({ paging: "swipe", ...(prefs.layout === "Translation" ? { layout: "Mushaf text" as const } : {}) })}>Pages<small>15-line mushaf</small></button>
-      <button type="button" role="radio" aria-checked={prefs.paging === "scroll"} className={prefs.paging === "scroll" ? "is-on" : ""} onClick={() => change({ paging: "scroll", ...(prefs.layout === "Framed mushaf" ? { layout: "Mushaf text" as const } : {}) })}>Scroll<small>Continuous vertical</small></button>
+    <div className="dv-mode-row is-three" role="radiogroup" aria-label="Reading mode">
+      <button type="button" role="radio" aria-checked={prefs.layout !== "Translation" && prefs.paging === "swipe"} className={prefs.layout !== "Translation" && prefs.paging === "swipe" ? "is-on" : ""} onClick={() => change({ paging: "swipe", layout: "Mushaf text" })}>Pages<small>15-line mushaf</small></button>
+      <button type="button" role="radio" aria-checked={prefs.layout !== "Translation" && prefs.paging === "scroll"} className={prefs.layout !== "Translation" && prefs.paging === "scroll" ? "is-on" : ""} onClick={() => change({ paging: "scroll", layout: "Mushaf text" })}>Scroll<small>Continuous</small></button>
+      <button type="button" role="radio" aria-checked={prefs.layout === "Translation"} className={prefs.layout === "Translation" ? "is-on" : ""} onClick={() => change({ paging: "scroll", layout: "Translation", arabic: true, ...(!prefs.translit && !prefs.translation ? { translation: true, translit: true } : {}) })}>Translation<small>Ayah by ayah</small></button>
     </div>
+    {prefs.layout === "Translation" && <>
+      <label className="dv-toggle">Transliteration<Switch aria-label="Transliteration" checked={prefs.translit} onCheckedChange={v => change({ translit: v })}/></label>
+      <label className="dv-toggle">Translation<Switch aria-label="Translation" checked={prefs.translation} onCheckedChange={v => change({ translation: v })}/></label>
+    </>}
     {first && <>
       <h3>Checking level</h3>
       <div className="dv-mode-row is-three" role="radiogroup" aria-label="Checking level">
@@ -122,7 +127,7 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
     {toggle("tajweed", "Tajweed colors")}
     {toggle("highlight", "Word-by-word highlight")}
     {toggle("follow", "Move page with recitation", "Turn pages and scroll to the word being recited")}
-    {toggle("translation", "Translation under each ayah")}
+    {prefs.layout !== "Translation" && toggle("translation", "Translation under each ayah")}
     <label className="dv-toggle dv-memorize-toggle"><span>Memorize mode<small>Hide the words and recite from memory. Counts toward your hifz review.</small></span><Switch aria-label="Memorize mode" checked={hidden} onCheckedChange={setHidden}/></label>
     <div className="dv-size">
       <div className="dv-size-head"><span>Arabic text size</span><span className="dv-size-preview" lang="ar" dir="rtl" style={{ fontSize: `${prefs.size}px` }}>بِسۡمِ ٱللَّهِ</span></div>
