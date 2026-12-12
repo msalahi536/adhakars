@@ -106,3 +106,8 @@ body:has(.q2-reader) .qh-mini { z-index: 200; }
 .qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + 28px); }
 .qh-list::after { display: none; }
 .has-design-player .qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + var(--new-design-player-height) + 28px); }
+
+/* Adhkar mini player: same bar, the Husn mark as art; sits above the Qur'an bar when both play */
+.qh-mini-photo.qh-mini-husn { display: grid; place-items: center; background: #0d171f; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.qh-mini-photo.qh-mini-husn svg { width: 78%; height: auto; color: #f4f1ea; }
+body:has(.qh-mini:not(.is-adhkar)) .qh-mini.is-adhkar { bottom: calc(max(12px,11 * var(--qh-unit)) + 66 * var(--qh-unit) + 16px + var(--new-design-player-height) + env(safe-area-inset-bottom)); }

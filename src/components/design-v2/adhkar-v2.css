@@ -66,3 +66,12 @@ html .na-page .dhikr-card .adhkar-source-badge { height: calc(26 * var(--u)); mi
 .na-switch button.is-on { color: var(--new-home-ink); font-weight: 600; }
 /* A dhikr's special instruction (e.g. lie on your right side) as a quiet glass line at the top of the card */
 .na-page .na-card > .rounded-full.text-center { margin: calc(14 * var(--u)) calc(16 * var(--u)) 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); background: rgb(141 158 166 / .16) !important; color: #dfe6ea; font-size: calc(12 * var(--u)); letter-spacing: 0; }
+
+/* After-salah adhkar: the same page, full screen over Salah (dock hidden), with a five-prayer switch */
+.na-overlay { position: fixed; inset: 0; z-index: 200; background: radial-gradient(85% 42% at 0% 0%, #1e2835 0%, rgb(30 40 53 / 0) 72%), #0d171f; animation: dv-page-in 240ms cubic-bezier(.2, .7, .2, 1) both; }
+.na-overlay .home-sky { display: none; }
+.na-overlay .new-library { height: calc(100% - env(safe-area-inset-bottom, 0px)) !important; padding-bottom: calc(10 * var(--u)); }
+.na-switch.na-prayers { grid-template-columns: repeat(var(--n), 1fr); width: 100%; margin-top: calc(10 * var(--u)); }
+.na-switch.na-prayers > span { width: calc((100% - 4 * var(--u)) / var(--n)); }
+.na-switch.na-prayers button { font-size: calc(13 * var(--u)); }
+@keyframes dv-page-in { from { opacity: 0; } to { opacity: 1; } }

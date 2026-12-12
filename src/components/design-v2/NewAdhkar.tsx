@@ -34,3 +34,21 @@ export function SleepWakeSwitch({ mode, onChange }: { mode: "sleep" | "wake"; on
     {(["sleep", "wake"] as const).map(m => <button key={m} type="button" aria-pressed={mode === m} className={mode === m ? "is-on" : ""} onClick={() => onChange(m)}>{m === "sleep" ? "Sleep" : "Wake"}</button>)}
   </div>;
 }
+
+/** After-salah adhkar in the new design: the same focal-card page as Morning and Evening, opened over the
+ *  Salah page, with the five prayers as a switch under the title. */
+export function AfterSalahHeader({ title, index, total, completed, prayers, prayer, onPrayer, onBack }: {
+  title: string; index: number; total: number; completed: number;
+  prayers: { id: string; label: string }[]; prayer: string; onPrayer: (id: string) => void; onBack: () => void;
+}) {
+  const i = Math.max(0, prayers.findIndex(p => p.id === prayer));
+  return <header className="na-head">
+    <div className="nl-top"><button type="button" className="nl-circle" aria-label="Back to Salah" onClick={onBack}><ChevronLeft/></button></div>
+    <h1 className="nl-title">{title}</h1>
+    <p className="nl-subtitle" aria-label={`After salah. Dhikr ${index + 1} of ${total}, ${completed} completed`}>After salah · {index + 1} of {total}</p>
+    <div className="na-switch na-prayers" role="group" aria-label="Prayer" style={{ ["--i" as string]: i, ["--n" as string]: prayers.length }}>
+      <span aria-hidden="true"/>
+      {prayers.map(p => <button key={p.id} type="button" aria-pressed={p.id === prayer} className={p.id === prayer ? "is-on" : ""} onClick={() => onPrayer(p.id)}>{p.label}</button>)}
+    </div>
+  </header>;
+}

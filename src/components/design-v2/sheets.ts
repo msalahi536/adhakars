@@ -8,7 +8,7 @@ import { triggerTick } from "@/lib/theme";
 export const SHEET_SELECTOR = ".dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet";
 /** Every other Radix popup in the app (classic or new): it gets the same grabber (sheets.css) and can be
  *  dragged down and flung away too. Vaul drawers drag themselves; `data-no-swipe` opts a popup out. */
-export const POPUP_SELECTOR = '[role="dialog"][data-state="open"]:not([data-vaul-drawer]):not([data-no-swipe])';
+export const POPUP_SELECTOR = '[role="dialog"][data-state="open"]:not([data-vaul-drawer]):not([data-no-swipe]), [data-swipe-close]';
 const TOP_ZONE = 64;
 const CLOSE_DISTANCE = 110;
 const CLOSE_VELOCITY = 0.55; // px per ms
@@ -45,7 +45,7 @@ export function installSheetDrag() {
       sheet = el?.closest?.<HTMLElement>(POPUP_SELECTOR) ?? null;
       if (sheet) generic = getComputedStyle(sheet).transform;
     }
-    if (!sheet || sheet.getAttribute("data-state") !== "open") return;
+    if (!sheet || (sheet.getAttribute("data-state") !== "open" && !sheet.hasAttribute("data-swipe-close"))) return;
     if ((target as Element).closest("input, textarea, select, [contenteditable], [role=slider], input[type=range]")) return;
     const top = sheet.getBoundingClientRect().top;
     const inTop = y - top <= TOP_ZONE;
@@ -81,9 +81,11 @@ export function installSheetDrag() {
         place(el, base, window.innerHeight, 240);
         el.style.setProperty("opacity", "0", "important");
         setTimeout(() => {
-          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+          // custom popups (not Radix) close through their own "dv-swipe-close" listener
+          if (el.hasAttribute("data-swipe-close")) el.dispatchEvent(new CustomEvent("dv-swipe-close", { bubbles: true }));
+          else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
           // A popup that refuses Escape (it must be answered) springs back instead of hiding offscreen.
-          setTimeout(() => { if (el.isConnected && el.getAttribute("data-state") === "open") { el.style.removeProperty("opacity"); place(el, base, 0, 300); setTimeout(() => release(el), 320); } }, 120);
+          setTimeout(() => { if (el.isConnected && (el.getAttribute("data-state") === "open" || el.hasAttribute("data-swipe-close"))) { el.style.removeProperty("opacity"); place(el, base, 0, 300); setTimeout(() => release(el), 320); } }, 120);
         }, 200);
       } else {
         place(el, base, 0, 300);

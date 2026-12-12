@@ -5,6 +5,8 @@ import { Portal } from "./Portal";
 import { closePopup, setPopupOpen, usePopupOpen } from "@/lib/recitation-popup";
 import { recitationPlayer, usePlayer, REPEATABLE } from "@/lib/recitation-player";
 import { Repeat, ListChecks } from "lucide-react";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { HusnLogo } from "@/components/design-v2/HusnLogo";
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const SLEEP: { label: string; v: number | "track" | null }[] = [
@@ -26,6 +28,16 @@ export function RecitationPopup() {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [, tick] = useState(0);
   const [hint, setHint] = useState(false);
+  const design = useDesignV2().enabled;
+  // new design: swipe the player down by its grab line to tuck it into the mini player
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const onSwipe = () => closePopup();
+    el.addEventListener("dv-swipe-close", onSwipe);
+    return () => el.removeEventListener("dv-swipe-close", onSwipe);
+  });
   const hintId = open ? (open.track?.dhikrId ?? open.openerId) : null;
   const hintTarget = hintId ? REPEATABLE[hintId] : undefined;
   useEffect(() => {
@@ -98,9 +110,9 @@ export function RecitationPopup() {
 
   return (
     <Portal>
-      <div role="dialog" aria-label="Recitation player" data-no-swipe className="quran-player rec-panel" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="Recitation player" ref={panelRef} {...(design ? { "data-swipe-close": "" } : { "data-no-swipe": true })} className="quran-player rec-panel" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3">
-          <span className="qp-avatar"><img src={imamTaha.url} alt="" className="rec-panel-photo" /></span>
+          <span className="qp-avatar">{design ? <span className="rec-panel-husn"><HusnLogo/></span> : <img src={imamTaha.url} alt="" className="rec-panel-photo" />}</span>
           <span className="min-w-0 flex-1">
             <span className="qp-title block truncate">{open.label && queueActive ? open.label : name}</span>
             <span className="quran-muted block truncate text-[13px]">{hasAudio ? (open.label && queueActive ? name : "Imam Taha Hassane") : "Recitation coming soon"}{track && player.repeatCounts && REPEATABLE[track.dhikrId] && !showOpener ? ` · ${player.rep}/${REPEATABLE[track.dhikrId]}` : ""}</span>
