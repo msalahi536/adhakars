@@ -17,6 +17,9 @@ import type { CheckingLevel, ReaderPreferences } from "@/components/quran-v2/Rea
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
 import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
+import { useQuery } from "@tanstack/react-query";
+import { recitePageOptions } from "@/lib/recite/data";
+import { mushafRows } from "@/components/quran-v2/reader-rules";
 import { SurahBanner } from "@/components/quran-v2/SurahBanner";
 import { AI_DISCLAIMER } from "@/lib/hifz-ai/notices";
 import { triggerHaptic, triggerTick } from "@/lib/theme";
@@ -190,12 +193,32 @@ function WayIcon({ id }: { id: ReadWay }) {
     {id === "translation" && <><path d="M12 8h18M8 13.5h22" strokeWidth="1.6"/><path d="M8 18.5h14" strokeDasharray="1.5 2.2"/><path d="M8 23h22M8 27.5h22M8 32h14" opacity=".75"/></>}
   </svg>;
 }
-/** A real little mushaf page in each theme's colours: the surah banner, the basmala and Al-Ikhlas. */
+/** A real mushaf page (604: al-Ikhlas, al-Falaq, an-Nas) drawn the way the reader draws it, 15 justified
+ *  lines in the Uthmanic Hafs font with the surah banners, at reader size and scaled down to the swatch. */
+const MINI_W = 340, MINI_LINE = 38;
+const BASMALA_QPC = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 function PageSwatch({ theme }: { theme: DvMushafTheme }) {
-  return <span className="dv-swatch-page" aria-hidden="true">
-    <SurahBanner chapter={112} className={`is-${theme}`}/>
-    <span className="dv-swatch-basmala" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>
-    <span className="dv-swatch-text" lang="ar" dir="rtl">قُلْ هُوَ ٱللَّهُ أَحَدٌ <b>١</b> ٱللَّهُ ٱلصَّمَدُ <b>٢</b> لَمْ يَلِدْ وَلَمْ يُولَدْ <b>٣</b> وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ <b>٤</b></span>
+  const page = useQuery(recitePageOptions(604)).data;
+  const box = useRef<HTMLSpanElement | null>(null);
+  const [k, setK] = useState(0.3);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => { const w = el.clientWidth; if (w) setK(w / MINI_W); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const rows = page ? mushafRows(page) : [];
+  return <span className="dv-swatch-page" ref={box} aria-hidden="true">
+    <span className="dv-mini-page" style={{ transform: `scale(${k})`, width: MINI_W, ["--line" as string]: `${MINI_LINE}px` }}>
+      {rows.map((row, i) => {
+        if (row.chapter) return <span key={row.line} className="dv-mini-row is-banner"><SurahBanner chapter={row.chapter} className={`is-${theme}`}/></span>;
+        if (row.basmala) return <span key={row.line} className="dv-mini-row is-center" dir="rtl">{BASMALA_QPC}</span>;
+        const next = rows[i + 1];
+        const last = !next || !!next.chapter || next.basmala || !next.words.length;
+        return <span key={row.line} className={`dv-mini-row${last ? " is-center" : ""}`} dir="rtl">{row.words.map(w => <span key={w.key} className={w.end ? "is-mark" : ""}>{w.qpc ?? w.text}</span>)}</span>;
+      })}
+    </span>
   </span>;
 }
 export function DvPersonalizeSheet({ theme, setTheme, prefs, change, close }: {
