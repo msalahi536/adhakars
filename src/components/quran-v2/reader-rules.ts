@@ -90,3 +90,11 @@ export function currentRecitationWord(words: ReciteWord[], marks: Marks, active:
   if (!active) return;
   return words.filter(w => !w.end).find(w => marks[w.key] === "in_progress")?.key;
 }
+/** Two-page spread (iPad / wide landscape), like an open mushaf: the odd page on the right, the next on the left. */
+export function spreadStart(page: number): number { return Math.min(603, page % 2 ? page : page - 1); }
+export function spreadPages(page: number): number[] { const s = spreadStart(page); return s + 1 <= 604 ? [s, s + 1] : [s]; }
+/** A swipe on a spread turns a whole spread (two pages). */
+export function spreadSwipeDestination(page: number, dx: number, dy: number): number {
+  const s = spreadStart(page), one = swipeDestination(s, dx, dy);
+  return one === s ? page : Math.max(1, Math.min(603, s + (one > s ? 2 : -2)));
+}

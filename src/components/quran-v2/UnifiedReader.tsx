@@ -23,7 +23,7 @@ import {EchoMode} from "@/components/hifz/EchoMode";
 import {SheikhMode} from "@/components/hifz/SheikhMode";
 import {ReaderPage} from "./ReaderPage";
 import {ReaderMistakes,ReaderNavigation,ReaderReciters,ReaderSettings,ReaderSheet,type ReaderPreferences,type ReadingLocation} from "./ReaderSheets";
-import {adjacentPage,continueRanges,micRanges,nextLayout,pageInView,pageRanges,sessionRanges,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
+import {adjacentPage,continueRanges,micRanges,nextLayout,pageInView,pageRanges,sessionRanges,spreadPages,spreadSwipeDestination,swipeDestination,visiblePageNumber,passageContains,topReadingWord,recitationReadingWord,matchesSurahSearch} from "./reader-rules";
 import {useReaderVoice} from "./use-reader-voice";
 import {useRecitationAudioSession,withRecitationAudioSession} from "@/lib/recitation-audio-session";
 import {SilenceMonitor} from "./SilenceMonitor";
@@ -300,6 +300,11 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   useEffect(()=>{let alive=true;if(activeKey)void verseLocation(activeKey).then(v=>{if(alive)setHizb(v.hizb);}).catch(()=>undefined);return()=>{alive=false;};},[activeKey]);
   const name=readingChapter===1?"Al-Fātiḥah":chapters.find(c=>c.id===readingChapter)?.name_simple??"Quran";
   const singlePage=prefs.paging==="swipe"||prefs.layout==="Framed mushaf";
+  // iPad / wide landscape: two pages side by side like an open mushaf (odd page on the right)
+  const [wide,setWide]=useState(false);
+  useEffect(()=>{const mq=window.matchMedia("(min-width: 900px) and (min-height: 600px) and (orientation: landscape)");const on=()=>setWide(mq.matches);on();mq.addEventListener("change",on);return()=>mq.removeEventListener("change",on);},[]);
+  const spread=design&&wide&&singlePage&&prefs.layout!=="Translation"&&!lesson;
+  const swipeTo=(p:number,dx:number,dy:number)=>spread?spreadSwipeDestination(p,dx,dy):swipeDestination(p,dx,dy);
   // The browser's own anchoring is disabled: restore the same page/word's pixel
   // position after prepends, including asynchronous font/content layout changes.
   useLayoutEffect(()=>{
@@ -342,9 +347,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     const node=root.current?.querySelector(".q2-load-next");if(!node||prefs.paging==="swipe"||prefs.layout==="Framed mushaf")return;
     const observer=new IntersectionObserver(entries=>{if(!pendingScroll.current&&entries.some(e=>e.isIntersecting))setPageWindow(old=>extendWindow(old,"after"));},{root:scroll.current,rootMargin:"250px"});observer.observe(node);return()=>observer.disconnect();
   },[pageWindow,prefs.layout,prefs.paging]);
-  useEffect(()=>{if(!singlePage)return;for(const n of [page-1,page+1])if(n>=1&&n<=604){void client.prefetchQuery(recitePageOptions(n));if(prefs.layout!=="Translation")void loadPageFont(n);}},[page,singlePage,client,prefs.layout]);
+  useEffect(()=>{if(!singlePage)return;for(const n of spread?[page-2,page-1,page+1,page+2,page+3]:[page-1,page+1])if(n>=1&&n<=604){void client.prefetchQuery(recitePageOptions(n));if(prefs.layout!=="Translation")void loadPageFont(n);}},[page,singlePage,spread,client,prefs.layout]);
   useEffect(()=>{pendingScroll.current={page,top:0,landing:true};setPageWindow(openingWindow(page));},[prefs.paging,prefs.layout]);
-  const pages=singlePage?[page]:Array.from({length:pageWindow.last-pageWindow.first+1},(_,i)=>pageWindow.first+i);
+  const pages=spread?spreadPages(page):singlePage?[page]:Array.from({length:pageWindow.last-pageWindow.first+1},(_,i)=>pageWindow.first+i);
   async function turn(destination:number,dx:number){
     if(turning.current||destination===page)return;
     turning.current=true;
@@ -430,9 +435,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       onPointerDownCapture={e=>{if(turning.current)return;swiped.current=false;pointer.current={x:e.clientX,y:e.clientY,t:e.timeStamp};}}
       onPointerMove={e=>{const p=pointer.current;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dy)>10)selectedReading.current=null;if(!singlePage)return;if(!p.axis&&Math.hypot(dx,dy)>10)p.axis=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y";if(p.axis!=="x")return;swiped.current=true;e.currentTarget.setPointerCapture(e.pointerId);const atEnd=swipeDestination(page,dx,0)===page;pageTurn.current?.style.setProperty("--q2-drag",`${dx*(atEnd?.15:design?1:.65)}px`);}}
       onPointerCancel={()=>{pointer.current=null;pageTurn.current?.style.removeProperty("--q2-drag");}}
-      onPointerUpCapture={e=>{const p=pointer.current;pointer.current=null;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;pageTurn.current?.style.removeProperty("--q2-drag");if(singlePage&&swiped.current){e.stopPropagation();void turn(swipeDestination(page,dx,dy),dx);return;}if(!(e.target as HTMLElement).closest("button")&&Math.hypot(dx,dy)<10&&e.timeStamp-p.t<300){setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}}}
+      onPointerUpCapture={e=>{const p=pointer.current;pointer.current=null;if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;pageTurn.current?.style.removeProperty("--q2-drag");if(singlePage&&swiped.current){e.stopPropagation();void turn(swipeTo(page,dx,dy),dx);return;}if(!(e.target as HTMLElement).closest("button")&&Math.hypot(dx,dy)<10&&e.timeStamp-p.t<300){setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}}}
       onClickCapture={e=>{if(swiped.current){e.preventDefault();e.stopPropagation();swiped.current=false;}}}>
-      <div key={singlePage?page:"scroll"} ref={pageTurn} className={`q2-page-turn ${singlePage&&turnDirection?`q2-turn-${turnDirection}`:""}`} onAnimationEnd={()=>setTurnDirection(null)}>
+      <div key={singlePage?page:"scroll"} ref={pageTurn} className={`q2-page-turn ${spread?"dv-spread":""} ${singlePage&&turnDirection?`q2-turn-${turnDirection}`:""}`} onAnimationEnd={()=>setTurnDirection(null)}>
       {loaded?pages.map(n=><ReaderPage key={n} number={n} chapters={chapters} dv={design&&prefs.layout!=="Translation"} mushafStyle={dvTextStyle} {...prefs} reciting={lesson?!!lesson.stream:false} marks={lesson?.marks??EMPTY_MARKS} hidden={(lesson?.hidden??false)||hidden} revealed={revealed} highlight={lesson?.highlight??null} peek={lesson?.peeked} lessonKeys={lesson?.keys} translations={translationMap} onVisible={lesson||singlePage?undefined:visible} onWord={onReaderWord}/>):<div className="q2-loading">Opening Quran…</div>}
       </div>
       {!singlePage&&pageWindow.last<604&&<Button variant="ghost" className="q2-load-next" onClick={()=>setPageWindow(old=>extendWindow(old,"after"))}>Next page <ChevronLeft size={15}/></Button>}
