@@ -19,7 +19,8 @@
 .nl-top { display: flex; align-items: center; justify-content: space-between; height: calc(44 * var(--u)); }
 /* The back button stays put while the page scrolls; content fades out as it passes under the status bar
    and fades in softly at the bottom edge (no band, no hard cut). */
-.new-library > .nl-top { position: sticky; top: var(--nl-pad-top); z-index: 6; }
+/* sticky offsets count from the scroller's padded edge, so top: 0 keeps it at the page's top padding */
+.new-library > .nl-top { position: sticky; top: 0; z-index: 6; }
 .new-library {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--nl-pad-top), #000 calc(100% - 28px), transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, #000 var(--nl-pad-top), #000 calc(100% - 28px), transparent 100%);
