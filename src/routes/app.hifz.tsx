@@ -6,6 +6,7 @@ import { loadState, saveState, type HifzState } from "@/lib/hifz";
 import { PlanSetup } from "@/components/hifz/PlanSetup";
 import { HifzHome } from "@/components/hifz/HifzHome";
 import { HeaderBackButton } from "@/components/HeaderBackButton";
+import { NewHifzHome, NewHifzSetup } from "@/components/design-v2/NewHifz";
 import "@/components/hifz/hifz.css";
 
 export const Route = createFileRoute("/app/hifz")({
@@ -30,21 +31,23 @@ function HiddenHifz() {
   useEffect(() => { if (checked && !enabled) void navigate({ to: "/app/more", replace: true }); }, [checked, enabled, navigate]);
   if (!enabled) return null;
   if (onChild) return <Outlet />;
-  return <Suspense fallback={null}><HifzEntry /></Suspense>;
+  return <Suspense fallback={null}><HifzEntry dark={design.enabled} /></Suspense>;
 }
 
-function HifzEntry() {
+function HifzEntry({ dark }: { dark: boolean }) {
   const [state, setState] = useState<HifzState | null | undefined>(undefined);
   useEffect(() => { setState(loadState()); }, []);
   if (state === undefined) return null;
   const reload = () => setState(loadState());
+  const update = (s: HifzState) => { saveState(s); setState({ ...s }); };
+  if (dark) return state ? <NewHifzHome state={state} update={update} /> : <NewHifzSetup done={reload} />;
   if (!state) return <><div className="hz-entry-back"><HeaderBackButton /></div><PlanSetup done={reload} /></>;
   return (
     <>
       <header className="hz-home-header">
         <HeaderBackButton />
       </header>
-      <HifzHome state={state} update={(s) => { saveState(s); setState({ ...s }); }} reset={reload} />
+      <HifzHome state={state} update={update} reset={reload} />
     </>
   );
 }
