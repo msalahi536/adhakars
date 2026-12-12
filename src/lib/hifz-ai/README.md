@@ -29,7 +29,7 @@ Policy: it is built to never accuse a correct reciter (0 false ❌ in all tests)
 
 ## Required in the UI
 Show `AI_DISCLAIMER` near AI feedback, and `AI_CREDIT` in Settings → Acknowledgements.
-Never sell, gate, or advertise a paid plan around this feature.
+The model is our own (trained from scratch with our own training script, no third-party weights), so the feature may be part of a paid plan. Never ship third-party model files (for example the Quran-Lab zipformer in the training folder, which is under a no-profit license).
 
 ## Native notes (later)
 - The recite integration dynamically imports the runtime after download consent; `prepareChecker` caches the model, runtime, configuration, tokens and all 114 answer keys. Cache eviction/restricted storage can require another download. Speech is never uploaded.

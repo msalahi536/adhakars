@@ -90,7 +90,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: "BETA AND AUTOMATIC RECITATION FEEDBACK",
-    body: "Hifz, Follow the imam, voice search and automatic tajweed tips are experimental aids, not certification of correct Quran recitation, memorization, pronunciation or tajweed. Scores, word matches, hesitation detection and similar-ayah suggestions can be wrong or incomplete, even when marked Solid or clean. Tajweed hints do not reliably assess all articulation or recitation rules. Learn and verify recitation with a qualified teacher; do not rely on the app for examinations, religious rulings or safety-critical decisions. Beta features may change or lose compatibility. The licensed recitation-checking feature is offered free; no accuracy, latency or device-support guarantee is made.",
+    body: "Hifz, Follow the imam, voice search and automatic tajweed tips are experimental aids, not certification of correct Quran recitation, memorization, pronunciation or tajweed. Scores, word matches, hesitation detection and similar-ayah suggestions can be wrong or incomplete, even when marked Solid or clean. Tajweed hints do not reliably assess all articulation or recitation rules. Learn and verify recitation with a qualified teacher; do not rely on the app for examinations, religious rulings or safety-critical decisions. Beta features may change or lose compatibility. No accuracy, latency or device-support guarantee is made for recitation checking.",
   },
   {
     heading: "YOUR DATA, RECORDINGS AND OPTIONAL REPORTS",

@@ -629,7 +629,7 @@ Creative Commons may be contacted at creativecommons.org.
 export const OSS_LICENSES: OssLicense[] = [
   { component: "On-device inference runtime", name: "onnxruntime-web 1.20.1", source: "https://github.com/microsoft/onnxruntime/tree/v1.20.1", license: "MIT", text: ONNX_MIT },
   {
-    component: "Speech recognition model",
+    component: "Voice Lab test model (experimental, not the recitation checker)",
     name: "tarteel-ai/whisper-tiny-ar-quran",
     source: "https://huggingface.co/tarteel-ai/whisper-tiny-ar-quran",
     license: "Apache-2.0",
