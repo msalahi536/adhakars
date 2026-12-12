@@ -41,6 +41,8 @@
 /* Player (lesson / review / vocabulary) */
 .ab-player { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; background: var(--background); color: var(--foreground); }
 .ab-player-top { display: flex; align-items: center; gap: .75rem; padding: max(.75rem, env(safe-area-inset-top)) 1rem .5rem; }
+.ab-player-mid { flex: 1; min-width: 0; }
+.ab-player-step, .ab-step-sub { display: none; }
 .ab-progress { flex: 1; height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; }
 .ab-progress > div { height: 100%; border-radius: 999px; background: var(--primary); transition: width .4s; }
 .ab-player-title { font-family: var(--font-arabic); font-size: 1.1rem; }
