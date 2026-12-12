@@ -5,6 +5,7 @@ import { NewAdhkarMiniPlayer } from "@/components/design-v2/NewAdhkarMiniPlayer"
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { NewLaunch } from "@/components/design-v2/NewLaunch";
+import { DayMilestoneMoment } from "@/components/design-v2/DayMilestone";
 import { NewOnboarding, isOnboarded } from "@/components/design-v2/NewOnboarding";
 import { useDesignV2 } from "@/components/design-v2/design-gate";
 import "@/components/design-v2/dark.css";
@@ -392,6 +393,7 @@ function AppLayout() {
       {newDock ? <NewDock /> : <BottomNav />}
       {needsOnboarding && <NewOnboarding onDone={() => setNeedsOnboarding(false)} />}
       {design.enabled && <NewLaunch ready={ready} />}
+      {design.enabled && ready && !needsOnboarding && <DayMilestoneMoment />}
       <AdhanPlayer
         visible={adhan.visible}
         prayer={adhan.prayer}
