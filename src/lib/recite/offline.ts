@@ -187,15 +187,20 @@ export function rawPage(page: number): Promise<RawVerse[]> {
 }
 
 /** Word-by-word meaning, transliteration and word audio path for a page (not part of Content Sync, so cached a week). */
-export type WordMeanings = Record<string, { t: string; tr: string; a?: string }>;
+export type WordMeanings = Record<string, { t: string; tr: string; a?: string; /** IndoPak Nastaleeq text */ ip?: string }>;
 export function pageWordMeanings(page: number): Promise<WordMeanings> {
-  return weekCached(`meanings:${CACHE_V}:${page}`, async () => {
+  // "m2": entries also carry the IndoPak text (ayah ends too, for their numbers)
+  return weekCached(`meanings:m2:${page}`, async () => {
     const out: WordMeanings = {};
     let cursor: number | null = 1;
     while (cursor) {
-      const res = await fetchRetry(`${API}/verses/by_page/${page}?words=true&word_fields=position,audio_url&fields=verse_key&language=en&per_page=50&page=${cursor}`);
-      const data = await res.json() as { verses: { verse_key: string; words: { position: number; char_type_name: string; audio_url?: string | null; translation?: { text: string }; transliteration?: { text: string } }[] }[]; pagination?: { next_page: number | null } };
-      for (const v of data.verses) for (const w of v.words) if (w.char_type_name === "word") out[`${v.verse_key}:${w.position}`] = { t: w.translation?.text ?? "", tr: w.transliteration?.text ?? "", a: w.audio_url ?? undefined };
+      const res = await fetchRetry(`${API}/verses/by_page/${page}?words=true&word_fields=position,audio_url,text_indopak_nastaleeq&fields=verse_key&language=en&per_page=50&page=${cursor}`);
+      const data = await res.json() as { verses: { verse_key: string; words: { position: number; char_type_name: string; audio_url?: string | null; text_indopak_nastaleeq?: string; translation?: { text: string }; transliteration?: { text: string } }[] }[]; pagination?: { next_page: number | null } };
+      for (const v of data.verses) for (const w of v.words) {
+        const ip = w.text_indopak_nastaleeq || undefined;
+        if (w.char_type_name === "word") out[`${v.verse_key}:${w.position}`] = { t: w.translation?.text ?? "", tr: w.transliteration?.text ?? "", a: w.audio_url ?? undefined, ip };
+        else if (w.char_type_name === "end" && ip) out[`${v.verse_key}:${w.position}`] = { t: "", tr: "", ip };
+      }
       cursor = data.pagination?.next_page ?? null;
     }
     return out;

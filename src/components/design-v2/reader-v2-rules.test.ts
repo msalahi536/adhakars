@@ -16,6 +16,7 @@ describe("new reader rules", () => {
     expect(dvMushafStyle(null)).toBe("smooth");
     expect(dvMushafStyle("nonsense")).toBe("smooth");
     expect(dvMushafStyle("printed")).toBe("printed");
+    expect(dvMushafStyle("indopak")).toBe("indopak");
     expect(DV_SMOOTH_INK).toEqual({ paper: "#1F1A12", white: "#111827", night: "#E8EDF1" });
   });
 });

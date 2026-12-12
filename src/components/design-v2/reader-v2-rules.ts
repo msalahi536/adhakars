@@ -9,15 +9,18 @@ export function dvMushafTheme(raw: string | null | undefined): DvMushafTheme {
   return raw === "white" || raw === "paper" ? raw : "night";
 }
 /** Mushaf text style: "smooth" sets each line as one Uthmanic-script run, "printed" keeps the QPC page fonts. */
-export type DvMushafStyle = "smooth" | "printed";
+export type DvMushafStyle = "smooth" | "printed" | "indopak";
 export const DV_MUSHAF_STYLES: { id: DvMushafStyle; label: string; hint: string }[] = [
   { id: "smooth", label: "Smooth", hint: "Uthmanic script" },
   { id: "printed", label: "Printed", hint: "Printed page fonts" },
+  { id: "indopak", label: "IndoPak", hint: "Nastaleeq script" },
 ];
 export const DV_STYLE_KEY = "design_v2:mushaf-style";
-/** New users get Smooth; only an explicit "printed" keeps the page fonts. */
+/** New users get Smooth; an explicit "printed" or "indopak" is kept. IndoPak sets the IndoPak Nastaleeq
+ *  text (`text_indopak_nastaleeq`) on the same 604-page lines as Smooth, so page numbers, Hifz progress
+ *  and mistakes stay the same in every style. */
 export function dvMushafStyle(raw: string | null | undefined): DvMushafStyle {
-  return raw === "printed" ? "printed" : "smooth";
+  return raw === "printed" || raw === "indopak" ? raw : "smooth";
 }
 /** Ink for each theme in Smooth style. */
 export const DV_SMOOTH_INK: Record<DvMushafTheme, string> = { paper: "#1F1A12", white: "#111827", night: "#E8EDF1" };
