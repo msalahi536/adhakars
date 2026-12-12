@@ -97,7 +97,7 @@ function AppLayout() {
   const isAdhkar = ["/app", "/app/", "/app/morning", "/app/evening"].includes(pathname);
   const isSettings = pathname.startsWith("/app/settings");
   const showSettings = !pathname.startsWith("/app/settings");
-  const infoPage = design.enabled && ["/app/privacy", "/app/terms", "/app/licenses", "/app/acknowledgements", "/app/about", "/app/progress"].includes(pathname);
+  const infoPage = design.enabled && ["/app/privacy", "/app/terms", "/app/licenses", "/app/acknowledgements", "/app/about"].includes(pathname);
   const newLibrary = design.enabled && (infoPage || pathname === "/app/more/zakat" || pathname.startsWith("/app/hifz/") || pathname === "/app/settings" || pathname === "/app/hifz" || pathname === "/app/arabic" || pathname === "/app/duas" || pathname === "/app/qibla" || pathname === "/app/tasbih" || pathname === "/app/period" || pathname === "/app/ruqyah" || pathname === "/app/hajj" || pathname === "/app/fasting" || pathname === "/app/morning" || pathname === "/app/evening" || pathname === "/app/sleep" || ((pathname === "/app/hadith" || pathname === "/app/tafsir") && Object.values((search ?? {}) as Record<string, unknown>).every(v => v === undefined)));
 
   // Derive phase and backgrounds directly during render to prevent transition flashes

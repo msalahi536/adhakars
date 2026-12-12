@@ -137,13 +137,6 @@ html[data-visual-phase] .app-shell.is-home { background: linear-gradient(180deg,
 .home-adhkar-dialog { max-width: 360px; }
 .home-adhkar-choice { justify-content: flex-start; height: 52px; border-radius: 16px; }
 .home-adhkar-choice > span { flex: 1; text-align: left; }
-.home-progress-summary { display: flex; flex-direction: column; gap: 4px; margin: 28px 0; }
-.home-progress-summary strong { font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--accent); }
-.home-progress-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; margin-top: 15px; }
-.home-progress-days > span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
-.home-progress-days > .is-complete { background: var(--accent); color: var(--accent-foreground); }
-.home-progress-row { display: flex; width: 100%; height: 48px; padding: 0; gap: 12px; border-bottom: 1px solid var(--border); border-radius: 0; }
-.home-progress-row span { flex: 1; text-align: left; }
 @media (min-width: 600px) {
   .is-home .app-background { background-size: 440px auto; }
 }
