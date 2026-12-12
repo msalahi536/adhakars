@@ -38,7 +38,8 @@ import {autoSaveMushaf,cachedJson,verseLocation as offlineVerseLocation,wordLoca
 import {useDesignV2} from "@/components/design-v2/design-gate";
 import { recordRecitation } from "@/lib/recite/mistake-log";
 import { isMarkedForReview, markVerseForReview, verseBox, verseKeyOf, verseShareText } from "@/lib/recite/verse-actions";
-import { DvHadithSheet, DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
+import { DvAyahMarkSheet, DvHadithSheet, DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
+import { AYAH_MARKS_EVENT, readAyahMarks, type AyahMark } from "@/lib/ayah-marks";
 import { ReciterPicker } from "@/components/design-v2/ReciterPicker";
 import { creditHifzReview } from "@/lib/recite/hifz-credit";
 import {DvMicActions,DvSheet,DvOptionsSheet,DvPersonalizeSheet,DvReciteNotice,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
@@ -77,7 +78,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const prefs=useMemo(()=>design?{...savedPrefs,...(!savedPrefs.pagingChosen?{paging:"swipe" as const}:{}),...(!savedPrefs.followChosen?{follow:false}:{})}:savedPrefs,[design,savedPrefs]);
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
   // long-press verse bar (design reader): the pressed ayah, where it sits, and the tafsir sheet
-  const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[hadithFor,setHadithFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
+  const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[hadithFor,setHadithFor]=useState<string|null>(null),[markFor,setMarkFor]=useState<string|null>(null),[ayahMarks,setAyahMarks]=useState<Record<string,AyahMark>>({}),[loopVerse,setLoopVerse]=useState<string|null>(null);
   const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("night"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"personalize"|"notice"|"mic"|"summary"|"mistakes"|null>(null);
   const [dvPractice,setDvPractice]=useState<{page:number;generation:number}|null>(null);
   const dvQariGeneration=useRef(0);
@@ -415,6 +416,22 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     return()=>{clear();el.removeEventListener("pointerdown",down,true);el.removeEventListener("pointermove",move,true);el.removeEventListener("pointerup",up,true);el.removeEventListener("pointercancel",clear,true);el.removeEventListener("click",swallow,true);el.removeEventListener("contextmenu",context,true);};
   },[design,lesson,page]);
   // the pressed ayah glows while its bar is open
+  // personal highlights and notes on ayat (see lib/ayah-marks): painted onto whatever pages are on screen
+  useEffect(()=>{const read=()=>setAyahMarks(readAyahMarks());read();window.addEventListener(AYAH_MARKS_EVENT,read);return()=>window.removeEventListener(AYAH_MARKS_EVENT,read);},[]);
+  useEffect(()=>{
+    const el=root.current;if(!el||!design)return;
+    let frame=0;
+    const paint=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+      el.querySelectorAll(".dv-hl,.dv-has-note").forEach(n=>n.classList.remove("dv-hl","dv-hl-slate","dv-hl-sky","dv-hl-rose","dv-hl-lilac","dv-has-note"));
+      for(const [verse,m] of Object.entries(ayahMarks)){
+        const words=[...el.querySelectorAll<HTMLElement>(`[data-q2-word^="${verse}:"]`)];
+        if(m.color)words.forEach(n=>n.classList.add("dv-hl",`dv-hl-${m.color}`));
+        if(m.note)words[words.length-1]?.classList.add("dv-has-note");
+      }
+    });};
+    paint();const mo=new MutationObserver(m=>{if(m.some(r=>r.addedNodes.length))paint();});mo.observe(el,{childList:true,subtree:true});
+    return()=>{mo.disconnect();cancelAnimationFrame(frame);};
+  },[ayahMarks,design,page]);
   useEffect(()=>{if(!verseMenu||!root.current)return;const els=[...root.current.querySelectorAll<HTMLElement>(`[data-q2-page="${verseMenu.page}"] [data-q2-word^="${verseMenu.verse}:"]`)];els.forEach(e=>e.classList.add("dv-verse-picked"));return()=>els.forEach(e=>e.classList.remove("dv-verse-picked"));},[verseMenu]);
   const surahTitle=(sura:number)=>sura===1?"Al-Fātiḥah":chapters.find(c=>c.id===sura)?.name_simple??"Surah";
   const playVerse=(verse:string,loop:boolean)=>{voice.cancel();const sura=Number(verse.split(":")[0]);quranPlayer.repeatVerse(loop?verse:null);setLoopVerse(loop?verse:null);
@@ -464,18 +481,20 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     {design&&dvSheet==="notice"&&<DvReciteNotice start={()=>{try{localStorage.setItem(RECITE_NOTICE_KEY,"1");}catch{/* storage may be restricted */}setDvSheet(null);setTimeout(mic,0);}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="mistakes"&&<DvMistakesSheet sessionTips={tips.length} sessionUnsure={result?result.words.filter(w=>w.status==="unsure").length:0} openSession={result?()=>setDvSheet("summary"):undefined} chapters={chapters} jump={key=>void dvMistakeJump(key,false)} practise={key=>void dvMistakeJump(key,true)} qari={key=>void dvMistakeQari(key)} close={()=>{dvQariGeneration.current++;audio.current?.pause();setDvSheet(null);}}/>}
     {design&&dvSheet==="mic"&&<DvMicActions checkFile={f=>{setDvSheet(null);checkRecording(f);}} sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
-    {design&&verseMenu&&<DvVerseBar verse={verseMenu.verse} anchor={verseMenu.anchor} at={verseMenu.at} bookmarked={verseBookmarked(verseMenu.verse)} reviewing={isMarkedForReview(verseMenu.verse)} repeating={loopVerse===verseMenu.verse&&player.playing} close={()=>setVerseMenu(null)} actions={{
+    {design&&verseMenu&&<DvVerseBar verse={verseMenu.verse} anchor={verseMenu.anchor} at={verseMenu.at} bookmarked={verseBookmarked(verseMenu.verse)} reviewing={isMarkedForReview(verseMenu.verse)} repeating={loopVerse===verseMenu.verse&&player.playing} marked={!!ayahMarks[verseMenu.verse]} close={()=>setVerseMenu(null)} actions={{
       play:()=>{playVerse(verseMenu.verse,false);setVerseMenu(null);},
       repeat:()=>{if(loopVerse===verseMenu.verse){quranPlayer.repeatVerse(null);setLoopVerse(null);toast("Repeat off");}else{playVerse(verseMenu.verse,true);toast(`Repeating ${verseMenu.verse}`);}setVerseMenu(null);},
       recite:()=>{setVerseMenu(null);if(voice.phase!=="active")mic();},
       tafsir:()=>{setTafsirFor(verseMenu.verse);setVerseMenu(null);},
       hadith:()=>{setHadithFor(verseMenu.verse);setVerseMenu(null);},
+      mark:()=>{setMarkFor(verseMenu.verse);setVerseMenu(null);},
       bookmark:()=>{toggleVerseBookmark(verseMenu.verse,verseMenu.page);setVerseMenu(null);},
       review:()=>{toast(markVerseForReview(verseMenu.verse,verseMenu.page)?`${verseMenu.verse} will come back in your hifz review`:"Start a hifz plan to review marked ayat");setVerseMenu(null);},
       copy:()=>{const {verse,page:pg}=verseMenu;setVerseMenu(null);void verseShareText(verse,pg,surahTitle(Number(verse.split(":")[0])),translationMap[verse]).then(t=>navigator.clipboard.writeText(t)).then(()=>toast("Copied"),()=>toast("Couldn’t copy"));},
     }}/>}
     {design&&tafsirFor&&<DvTafsirSheet verse={tafsirFor} title={surahTitle(Number(tafsirFor.split(":")[0]))} translation={translationMap[tafsirFor]} close={()=>setTafsirFor(null)}/>}
     {design&&wordMenu&&<DvSheet title={wordMenu.text} close={()=>setWordMenu(null)} className="dv-word-menu"><div className="dv-action-list"><button type="button" onClick={()=>markMistake(wordMenu)}><Flag size={20} strokeWidth={1.5}/><span>Mark as a mistake<small>The checker missed it. It goes to your mistakes to review.</small></span></button><button type="button" onClick={()=>{const w=wordMenu;setWordMenu(null);void dvMistakeQari(w.key);}}><Volume2 size={20} strokeWidth={1.5}/><span>Hear the qari<small>How this word is recited</small></span></button></div></DvSheet>}
+    {design&&markFor&&<DvAyahMarkSheet verse={markFor} title={surahTitle(Number(markFor.split(":")[0]))} close={()=>setMarkFor(null)}/>}
     {design&&hadithFor&&<DvHadithSheet verse={hadithFor} title={surahTitle(Number(hadithFor.split(":")[0]))} close={()=>setHadithFor(null)}/>}
     {design&&dvSheet==="summary"&&judged&&<DvSummarySheet credited={hifzCredit.length} result={judged} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={key=>void dvMistakeQari(key)} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}
