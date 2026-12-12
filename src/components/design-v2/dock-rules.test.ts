@@ -6,7 +6,7 @@ test("each destination owns its selected tab, including trailing-slash deep link
     expect(dockTab(tab.to)).toBe(index);
     expect(dockTab(`${tab.to}/`)).toBe(index);
   });
-  expect(dockTab("/app/settings")).toBeNull();
+  expect(dockTab("/app/settings")).toBe(3); // settings sits under More
 });
 test("the active slot is 87px and the others evenly fill the same bar without overlap", () => {
   expect(ACTIVE_SLOT).toBe(87);

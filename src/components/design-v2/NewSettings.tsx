@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import {
-  ALargeSmall, Bell, BookOpen, Check, ChevronLeft, ChevronRight, Database, FileText, Flame, Heart, Highlighter, Info,
+  ALargeSmall, Bell, BookOpen, CloudUpload, Check, ChevronLeft, ChevronRight, Database, FileText, Flame, Heart, Highlighter, Info,
   Languages, LogOut, Mail, MapPin, Mic, ScrollText, Settings2, Sparkles, Star, Sun, Moon, Trash2, Type, UserRound, Vibrate, Volume2, GraduationCap, Scale,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -242,6 +242,28 @@ function EmailSheet({ open, close }: { open: boolean; close: () => void }) {
 
 /* ---------------- account ---------------- */
 
+function BackupGroup() {
+  const [last, setLast] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const read = () => void import("@/lib/backup").then((m) => setLast(m.lastBackupAt()));
+    read();
+    window.addEventListener("husn:backup-update", read);
+    return () => window.removeEventListener("husn:backup-update", read);
+  }, []);
+  const now = async () => {
+    setBusy(true); setFailed(false);
+    const { syncBackup, lastBackupAt } = await import("@/lib/backup");
+    const ok = await syncBackup();
+    setBusy(false); setFailed(!ok); setLast(lastBackupAt());
+  };
+  const when = last ? new Date(last).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Not yet";
+  return <Group label="Backup">
+    <Row icon={<CloudUpload/>} label={busy ? "Backing up…" : "Back up now"} value={failed ? "Didn't work, try again" : when} onClick={busy ? undefined : () => void now()}/>
+  </Group>;
+}
+
 function AccountPage({ back }: { back: () => void }) {
   const { user, ready } = useUser();
   const [confirm, setConfirm] = useState(false);
@@ -264,13 +286,14 @@ function AccountPage({ back }: { back: () => void }) {
         <Row label="Email" value={user.email ?? "Not shared"}/>
         <Row label="Signed in with" value={providerName(user)}/>
       </Group>
+      <BackupGroup/>
       <Group label="Session">
         <Row icon={<LogOut/>} label="Sign out" onClick={() => void signOut()}/>
       </Group>
       <Group label="Danger zone">
         <Row icon={<Trash2/>} label="Delete account" onClick={() => setConfirm(true)} danger/>
       </Group>
-      <p className="st2-note">Deletes your account and anything it saved online, like recitation reports. Progress on this phone stays.</p>
+      <p className="st2-note">Deletes your account and anything it saved online, like your progress backup and recitation reports. Progress on this phone stays.</p>
     </>}
     <Sheet open={confirm} close={() => setConfirm(false)} label="Delete account">
       <h2>Delete account?</h2>
