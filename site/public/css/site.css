@@ -40,7 +40,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- header ---------- */
 .nav-wrap { position: sticky; top: 0; z-index: 50; padding: 14px 20px 0; }
-.nav { max-width: 1040px; margin: 0 auto; height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 22px; background: rgb(255 255 255 / .86); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 1px 2px rgb(16 16 24 / .03); }
+.nav { max-width: 760px; margin: 0 auto; height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 22px; background: rgb(255 255 255 / .86); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 1px 2px rgb(16 16 24 / .03); }
 .nav-logo .logo { height: 21px; width: auto; color: var(--ink); }
 .nav-links { display: flex; gap: 30px; margin: 0 auto; font-size: 14px; color: var(--ink-2); }
 .nav-links a { transition: color .15s; }
@@ -68,10 +68,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-text { text-align: center; padding-bottom: 56px; }
 .hero h1 { font-size: clamp(40px, 5.6vw, 62px); line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 18px; }
 .hero .lead { max-width: 420px; margin: 0 auto 26px; }
-/* The phone art is cut on its right and bottom, so it runs into the page's right edge and the hero's
-   bottom edge (like the mockup) instead of ending in mid-air. */
-.hero-phone { align-self: end; margin-right: calc(min(0px, (var(--max) - 100vw) / 2) - 20px); display: flex; justify-content: flex-end; }
-.hero-phone img { display: block; width: 100%; max-width: 860px; height: auto; filter: drop-shadow(-24px 10px 40px rgb(16 16 24 / .12)); }
+/* The phone art is cut off on its right side, so that side fades out instead of ending on a hard edge. */
+.hero-phone { align-self: end; margin-right: -20px; }
+.hero-phone img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 99%); mask-image: linear-gradient(to right, #000 78%, transparent 99%); }
 .stores { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .store { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 12px; border-radius: 10px; background: #000; color: #fff; border: 1px solid #000; transition: transform .15s, background-color .15s; }
 .store:hover { background: #1d1d20; }
