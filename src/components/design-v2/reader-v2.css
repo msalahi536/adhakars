@@ -241,8 +241,8 @@ body:has(.dv-reader) .qh-mini { display: none !important; }
 .dv-goto h2 { font: 700 17px/22px var(--font-new-home) !important; }
 .dv-goto h3 { font: 600 12.5px/16px var(--font-new-home) !important; color: #6b7280; margin: 12px 0 8px !important; }
 .dv-goto .q2-juz-scrubber { display: none !important; }
-.dv-goto .q2-recent { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.dv-goto .q2-recent > button { flex: none; height: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border-radius: 12px; border: 0; background: #f4f6f8; color: #111827; font-weight: 600; font-size: 13px; box-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08); }
+.dv-goto .q2-recent { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 6px 6px 4px 0; }
+.dv-goto .q2-recent-item > button:not(.q2-recent-remove) { flex: none; height: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border-radius: 12px; border: 0; background: #f4f6f8; color: #111827; font-weight: 600; font-size: 13px; box-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08); }
 .dv-goto .q2-recent small { font-size: 11px; color: #6b7280; }
 .dv-goto .q2-segments { display: flex; gap: 8px; margin: 12px 0 10px; background: none; padding: 0; }
 .dv-goto .q2-segments > button { height: 26px; padding: 0 12px; border-radius: 999px; background: #e0e8ef; color: #374151; font: 600 12.5px/1 var(--font-new-home); box-shadow: none; }
@@ -645,3 +645,7 @@ html.dv-dark .dv-toggle [role="switch"][data-state="checked"] > span { backgroun
 .dv-hadith-item a { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font: 500 12.5px/1 var(--font-new-home); color: #4f6470; }
 .dv-hadith-more { display: block; margin: 14px auto 4px; padding: 9px 16px; border-radius: 999px; background: #eef2f6; color: #16202c; font: 500 13px/1 var(--font-new-home); }
 .dv-hadith-credit { margin: 12px 0 0; font: 400 11.5px/1.4 var(--font-new-home); color: #94a3b8; text-align: center; }
+.dv-summary-buttons .dv-not-mistake { color: #4f6470; background: #f4f6f8; border-color: #e3e8ed; }
+.dv-stuck-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.dv-stuck-row button { min-height: 38px; padding: 0; justify-content: center; }
+.dv-stuck-help { margin: 6px 2px 4px; font: 400 12px/1.4 var(--font-new-home); color: #6b7280; }

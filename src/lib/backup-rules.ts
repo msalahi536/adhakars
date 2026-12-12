@@ -7,7 +7,7 @@ const EXACT = new Set([
   "quran-v2:bookmarks", "quran-v2:preferences", "quran-v2:recent", "adhkar:quran", "adhkar:quran:last", "adhkar:quran:favorite-reciters",
   "adhkar:commitment", "adhkar:longest", "adhkar:home-goals", "adhkar:display", "adhkar:tasbih", "adhkar:hadith:saved",
   "adhkar:hajj:v1", "adhkar:ruqyah:checklist", "adhkar:adhan-prefs", "adhkar:adhan-reciter", "adhkar:notifications",
-  "tafsir:book", "hifz_tafsir_book", "design_v2:mushaf-style", "design_v2:mushaf-theme",
+  "tafsir:book", "hifz_tafsir_book", "design_v2:mushaf-style", "design_v2:mushaf-theme", "husn:milestones-seen:v1",
 ]);
 /** Daily adhkar counts (`adhkar:<kind>:<date>`) and personal tafsir notes. */
 const PREFIX = [/^adhkar:(morning|evening|sleep|wake|salah_[a-z]+):\d{4}-\d{2}-\d{2}$/, /^tafsir:note:/];

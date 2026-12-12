@@ -1,0 +1,13 @@
+.dm-backdrop { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 24px; background: rgb(6 11 16 / .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: dm-fade .3s ease both; }
+.dm-card { width: min(100%, 340px); padding: 30px 24px 22px; border-radius: 28px; text-align: center; color: #f4f8fb; background: radial-gradient(120% 70% at 50% 0%, #22303d 0%, #121c25 65%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -20px rgb(0 0 0 / .6); font-family: var(--font-new-home); animation: dm-rise .45s cubic-bezier(.2,.9,.25,1.1) both; }
+.dm-eyebrow { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #8d9ea6; }
+.dm-number { margin: 10px 0 0; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; background: linear-gradient(180deg, #ffffff, #a9b7bf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dm-card h2 { margin: 6px 0 10px; font-size: 20px; font-weight: 600; }
+.dm-line { margin: 0 0 22px; font-size: 14px; line-height: 1.55; color: #a2acb6; }
+.dm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dm-actions button { height: 46px; border-radius: 999px; font: 600 15px/1 var(--font-new-home); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.dm-share { background: rgb(255 255 255 / .08); color: #f4f8fb; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+.dm-done { background: #f4f8fb; color: #0d171f; }
+@keyframes dm-fade { from { opacity: 0; } }
+@keyframes dm-rise { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .dm-backdrop, .dm-card { animation: none; } }

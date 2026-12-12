@@ -1,6 +1,6 @@
 import "./sheets";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Users, Volume2 } from "lucide-react";
+import { Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, ListChecks, Mic, Pause, Play, Repeat, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -10,11 +10,12 @@ import type { CheckResult, TajweedHint } from "@/lib/hifz-ai";
 import { mistakeRows } from "@/lib/hifz-ai/word-clip";
 import { mistakeCount } from "@/components/recite/ai-feedback";
 import { useMistakes } from "@/lib/recite/use-mistakes";
-import { clearMistakes } from "@/lib/recite/mistake-log";
+import { clearMistakes, dismissMistakes } from "@/lib/recite/mistake-log";
+import { noteFalsePositive } from "@/lib/recite/false-positives";
 import type { Chapter } from "@/lib/quran";
 import type { CheckingLevel, ReaderPreferences } from "@/components/quran-v2/ReaderSheets";
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
-import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
+import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, STUCK_CHOICES, withoutDismissed, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
 import { useQuery } from "@tanstack/react-query";
 import { recitePageOptions } from "@/lib/recite/data";
@@ -132,6 +133,11 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
     {toggle("follow", "Move page with recitation", "Turn pages and scroll to the word being recited")}
     {prefs.layout !== "Translation" && toggle("translation", "Translation under each ayah")}
     <label className="dv-toggle dv-memorize-toggle"><span>Memorize mode<small>Hide the words and recite from memory. Counts toward your hifz review.</small></span><Switch aria-label="Memorize mode" checked={hidden} onCheckedChange={setHidden}/></label>
+    <h3>Mark when I'm stuck</h3>
+    <div className="dv-mode-row dv-stuck-row" role="radiogroup" aria-label="Mark a word as a mistake when I'm stuck on it">
+      {STUCK_CHOICES.map(sec => { const on = (prefs.stuckSeconds ?? 0) === sec; return <button type="button" role="radio" aria-checked={on} key={sec} className={on ? "is-on" : ""} onClick={() => change({ stuckSeconds: sec })}>{sec ? `${sec}s` : "Off"}</button>; })}
+    </div>
+    <p className="dv-stuck-help">If you stop in the middle of an ayah for this long, the word you're stuck on counts as a mistake.</p>
     <div className="dv-size">
       <div className="dv-size-head"><span>Arabic text size</span><span className="dv-size-preview" lang="ar" dir="rtl" style={{ fontSize: `${prefs.size}px` }}>بِسۡمِ ٱللَّهِ</span></div>
       <Slider aria-label="Arabic text size" min={18} max={44} step={1} value={[prefs.size]} onValueChange={([v]) => { if (v) change({ size: v }); }}/>
@@ -279,10 +285,18 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
   result: CheckResult; recording: Blob | null; tips: TajweedHint[]; surah: (sura: number) => string;
   again: () => void; close: () => void; qari: (key: string) => void;
 }) {
-  const ayat = judgedAyat(result.words), accuracy = sessionAccuracy(result.words, 1);
+  // "Not a mistake" takes a row out at once: it counts as correct here and leaves the saved mistakes list
+  const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
+  const shown = useMemo(() => withoutDismissed(result, dismissed), [result, dismissed]);
+  const ayat = judgedAyat(shown.words), accuracy = sessionAccuracy(shown.words, 1);
   // wrong, skipped and added words: the same set mistakeCount counts
-  const mistakes = mistakeRows(result);
-  const count = mistakeCount(result);
+  const mistakes = mistakeRows(shown);
+  const count = mistakeCount(shown);
+  const notMistake = (id: string, key: string, word?: CheckResult["words"][number]) => {
+    setDismissed(d => new Set(d).add(id));
+    dismissMistakes([key]);
+    noteFalsePositive({ key, added: id.endsWith("+"), expected: word?.expected, heard: word?.heard });
+  };
   const title = ayat.length ? `${surah(ayat[0]!.sura)} ${ayatRangeLabel(ayat)}` : "Recitation";
   return <DvSheet title={title} close={close} className="dv-summary">
     <p className="dv-summary-score">{accuracy === null ? "—" : `${accuracy}%`}</p>
@@ -296,10 +310,12 @@ export function DvSummarySheet({ result, recording, tips, surah, again, close, q
       {mistakes.map(m => { const id = m.added ? `${m.key}+` : m.key; return <section key={id} className="dv-summary-row">
         <div><strong lang="ar" dir="rtl">{m.text}</strong><small>{m.added ? "A word was added before this one" : m.word ? mistakeExplanation(m.word) : ""}</small></div>
         <div className="dv-summary-buttons">
+          <button type="button" className="dv-not-mistake" onClick={() => notMistake(id, m.key, m.word)} aria-label={`Not a mistake: ${m.text}`}><CheckCheck size={13}/>Not a mistake</button>
           <button type="button" onClick={() => qari(m.key)}><Volume2 size={13}/>Qari</button>
         </div>
       </section>; })}
     </div>
+    {!mistakes.length && dismissed.size > 0 && <p className="dv-summary-credit"><Check size={14} aria-hidden="true"/>No mistakes left. Thanks for the correction.</p>}
     {credited > 0 && <p className="dv-summary-credit"><Check size={14} aria-hidden="true"/>Counts toward your hifz review</p>}
     <div className="dv-summary-actions">
       <button type="button" className="dv-outline" onClick={again}>Recite again</button>

@@ -55,3 +55,35 @@ export function withTajweedDefault<T extends { tajweed: boolean; tajweedChosen?:
   if ("tajweed" in patch) return { ...next, tajweedChosen: true };
   return next.tajweedChosen ? next : { ...next, tajweed: next.level === "strict" };
 }
+
+/** "Not a mistake": the result as the reciter corrected it. A dismissed word counts as correct; a dismissed
+ *  added-word row (id `<key>+`) drops that addition. Pure, so the summary, its score and its count agree. */
+export function withoutDismissed<R extends { words: readonly Word[]; extras?: readonly { kind: string; atKey: string }[] }>(result: R, dismissed: ReadonlySet<string>): R {
+  if (!dismissed.size) return result;
+  return {
+    ...result,
+    words: result.words.map(w => dismissed.has(w.key) && (w.status === "wrong" || w.status === "skipped") ? { ...w, status: "correct" } : w),
+    extras: result.extras?.filter(e => !(e.kind === "extra" && dismissed.has(`${e.atKey}+`))),
+  } as R;
+}
+
+/** Choices for "Mark when I'm stuck" (seconds without moving on, mid-ayah). 0 = off. */
+export const STUCK_CHOICES = [0, 3, 5, 8, 12] as const;
+/** The word the reciter is stuck on: the first word not yet said, when it continues an ayah already begun
+ *  (being quiet between ayat is never "stuck"). Null when nothing was said yet or the reading is at an ayah end. */
+export function stuckCandidate(words: readonly Word[]): string | null {
+  let last = -1;
+  for (let i = 0; i < words.length; i++) if (words[i]!.status !== "pending") last = i;
+  if (last < 0) return null;
+  const current = words[last]!;
+  if (current.status === "in_progress") return current.key;
+  const next = words[last + 1];
+  if (!next || next.status !== "pending") return null;
+  const verse = (k: string) => k.split(":").slice(0, 2).join(":");
+  return verse(next.key) === verse(current.key) ? next.key : null;
+}
+/** Words the reciter got stuck on count as mistakes (unless they were already marked). */
+export function withStuck<R extends { words: readonly Word[] }>(result: R, stuck: ReadonlySet<string>): R {
+  if (!stuck.size) return result;
+  return { ...result, words: result.words.map(w => stuck.has(w.key) && w.status !== "wrong" && w.status !== "skipped" && w.status !== "pending" ? { ...w, status: "wrong", stuck: true } : w) } as R;
+}
