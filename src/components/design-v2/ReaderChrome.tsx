@@ -174,6 +174,57 @@ export function DvMistakesSheet({ chapters, jump, practise, qari, close, session
   </DvSheet>;
 }
 
+/** First open of the mushaf (owner's approved mockup): three big visual choices, theme, how you read and
+ *  text size, then Done. Everything else stays in the Mushaf options sheet. */
+type ReadWay = "pages" | "scroll" | "translation";
+const READ_WAYS: { id: ReadWay; label: string; hint: string }[] = [
+  { id: "pages", label: "Pages", hint: "15 line mushaf, swipe to turn" },
+  { id: "scroll", label: "Scroll", hint: "One continuous page" },
+  { id: "translation", label: "Translation", hint: "Arabic, transliteration and meaning" },
+];
+function WayIcon({ id }: { id: ReadWay }) {
+  return <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {id === "pages" && <><rect x="9" y="5" width="20" height="28" rx="2"/><path d="M13 11h12M13 15h12M13 19h12M13 23h12M13 27h8"/><path d="M33 17a5 5 0 0 1-3 9m0 0 2.5.5M30 26l.8-2.4"/></>}
+    {id === "scroll" && <><rect x="9" y="5" width="16" height="30" rx="2"/><path d="M13 10h8M13 14h8M13 18h8M13 22h8M13 26h8M13 30h8M31 9v20m0 0-3-3m3 3 3-3"/></>}
+    {id === "translation" && <><path d="M12 8h18M8 13.5h22" strokeWidth="1.6"/><path d="M8 18.5h14" strokeDasharray="1.5 2.2"/><path d="M8 23h22M8 27.5h22M8 32h14" opacity=".75"/></>}
+  </svg>;
+}
+function PageSwatch() {
+  return <span className="dv-swatch-page" aria-hidden="true"><i className="is-head"/><i/><i/><i className="has-mark"><b/></i><i/><i/><i className="is-short"/></span>;
+}
+export function DvPersonalizeSheet({ theme, setTheme, prefs, change, close }: {
+  theme: DvMushafTheme; setTheme: (t: DvMushafTheme) => void;
+  prefs: ReaderPreferences; change: (p: Partial<ReaderPreferences>) => void; close: () => void;
+}) {
+  const way: ReadWay = prefs.layout === "Translation" ? "translation" : prefs.paging === "swipe" ? "pages" : "scroll";
+  const pick = (w: ReadWay) => change(w === "translation"
+    ? { paging: "scroll", layout: "Translation", arabic: true, ...(!prefs.translit && !prefs.translation ? { translation: true, translit: true } : {}) }
+    : { paging: w === "pages" ? "swipe" : "scroll", layout: "Mushaf text" });
+  return <DvSheet title="Personalize your mushaf" close={close} className="dv-personalize2">
+    <p className="dv-p2-sub">Three quick choices. Everything else lives in the options button.</p>
+    <h3>Theme</h3>
+    <div className="dv-p2-themes" role="radiogroup" aria-label="Mushaf theme">
+      {DV_MUSHAF_THEMES.map(t => <button type="button" role="radio" aria-checked={theme === t.id} key={t.id} className={`dv-p2-theme is-${t.id}${theme === t.id ? " is-on" : ""}`} onClick={() => setTheme(t.id)}>
+        <span className="dv-p2-swatch"><PageSwatch/>{theme === t.id && <span className="dv-p2-check"><Check size={11} strokeWidth={3}/></span>}</span>
+        <span className="dv-p2-label">{t.label}</span>
+      </button>)}
+    </div>
+    <h3>How you read</h3>
+    <div className="dv-p2-ways" role="radiogroup" aria-label="How you read">
+      {READ_WAYS.map(w => <button type="button" role="radio" aria-checked={way === w.id} key={w.id} className={`dv-p2-way${way === w.id ? " is-on" : ""}`} onClick={() => pick(w.id)}>
+        {way === w.id && <span className="dv-p2-check"><Check size={11} strokeWidth={3}/></span>}
+        <WayIcon id={w.id}/><strong>{w.label}</strong><small>{w.hint}</small>
+      </button>)}
+    </div>
+    <h3>Text size</h3>
+    <div className="dv-p2-size">
+      <p lang="ar" dir="rtl" style={{ fontSize: `${prefs.size}px` }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+      <div className="dv-p2-slider"><span aria-hidden="true">A</span><Slider aria-label="Arabic text size" min={18} max={44} step={1} value={[prefs.size]} onValueChange={([v]) => { if (v) change({ size: v }); }}/><span aria-hidden="true" className="is-big">A</span></div>
+    </div>
+    <button type="button" className="dv-personalize-done" onClick={close}>Done</button>
+  </DvSheet>;
+}
+
 /** Shown once, before the first recitation: what the checker is, instead of a line over the mushaf. */
 export function DvReciteNotice({ start, close }: { start: () => void; close: () => void }) {
   return <DvSheet title="Before you recite" close={close} className="dv-recite-notice">
