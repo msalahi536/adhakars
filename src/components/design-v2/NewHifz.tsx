@@ -32,16 +32,7 @@ const MINUTE_CHOICES = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 /* ---------------- shared bits ---------------- */
 
 function MushafArt() {
-  return <svg className="hz2-art" viewBox="0 0 220 170" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M110 62c-18-10-44-13-66-9v66c22-4 48-1 66 9 18-10 44-13 66-9V53c-22-4-48-1-66 9z"/>
-    <path d="M110 62v66"/>
-    {[0, 1, 2, 3, 4, 5].map(i => <path key={`l${i}`} d={`M54 ${66 + i * 8}c16-2 32 0 46 5`} opacity=".55"/>)}
-    {[0, 1, 2, 3, 4, 5].map(i => <path key={`r${i}`} d={`M120 ${71 + i * 8}c14-5 30-7 46-5`} opacity=".55"/>)}
-    <path d="M70 128l40 26 40-26M86 138l-18 18M134 138l18 18"/>
-    <path d="M150 34c18 4 30 18 30 34" strokeDasharray="3 4"/>
-    <path d="M60 46c-6-14 2-30 18-36" strokeDasharray="3 4"/>
-    <path d="M74 6l5 4-6 3"/>
-  </svg>;
+  return <img className="hz2-art" src="/hifz/mushaf-stand.png" alt="" aria-hidden="true" width={640} height={601}/>;
 }
 
 function Back({ onClick, label = "Back" }: { onClick: () => void; label?: string }) {

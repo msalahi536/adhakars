@@ -21,7 +21,7 @@ html:has(.hz2-flow) { background: #0d171f; }
 .hz2-foot { margin: calc(14 * var(--u)) 0 0; font-size: calc(12.5 * var(--u)); line-height: calc(17 * var(--u)); color: #8d96a1; }
 .is-center { text-align: center; }
 .hz2-intro .hz2-lead { max-width: calc(300 * var(--u)); }
-.hz2-art { width: calc(220 * var(--u)); color: #c4ced4; }
+.hz2-art { width: calc(230 * var(--u)); height: auto; }
 
 .hz2-btn { width: 100%; height: calc(52 * var(--u)); border: 0; border-radius: 999px; background: #f4f8fb; color: #0d171f; font: 600 calc(16 * var(--u)) / 1 var(--font-new-home); cursor: pointer; transition: transform 120ms ease, opacity 160ms ease; }
 .hz2-btn:active { transform: scale(.98); }
