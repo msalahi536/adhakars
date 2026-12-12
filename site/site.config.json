@@ -1,0 +1,14 @@
+{
+  "origin": "https://husn.app",
+  "description": "Husn is a Quran companion that listens as you recite and helps you correct your Tajweed, with Hifz, adhkar and salah in one calm app.",
+  "email": "msalahi536@gmail.com",
+  "appStore": "https://apps.apple.com/us/app/sahih-al-adhkar/id6791834420",
+  "googlePlay": "https://play.google.com/store/apps/details?id=com.mindcastmedia.adhkar",
+  "social": { "youtube": "", "instagram": "", "x": "", "tiktok": "" },
+  "videoReview": { "youtubeId": "", "name": "", "title": "", "quote": "" },
+  "reviews": [
+    { "sample": true, "stars": 5, "text": "A real review from a Husn user will go here. Replace this card in site.config.json.", "name": "Reviewer name", "place": "City" },
+    { "sample": true, "stars": 5, "text": "A real review from a Husn user will go here. Replace this card in site.config.json.", "name": "Reviewer name", "place": "City" },
+    { "sample": true, "stars": 5, "text": "A real review from a Husn user will go here. Replace this card in site.config.json.", "name": "Reviewer name", "place": "City" }
+  ]
+}
