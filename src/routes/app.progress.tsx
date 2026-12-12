@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Sun, Moon, Heart, CircleDot } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HeaderBackButton } from "@/components/HeaderBackButton";
 import { getConsistency, getLifetime, getDaysOfRemembrance } from "@/lib/storage";
 
 export const Route = createFileRoute("/app/progress")({
@@ -27,6 +28,7 @@ function Progress() {
   }, []);
   return <main className="scroll-area home-progress">
     <div className="mx-auto w-full max-w-md px-6 pt-16">
+      <HeaderBackButton fallbackTo="/app"/>
       <h1 className="font-display text-4xl">Your Progress</h1>
       <div className="home-progress-summary"><strong>{data?.days ?? 0}</strong><span>days of remembrance</span></div>
       <div className="grid grid-cols-2 gap-6 border-y border-border py-5">

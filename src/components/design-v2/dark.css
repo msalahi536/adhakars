@@ -361,7 +361,7 @@ html.dv-dark .app-shell.is-info .page-header { background: transparent !importan
 html.dv-dark .app-shell.is-info .page-header > div { max-width: none !important; padding: calc(57 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u)) !important; text-align: left !important; }
 html.dv-dark .app-shell.is-info .page-header .label-caps { display: none; }
 html.dv-dark .app-shell.is-info .app-page-title, html.dv-dark .app-shell.is-info .home-progress h1 { margin: 0 !important; font-family: var(--font-new-home) !important; font-size: calc(26 * var(--u)) !important; line-height: calc(32 * var(--u)) !important; font-weight: 700 !important; color: #f4f8fb !important; text-align: left; }
-html.dv-dark .app-shell.is-info .header-icon-button { top: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px)) !important; left: calc(20 * var(--u)) !important; width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: rgb(255 255 255 / .07) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #f4f8fb !important; }
+html.dv-dark .app-shell.is-info .header-icon-button { top: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px)) !important; left: calc(20 * var(--u)) !important; width: calc(44 * var(--u)) !important; height: calc(44 * var(--u)) !important; border-radius: 50%; background: rgb(255 255 255 / .07) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #f4f8fb !important; }
 html.dv-dark .app-shell.is-info .scroll-area > div { padding-left: calc(20 * var(--u)) !important; padding-right: calc(20 * var(--u)) !important; padding-bottom: calc(130 * var(--u)) !important; }
 html.dv-dark .app-shell.is-info .glass-card { border: 0 !important; border-radius: calc(20 * var(--u)) !important; background: rgb(255 255 255 / .06) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1) !important; backdrop-filter: none; }
 html.dv-dark .app-shell.is-info .glass-card .label-caps, html.dv-dark .app-shell.is-info section h2.label-caps { text-transform: none; letter-spacing: 0; font-size: calc(15 * var(--u)); font-weight: 600; color: #f4f8fb !important; }
@@ -377,3 +377,5 @@ html.dv-dark .app-shell.is-info .home-progress h2 { font-family: var(--font-new-
 html.dv-dark .app-shell.is-info .home-progress .border-y { border-color: rgb(255 255 255 / .08); }
 html.dv-dark .app-shell.is-info .home-progress-days span.is-complete { background: #a9b7bf; color: #0d171f; }
 html.dv-dark .app-shell.is-info .home-progress-row { border-radius: 14px; color: #f4f8fb; }
+html.dv-dark .app-shell.is-info .home-progress > div > .header-icon-button + h1 { margin-top: 0 !important; }
+html.dv-dark .app-shell.is-info .home-progress-summary strong { font-family: var(--font-new-home); font-weight: 700; font-size: calc(56 * var(--u)); color: #f4f8fb; }
