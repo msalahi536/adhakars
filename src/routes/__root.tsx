@@ -219,6 +219,13 @@ function RootComponent() {
     };
   }, []);
 
+  // Account backup: restore on a new phone, then keep the signed-in user's progress backed up.
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    void import("@/lib/backup").then((m) => { stop = m.startBackupSync(); }).catch(() => {});
+    return () => stop?.();
+  }, []);
+
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;

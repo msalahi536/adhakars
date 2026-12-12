@@ -1,6 +1,6 @@
 export type LegalSection = { heading: string; body: string };
 
-export const LEGAL_UPDATED = "Last updated: December 11, 2026";
+export const LEGAL_UPDATED = "Last updated: December 12, 2026";
 
 export const PRIVACY_INTRO =
   "Sahih Al-Adhkar is designed to keep worship progress and sensitive health entries on your device. Some features contact external services, and information you choose to submit may be processed online. This notice explains those distinctions; it does not promise that every network request is anonymous.";
@@ -12,7 +12,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     heading: "WORSHIP PROGRESS AND DEVICE STORAGE",
-    body: "Dhikr counts, streaks, saved duas, tasbih sessions, prayer settings, fasting logs, Ruqyah and Hajj progress, reminders, appearance preferences and Hifz progress are ordinarily stored on your device. Personal appearance photos are stored on the device and are not sent for remote photo analysis. We do not automatically upload this local progress. Device or browser backups, shared devices, explicit exports and operating-system services are outside that promise. Local storage is not a substitute for device security or a guaranteed backup.",
+    body: "Dhikr counts, streaks, saved duas, tasbih sessions, prayer settings, fasting logs, Ruqyah and Hajj progress, reminders, appearance preferences and Hifz progress are ordinarily stored on your device. Personal appearance photos are stored on the device and are not sent for remote photo analysis. We do not upload this local progress unless you sign in: when you are signed in, a backup of your adhkar counts and streaks, Hifz and Arabic progress, recitation mistakes, bookmarks, tafsir notes, Hajj and Ruqyah checklists and app preferences is saved to your account so it can be restored on another device. Period Companion entries, fasting logs, Zakat figures, your location and appearance photos are never part of that backup. Deleting your account deletes the backup. Device or browser backups, shared devices, explicit exports and operating-system services are outside that promise. Local storage is not a substitute for device security or a guaranteed backup.",
   },
   {
     heading: "PERIOD AND MENSTRUAL HEALTH DATA",
