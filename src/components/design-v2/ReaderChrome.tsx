@@ -17,6 +17,7 @@ import type { CheckingLevel, ReaderPreferences } from "@/components/quran-v2/Rea
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
 import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
+import { SurahBanner } from "@/components/quran-v2/SurahBanner";
 import { AI_DISCLAIMER } from "@/lib/hifz-ai/notices";
 import { triggerHaptic, triggerTick } from "@/lib/theme";
 
@@ -189,8 +190,13 @@ function WayIcon({ id }: { id: ReadWay }) {
     {id === "translation" && <><path d="M12 8h18M8 13.5h22" strokeWidth="1.6"/><path d="M8 18.5h14" strokeDasharray="1.5 2.2"/><path d="M8 23h22M8 27.5h22M8 32h14" opacity=".75"/></>}
   </svg>;
 }
-function PageSwatch() {
-  return <span className="dv-swatch-page" aria-hidden="true"><i className="is-head"/><i/><i/><i className="has-mark"><b/></i><i/><i/><i className="is-short"/></span>;
+/** A real little mushaf page in each theme's colours: the surah banner, the basmala and Al-Ikhlas. */
+function PageSwatch({ theme }: { theme: DvMushafTheme }) {
+  return <span className="dv-swatch-page" aria-hidden="true">
+    <SurahBanner chapter={112} className={`is-${theme}`}/>
+    <span className="dv-swatch-basmala" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>
+    <span className="dv-swatch-text" lang="ar" dir="rtl">قُلْ هُوَ ٱللَّهُ أَحَدٌ <b>١</b> ٱللَّهُ ٱلصَّمَدُ <b>٢</b> لَمْ يَلِدْ وَلَمْ يُولَدْ <b>٣</b> وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ <b>٤</b></span>
+  </span>;
 }
 export function DvPersonalizeSheet({ theme, setTheme, prefs, change, close }: {
   theme: DvMushafTheme; setTheme: (t: DvMushafTheme) => void;
@@ -205,20 +211,19 @@ export function DvPersonalizeSheet({ theme, setTheme, prefs, change, close }: {
     <h3>Theme</h3>
     <div className="dv-p2-themes" role="radiogroup" aria-label="Mushaf theme">
       {DV_MUSHAF_THEMES.map(t => <button type="button" role="radio" aria-checked={theme === t.id} key={t.id} className={`dv-p2-theme is-${t.id}${theme === t.id ? " is-on" : ""}`} onClick={() => setTheme(t.id)}>
-        <span className="dv-p2-swatch"><PageSwatch/>{theme === t.id && <span className="dv-p2-check"><Check size={11} strokeWidth={3}/></span>}</span>
+        <span className="dv-p2-swatch"><PageSwatch theme={t.id}/>{theme === t.id && <span className="dv-p2-check"><Check size={11} strokeWidth={3}/></span>}</span>
         <span className="dv-p2-label">{t.label}</span>
       </button>)}
     </div>
     <h3>How you read</h3>
     <div className="dv-p2-ways" role="radiogroup" aria-label="How you read">
       {READ_WAYS.map(w => <button type="button" role="radio" aria-checked={way === w.id} key={w.id} className={`dv-p2-way${way === w.id ? " is-on" : ""}`} onClick={() => pick(w.id)}>
-        {way === w.id && <span className="dv-p2-check"><Check size={11} strokeWidth={3}/></span>}
         <WayIcon id={w.id}/><strong>{w.label}</strong><small>{w.hint}</small>
       </button>)}
     </div>
     <h3>Text size</h3>
     <div className="dv-p2-size">
-      <p lang="ar" dir="rtl" style={{ fontSize: `${prefs.size}px` }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+      <p lang="ar" dir="rtl" style={{ fontSize: `${Math.min(prefs.size, 38)}px` }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
       <div className="dv-p2-slider"><span aria-hidden="true">A</span><Slider aria-label="Arabic text size" min={18} max={44} step={1} value={[prefs.size]} onValueChange={([v]) => { if (v) change({ size: v }); }}/><span aria-hidden="true" className="is-big">A</span></div>
     </div>
     <button type="button" className="dv-personalize-done" onClick={close}>Done</button>
