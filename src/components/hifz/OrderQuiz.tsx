@@ -9,11 +9,12 @@ import {drillPages} from "@/lib/hifz/program";
 import {recitePageOptions} from "@/lib/recite/data";
 import {triggerTick} from "@/lib/theme";
 import {orderMarks,orderRound,type OrderRound} from "./practice-rules";
+import {rangePages} from "./practice-rules";
 
 const ROUNDS=5;
 /** Line order quiz: a few lines from a memorized page come shuffled; tap them back into mushaf order. */
-export function OrderQuiz({state,q}:{state:HifzState;q:QuranIndex}) {
- const today=todayISO();const navigate=useNavigate();const pages=drillPages(state,q,today,ROUNDS);
+export function OrderQuiz({state,q,range}:{state:HifzState;q:QuranIndex;range?:[number,number]}) {
+ const today=todayISO();const navigate=useNavigate();const pages=range?rangePages(range[0],range[1],ROUNDS,`${today}:${range.join("-")}`):drillPages(state,q,today,ROUNDS);
  const queries=useQueries({queries:pages.map(recitePageOptions)});
  const ready=queries.every((r)=>r.isSuccess);
  const rounds=useMemo(()=>{

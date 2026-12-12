@@ -7,9 +7,9 @@ import {HeaderBackButton} from "@/components/HeaderBackButton";
 import {positionQuiz,todayISO,type HifzState,type QuranIndex} from "@/lib/hifz";
 import {drillPages} from "@/lib/hifz/program";
 import {recitePageOptions} from "@/lib/recite/data";
-import {positionPages} from "./practice-rules";
-export function LineQuiz({state,q}:{state:HifzState;q:QuranIndex}) {
- const today=todayISO();const navigate=useNavigate();const pages=drillPages(state,q,today,5);
+import {positionPages,rangePages} from "./practice-rules";
+export function LineQuiz({state,q,range}:{state:HifzState;q:QuranIndex;range?:[number,number]}) {
+ const today=todayISO();const navigate=useNavigate();const pages=range?rangePages(range[0],range[1],5,`${today}:${range.join("-")}`):drillPages(state,q,today,5);
  const queries=useQueries({queries:pages.map(recitePageOptions)});
  const ready=queries.every((r)=>r.isSuccess);
  const loaded=queries.flatMap((r)=>r.data?[r.data]:[]);

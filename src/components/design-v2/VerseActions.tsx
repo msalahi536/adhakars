@@ -1,8 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Bookmark, BookmarkCheck, Copy, ExternalLink, Mic, Play, Repeat, ScrollText, Star } from "lucide-react";
+import { BookOpen, Bookmark, BookmarkCheck, Copy, ExternalLink, Flag, Mic, Play, Repeat, ScrollText, Star } from "lucide-react";
 import { DvSheet } from "./ReaderChrome";
 import { getTafsir, preferredTafsirBook, saveTafsirProgress, TAFSIR_BOOKS } from "@/lib/tafsir";
 import { hadithForAyah, sunnahLink, type AyahHadith } from "@/lib/ayah-hadith";
+
+/** "Report an error in this text": an email to the team with the exact source and ayah filled in. */
+const CONTACT_EMAIL = "msalahi536@gmail.com";
+export function ReportTextError({ what, verse }: { what: string; verse: string }) {
+  const subject = `Possible error: ${what} on ${verse}`;
+  const body = `Assalamu alaikum,\n\nI think there may be an error in ${what} for ayah ${verse}.\n\nWhat looks wrong:\n\nWhat I expected (and the source, if you know it):\n\n`;
+  return <a className="dv-report-error" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}><Flag size={13}/>Report an error in this text</a>;
+}
 
 export type VerseAnchor = { top: number; bottom: number; left: number; right: number };
 
@@ -78,6 +86,7 @@ export function DvTafsirSheet({ verse, title, translation, close }: { verse: str
         : html === null ? <p className="dv-tafsir-note">Loading…</p>
         : html ? <div dangerouslySetInnerHTML={{ __html: html }}/> : <p className="dv-tafsir-note">This tafsir has no note for this ayah; it may be covered with the ayat around it.</p>}
     </div>
+    <ReportTextError what={info?.name ?? "this tafsir"} verse={verse}/>
   </DvSheet>;
 }
 
@@ -110,5 +119,6 @@ export function DvHadithSheet({ verse, title, close }: { verse: string; title: s
           {more && <button type="button" className="dv-hadith-more" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "More hadith"}</button>}
           <p className="dv-hadith-credit">From sunnah.com, through Quran Foundation.</p></>}
     </div>
+    {!!items?.length && <ReportTextError what="the hadith shown" verse={verse}/>}
   </DvSheet>;
 }

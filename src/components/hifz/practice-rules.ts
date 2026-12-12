@@ -78,3 +78,13 @@ export function orderRound(page: RecitePage, seed: string, size = 4): OrderRound
 export function orderMarks(placed: number[], answer: OrderLine[]): boolean[] {
   return answer.map((l, i) => placed[i] === l.line);
 }
+
+/** Custom test: up to `count` pages picked from a page range, spread across it (same seed, same pick). */
+export function rangePages(from: number, to: number, count: number, seed: string): number[] {
+  const lo = Math.max(1, Math.min(from, to)), hi = Math.min(604, Math.max(from, to));
+  const all = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  if (all.length <= count) return all;
+  const rand = seeded(seed);
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [all[i], all[j]] = [all[j]!, all[i]!]; }
+  return all.slice(0, count).sort((a, b) => a - b);
+}
