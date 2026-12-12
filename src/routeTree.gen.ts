@@ -52,6 +52,7 @@ import { Route as ApiQfSplatRouteImport } from './routes/api/qf.$'
 import { Route as AppArabicRecordRouteImport } from './routes/app.arabic.record'
 import { Route as AppHifzDrillsRouteImport } from './routes/app.hifz.drills'
 import { Route as AppHifzLinesRouteImport } from './routes/app.hifz.lines'
+import { Route as AppHifzOrderRouteImport } from './routes/app.hifz.order'
 import { Route as AppHifzMushafRouteImport } from './routes/app.hifz.mushaf'
 import { Route as AppHifzReciteRouteImport } from './routes/app.hifz.recite'
 import { Route as AppHifzSleepRouteImport } from './routes/app.hifz.sleep'
@@ -274,6 +275,11 @@ const AppHifzLinesRoute = AppHifzLinesRouteImport.update({
   path: '/lines',
   getParentRoute: () => AppHifzRoute,
 } as any)
+const AppHifzOrderRoute = AppHifzOrderRouteImport.update({
+  id: '/order',
+  path: '/order',
+  getParentRoute: () => AppHifzRoute,
+} as any)
 const AppHifzMushafRoute = AppHifzMushafRouteImport.update({
   id: '/mushaf',
   path: '/mushaf',
@@ -349,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/app/arabic/record': typeof AppArabicRecordRoute
   '/app/hifz/drills': typeof AppHifzDrillsRoute
   '/app/hifz/lines': typeof AppHifzLinesRoute
+  '/app/hifz/order': typeof AppHifzOrderRoute
   '/app/hifz/mushaf': typeof AppHifzMushafRoute
   '/app/hifz/recite': typeof AppHifzReciteRoute
   '/app/hifz/sleep': typeof AppHifzSleepRoute
@@ -399,6 +406,7 @@ export interface FileRoutesByTo {
   '/app/arabic/record': typeof AppArabicRecordRoute
   '/app/hifz/drills': typeof AppHifzDrillsRoute
   '/app/hifz/lines': typeof AppHifzLinesRoute
+  '/app/hifz/order': typeof AppHifzOrderRoute
   '/app/hifz/mushaf': typeof AppHifzMushafRoute
   '/app/hifz/recite': typeof AppHifzReciteRoute
   '/app/hifz/sleep': typeof AppHifzSleepRoute
@@ -451,6 +459,7 @@ export interface FileRoutesById {
   '/app/arabic/record': typeof AppArabicRecordRoute
   '/app/hifz/drills': typeof AppHifzDrillsRoute
   '/app/hifz/lines': typeof AppHifzLinesRoute
+  '/app/hifz/order': typeof AppHifzOrderRoute
   '/app/hifz/mushaf': typeof AppHifzMushafRoute
   '/app/hifz/recite': typeof AppHifzReciteRoute
   '/app/hifz/sleep': typeof AppHifzSleepRoute
@@ -504,6 +513,7 @@ export interface FileRouteTypes {
     | '/app/arabic/record'
     | '/app/hifz/drills'
     | '/app/hifz/lines'
+    | '/app/hifz/order'
     | '/app/hifz/mushaf'
     | '/app/hifz/recite'
     | '/app/hifz/sleep'
@@ -554,6 +564,7 @@ export interface FileRouteTypes {
     | '/app/arabic/record'
     | '/app/hifz/drills'
     | '/app/hifz/lines'
+    | '/app/hifz/order'
     | '/app/hifz/mushaf'
     | '/app/hifz/recite'
     | '/app/hifz/sleep'
@@ -605,6 +616,7 @@ export interface FileRouteTypes {
     | '/app/arabic/record'
     | '/app/hifz/drills'
     | '/app/hifz/lines'
+    | '/app/hifz/order'
     | '/app/hifz/mushaf'
     | '/app/hifz/recite'
     | '/app/hifz/sleep'
@@ -933,6 +945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHifzLinesRouteImport
       parentRoute: typeof AppHifzRoute
     }
+    '/app/hifz/order': {
+      id: '/app/hifz/order'
+      path: '/order'
+      fullPath: '/app/hifz/order'
+      preLoaderRoute: typeof AppHifzOrderRouteImport
+      parentRoute: typeof AppHifzRoute
+    }
     '/app/hifz/mushaf': {
       id: '/app/hifz/mushaf'
       path: '/mushaf'
@@ -993,6 +1012,7 @@ const AppArabicRouteWithChildren = AppArabicRoute._addFileChildren(
 interface AppHifzRouteChildren {
   AppHifzDrillsRoute: typeof AppHifzDrillsRoute
   AppHifzLinesRoute: typeof AppHifzLinesRoute
+  AppHifzOrderRoute: typeof AppHifzOrderRoute
   AppHifzMushafRoute: typeof AppHifzMushafRoute
   AppHifzReciteRoute: typeof AppHifzReciteRoute
   AppHifzSleepRoute: typeof AppHifzSleepRoute
@@ -1002,6 +1022,7 @@ interface AppHifzRouteChildren {
 const AppHifzRouteChildren: AppHifzRouteChildren = {
   AppHifzDrillsRoute: AppHifzDrillsRoute,
   AppHifzLinesRoute: AppHifzLinesRoute,
+  AppHifzOrderRoute: AppHifzOrderRoute,
   AppHifzMushafRoute: AppHifzMushafRoute,
   AppHifzReciteRoute: AppHifzReciteRoute,
   AppHifzSleepRoute: AppHifzSleepRoute,

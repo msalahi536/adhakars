@@ -68,3 +68,26 @@
 .hp-line-board button.is-right:disabled {background:var(--memory-good) !important;color:var(--memory-on-good) !important;}
 .hp-page .hz-drill-words {text-align:center;}
 .hp-page .hz-drill-words span.hz-hidden-word {display:none;}
+/* Line order quiz */
+.hp-order-progress {height:8px;border-radius:99px;background:color-mix(in oklab,var(--foreground) 8%,transparent);overflow:hidden;margin:0 0 18px;}
+.hp-order-progress i {display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .35s ease;}
+.hp-order-slots {list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;}
+.hp-order-slots li {position:relative;min-height:54px;border-radius:12px;display:flex;align-items:center;border:1.5px dashed var(--border);}
+.hp-order-slots li:not(.is-empty) {border-style:solid;background:var(--card);}
+.hp-order-slots li.is-right {border-color:var(--accent);}
+.hp-order-slots li.is-wrong {border-color:color-mix(in oklab,var(--destructive) 70%,var(--border));}
+.hp-order-slots li > svg {position:absolute;left:10px;width:18px;height:18px;}
+.hp-order-slots li.is-right > svg {color:var(--accent);}
+.hp-order-slots li.is-wrong > svg {color:var(--destructive);}
+.hp-order-slot-num {margin:auto;font-size:12px;color:var(--muted-foreground);}
+.hp-order-slots button, .hp-order-bank button {width:100%;border:0;background:none;color:inherit;font-family:var(--font-arabic);font-size:19px;line-height:1.9;padding:6px 14px 6px 34px;text-align:center;cursor:pointer;}
+.hp-order-bank {display:flex;flex-direction:column;gap:8px;}
+.hp-order-bank button {border-radius:12px;background:var(--card);border:1px solid var(--border);border-bottom-width:3px;padding:6px 14px;transition:transform .12s ease,opacity .2s;}
+.hp-order-bank button:active {transform:translateY(2px);border-bottom-width:1px;}
+.hp-order-bank button.is-used {opacity:.25;}
+.hp-order-answer {margin-top:4px;padding:14px;border-radius:12px;background:color-mix(in oklab,var(--foreground) 4%,transparent);}
+.hp-order-answer p {margin:0 0 6px;font-size:12px;color:var(--muted-foreground);text-align:center;}
+.hp-order-answer ol {margin:0;padding:0;list-style:none;font-family:var(--font-arabic);font-size:17px;line-height:1.9;text-align:center;}
+.hp-order-done {text-align:center;padding:24px 0;}
+.hp-order-done strong {display:block;font-size:40px;font-weight:700;}
+.hp-order-done p {font-size:14px;color:var(--muted-foreground);max-width:300px;margin:8px auto 0;line-height:1.6;}

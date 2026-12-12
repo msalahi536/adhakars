@@ -231,3 +231,22 @@ html.dv-dark .rc-primary { border: 0 !important; border-radius: 999px !important
 html.dv-dark .rc-grade-options button { border: 0 !important; border-radius: 999px !important; background: rgb(255 255 255 / .07) !important; color: #f4f8fb !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 html.dv-dark .rc-grade-options button:active { background: rgb(141 158 166 / .35) !important; }
 html.dv-dark .rc-ai-progress { accent-color: #a9b7bf; }
+
+/* Line order quiz (dark) */
+html.dv-dark .hp-order-progress { height: calc(8 * var(--u)); background: rgb(255 255 255 / .08); margin-bottom: calc(20 * var(--u)); }
+html.dv-dark .hp-order-progress i { background: #8d9ea6; }
+html.dv-dark .hp-order-slots li { border-color: rgb(255 255 255 / .16); border-radius: calc(14 * var(--u)); min-height: calc(56 * var(--u)); }
+html.dv-dark .hp-order-slots li:not(.is-empty) { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .12); }
+html.dv-dark .hp-order-slots li.is-right { border-color: #8d9ea6; background: rgb(141 158 166 / .18); }
+html.dv-dark .hp-order-slots li.is-wrong { border-color: rgb(210 107 107 / .6); background: rgb(210 107 107 / .1); }
+html.dv-dark .hp-order-slots li.is-right > svg { color: #c6d2d8; }
+html.dv-dark .hp-order-slots li.is-wrong > svg { color: #e9a5a5; }
+html.dv-dark .hp-order-slot-num { color: #66727d; }
+html.dv-dark .hp-order-slots button, html.dv-dark .hp-order-bank button { color: #f4f8fb; font-size: calc(20 * var(--u)); }
+html.dv-dark .hp-order-bank button { background: rgb(255 255 255 / .07); border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 calc(3 * var(--u)) 0 rgb(255 255 255 / .08); border-radius: calc(14 * var(--u)); }
+html.dv-dark .hp-order-bank button:active { transform: translateY(calc(3 * var(--u))); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+html.dv-dark .hp-order-answer { background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+html.dv-dark .hp-order-answer p, html.dv-dark .hp-order-done p { color: #a2acb6; }
+html.dv-dark .hp-order-answer ol { color: #f4f8fb; }
+html.dv-dark .hp-order-done strong { color: #f4f8fb; font-family: var(--font-new-home); }
+html.dv-dark .hp-page .hp-practice-actions button:disabled { opacity: .35; }
