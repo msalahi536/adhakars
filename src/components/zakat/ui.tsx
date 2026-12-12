@@ -160,7 +160,7 @@ export function PrimaryButton({ children, onClick, disabled, className = "" }: {
       onClick={onClick}
       disabled={disabled}
       className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[16px] font-semibold shadow-[var(--card-shadow)] transition-transform active:scale-[0.98] disabled:opacity-50 ${className}`}
-      style={{ background: "var(--accent)", color: "var(--accent-foreground)" }}
+      style={{ background: "var(--zk-primary, var(--accent))", color: "var(--zk-primary-fg, var(--accent-foreground))" }}
     >
       {children}
     </button>
@@ -189,7 +189,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] p-5 pb-10"
+          className="zk-sheet max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] p-5 pb-10"
           style={{ background: "var(--background)", color: "var(--foreground)", borderTop: "1px solid var(--border)" }}
           onClick={(e) => e.stopPropagation()}
         >
