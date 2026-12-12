@@ -1,0 +1,23 @@
+.cl-panel { display: grid; gap: 22px; font-family: var(--font-new-home); color: #f4f8fb; }
+.cl-panel section { display: grid; gap: 10px; }
+.cl-panel h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.cl-help, .cl-note { margin: 0; font-size: 13px; line-height: 1.5; color: #a2acb6; }
+.cl-note { padding: 10px 12px; border-radius: 12px; background: rgb(141 158 166 / .14); color: #d7e0e5; }
+.cl-form { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.cl-form input { height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #f4f8fb; font: 500 15px/1 var(--font-new-home); }
+.cl-form button, .cl-row button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #f4f8fb; color: #0d171f; font: 600 14px/1 var(--font-new-home); }
+.cl-form button:disabled { opacity: .4; }
+.cl-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+.cl-row > span, .cl-open > span { flex: 1; display: grid; gap: 2px; text-align: left; }
+.cl-row small, .cl-student small { color: #8d96a1; font-size: 12px; }
+.cl-row button { height: 34px; padding: 0 12px; background: rgb(255 255 255 / .08); color: #f4f8fb; font-size: 13px; }
+.cl-row .cl-open { flex: 1; height: auto; padding: 0; justify-content: flex-start; gap: 10px; background: none; border-radius: 0; }
+.cl-back { justify-self: start; border: 0; background: none; color: #a2acb6; font: 500 14px/1 var(--font-new-home); padding: 0; }
+.cl-table { display: grid; gap: 10px; }
+.cl-student { padding: 14px; border-radius: 16px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); display: grid; gap: 10px; }
+.cl-student-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.cl-stats span { display: grid; gap: 2px; font-size: 11.5px; color: #8d96a1; }
+.cl-stats b { font-size: 18px; color: #f4f8fb; }
+.cl-slips { margin: 0; font-size: 12.5px; color: #e9a5a5; }
+.cl-delete { justify-self: start; border: 0; background: none; color: #e9a5a5; font: 500 14px/1 var(--font-new-home); padding: 0; }

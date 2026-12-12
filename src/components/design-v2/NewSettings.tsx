@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { KidModeSetup } from "./KidMode";
+import { ClassesPanel, useSignedIn } from "./Classes";
 import { Switch } from "@/components/ui/switch";
 import { HomeSky } from "@/components/home/HomeSky";
 import { VoiceLabUnlock } from "@/components/VoiceLabUnlock";
@@ -42,7 +43,7 @@ const CONTACT_EMAIL = "msalahi536@gmail.com";
 const READER_PREFS_KEY = "quran-v2:preferences";
 const LANG_NAMES: Record<string, string> = { en: "English", ar: "العربية", ur: "اردو", id: "Bahasa Indonesia", ms: "Bahasa Melayu", tr: "Türkçe", fr: "Français", bn: "বাংলা", es: "Español", de: "Deutsch" };
 
-type View = "profile" | "account" | "settings" | "display" | "reminders" | "prayer" | "data" | "about";
+type View = "profile" | "account" | "settings" | "display" | "reminders" | "prayer" | "data" | "about" | "classes";
 
 /* ---------------- shared pieces ---------------- */
 
@@ -121,6 +122,7 @@ export function NewSettings() {
   switch (view) {
     case "profile": return <ProfilePage back={home} go={go}/>;
     case "account": return <AccountPage back={() => go("profile")}/>;
+    case "classes": return <ClassesPage back={() => go("settings")}/>;
     case "settings": return <SettingsPage back={() => go("profile")} go={go}/>;
     case "display": return <DisplayPage back={() => go("settings")}/>;
     case "reminders": return <RemindersPage back={() => go("settings")}/>;
@@ -341,6 +343,7 @@ function SettingsPage({ back, go }: { back: () => void; go: (v: View) => void })
     </Group>
     <Group label="Family">
       <Row icon={<Lock/>} label="Kid mode" sub="Lock the app to the Quran with a PIN" onClick={() => setKidOpen(true)}/>
+      <Row icon={<GraduationCap/>} label="Classes" sub="Join a teacher's class, or teach one" onClick={() => go("classes")}/>
     </Group>
     <Group label="Support and feedback">
       <Row icon={<Bell/>} label="Reminders" onClick={() => go("reminders")}/>
@@ -545,4 +548,9 @@ function AboutPage({ back }: { back: () => void }) {
     </Group>
     <p className="st2-note is-center">Every dhikr and du'a in Husn is from authentic narrations, with its source on each card.</p>
   </Page>;
+}
+
+function ClassesPage({ back }: { back: () => void }) {
+  const signedIn = useSignedIn();
+  return <Page title="Classes" back={back}><ClassesPanel signedIn={signedIn}/></Page>;
 }
