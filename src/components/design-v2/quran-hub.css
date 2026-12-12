@@ -120,3 +120,12 @@ body:has(.qh-mini:not(.is-adhkar)) .qh-mini.is-adhkar { bottom: calc(max(12px,11
 .qh-mini.is-tucked .qh-mini-copy, .qh-mini.is-tucked .qh-mini-control, .qh-mini.is-tucked .qh-mini-progress { display: none; }
 .qh-mini.is-tucked .qh-mini-open { inset: 0; }
 .qh-mini.is-tucked .qh-mini-photo { left: 50%; top: 50%; translate: -50% -50%; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; }
+/* memory strip: one segment per ayah (runs merged), under the surah row */
+.qh-strip { position: absolute; left: calc(12 * var(--qh-unit)); right: calc(12 * var(--qh-unit)); bottom: -1px; height: 3px; display: flex; gap: 1px; border-radius: 2px; overflow: hidden; pointer-events: none; }
+.qh-strip i { display: block; flex-basis: 0; min-width: 1px; background: rgb(255 255 255 / .07); }
+.qh-strip .is-strong { background: #dfe8ec; }
+.qh-strip .is-good { background: #a7b8c0; }
+.qh-strip .is-due { background: #6f828c; }
+.qh-strip .is-slipping { background: #c98a7e; }
+.qh-strip .is-weak, .qh-strip .is-mistake { background: #e06c6c; }
+.qh-strip .is-learning { background: repeating-linear-gradient(90deg, #8d9ea6 0 3px, transparent 3px 5px); }
