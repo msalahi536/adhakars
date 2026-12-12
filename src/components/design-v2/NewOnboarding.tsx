@@ -3,8 +3,8 @@
    (today's real tajweed summary, the same one Home shows), What should we call you, Salah setup (location or a
    typed city, adhan on or off) and Bismillah. Shown once per device, only with the new design. Speech is never
    uploaded or stored; only today's word tally is kept, exactly as when reciting in the reader. */
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Globe, Lock, Search } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AudioWaveform, ChevronDown, Ear, Globe, GraduationCap, Lock, Search } from "lucide-react";
 import { HusnLogo } from "./HusnLogo";
 import { triggerHaptic, triggerMicHaptic, triggerTick } from "@/lib/theme";
 import type { CheckResult, SearchAnswer, WordResult } from "@/lib/hifz-ai";
@@ -107,11 +107,23 @@ function LanguagePicker() {
 
 /* ---------------- Checking level ---------------- */
 
-const LEVELS: { id: CheckingLevel; title: string; text: string; tag?: string }[] = [
-  { id: "beginner", title: "Beginner", text: "Only clear word mistakes are marked. Good if you're still learning to read." },
-  { id: "standard", title: "Standard", text: "Mistakes, plus words Husn isn't sure you said right.", tag: "Recommended" },
-  { id: "strict", title: "Strict", text: "Also checks harakat, vowel length and heavy and light letters.", tag: "Free until Ramadan" },
+const LEVELS: { id: CheckingLevel; title: string; text: string; tag?: string; icon: ReactNode; caption: string }[] = [
+  { id: "beginner", title: "Beginner", text: "Catches skipped and wrong words. Good if you're still learning to read.", icon: <Ear/>, caption: "Skipped and wrong words" },
+  { id: "standard", title: "Standard", text: "Skipped and wrong words, plus words Husn isn't sure you said right.", tag: "Recommended", icon: <AudioWaveform/>, caption: "Plus words to double check" },
+  // strict turns on the whole tajweed checker (tracker.ts: madd, ghunnah, ikhfa, qalqalah, makhraj, harakat, ra and lam, stops)
+  { id: "strict", title: "Strict", text: "Your full tajweed coach: madd, ghunnah, qalqalah, makhraj, harakat and heavy and light letters.", tag: "Free until Ramadan", icon: <GraduationCap/>, caption: "Your full tajweed coach" },
 ];
+
+/* The preview: Al-Fatihah 1:2 as Husn would mark one recitation at each level (an illustration, not a
+   real result). Beginner shows a skipped word, Standard adds a word to check, Strict adds tajweed. */
+type Mark = { at: CheckingLevel; kind: "skip" | "check" | "rule"; label: string };
+const PREVIEW: { w: string; mark?: Mark }[] = [
+  { w: "ٱلْحَمْدُ", mark: { at: "strict", kind: "rule", label: "Harakah" } },
+  { w: "لِلَّهِ", mark: { at: "standard", kind: "check", label: "Check" } },
+  { w: "رَبِّ", mark: { at: "beginner", kind: "skip", label: "Skipped" } },
+  { w: "ٱلْعَٰلَمِينَ", mark: { at: "strict", kind: "rule", label: "Madd" } },
+];
+const RANK: Record<CheckingLevel, number> = { beginner: 0, standard: 1, strict: 2 };
 function savedLevel(): CheckingLevel {
   try {
     const p = JSON.parse(localStorage.getItem(READER_PREFS_KEY) ?? "null") as { level?: string; strictHarakat?: boolean } | null;
@@ -129,16 +141,28 @@ function saveLevel(level: CheckingLevel) {
 }
 
 function LevelStep({ level, setLevel, onNext }: { level: CheckingLevel; setLevel: (l: CheckingLevel) => void; onNext: () => void }) {
+  const current = LEVELS.find(l => l.id === level) ?? LEVELS[1];
   return <>
     <div className="hob-top">
       <h1 className="hob-title">How closely should Husn listen?</h1>
       <p className="hob-sub">You can change this any time in the reader's settings</p>
     </div>
     <div className="hob-center hob-pick-wrap">
+      <div className="hob-preview" aria-label={`Example: ${current.caption}`}>
+        <p className="hob-preview-head"><MicIcon/>Al-Fatihah · Ayah 2</p>
+        <p className="hob-preview-ayah" lang="ar" dir="rtl">
+          {PREVIEW.map(({ w, mark }) => {
+            const on = !!mark && RANK[level] >= RANK[mark.at];
+            return <span key={w} className={`hob-pw${on ? ` is-${mark!.kind}` : ""}`}><b>{w}</b><small dir="ltr">{on ? mark!.label : "\u00a0"}</small></span>;
+          })}
+        </p>
+        <p key={level} className="hob-preview-cap">{current.caption}</p>
+      </div>
       <ul className="hob-pick is-levels" role="radiogroup" aria-label="Checking level">
         {LEVELS.map(l => <li key={l.id}><button type="button" role="radio" aria-checked={level === l.id} className={level === l.id ? "is-on" : ""}
           onClick={() => { setLevel(l.id); void triggerTick(); }}>
-          <span><strong>{l.title}{l.tag && <em>{l.tag}</em>}</strong><small>{l.text}</small></span><Tick/>
+          <i className="hob-level-icon" aria-hidden="true">{l.icon}</i>
+          <span><strong>{l.title}{l.tag && <em className={l.id === "strict" ? "is-gift" : ""}>{l.tag}</em>}</strong><small>{l.text}</small></span><Tick/>
         </button></li>)}
       </ul>
     </div>
