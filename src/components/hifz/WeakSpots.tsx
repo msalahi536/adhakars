@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import { QURAN_API } from "@/lib/qf-base";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronRight, Play, Target } from "lucide-react";

@@ -1,5 +1,5 @@
-import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import { QURAN_API } from "@/lib/qf-base";
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import { playQariWord } from "@/lib/recite/qari-word";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";

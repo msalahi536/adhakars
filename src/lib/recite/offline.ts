@@ -1,8 +1,8 @@
 // Offline mushaf: every page the reader fetches from Quran.com (text, layout and its page font)
-import { QURAN_API } from "@/lib/qf-base";
 // is kept on the device, so a page opened once opens again instantly and without internet.
 // `downloadMushaf` fills the same store for all 604 pages at once.
 // Nothing is bundled in the app: this is a device cache of the same public API responses.
+import { QURAN_API } from "@/lib/qf-base";
 
 const API = QURAN_API;
 export const MUSHAF_PAGES = 604;

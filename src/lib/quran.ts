@@ -1,5 +1,5 @@
-import { cachedJson } from "./recite/offline";
 import { QURAN_API } from "@/lib/qf-base";
+import { cachedJson } from "./recite/offline";
 import { MP3_RECITERS } from "./mp3quran-reciters";
 import { OWNER_RECITERS } from "./owner-reciters";
 import { localReciterPhoto } from "@/lib/reciter-photos";

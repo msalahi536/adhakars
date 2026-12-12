@@ -1,6 +1,6 @@
 // Hidden Voice Lab (7 taps on Version in Settings): measures on-device Quran recognition on this phone.
-import { QURAN_API } from "@/lib/qf-base";
 // Audio never leaves the device; the model is downloaded once and cached by the browser.
+import { QURAN_API } from "@/lib/qf-base";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { HeaderBackButton } from "@/components/HeaderBackButton";

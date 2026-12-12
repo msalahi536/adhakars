@@ -1,5 +1,5 @@
-import { queryOptions } from "@tanstack/react-query";
 import { QURAN_API } from "@/lib/qf-base";
+import { queryOptions } from "@tanstack/react-query";
 import { quranPlayer } from "@/lib/quran-player";
 import { findReciter } from "@/lib/quran";
 import type { HubJuz } from "./quran-hub-rules";
