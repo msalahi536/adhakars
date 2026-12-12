@@ -16,7 +16,7 @@ export const PATTERNS: Record<HifzEvent, { steps: Step[]; gap: number }> = {
   drift: { steps: ["Heavy", "Heavy", "Heavy"], gap: 60 }, ayahComplete: { steps: ["Light", "Medium"], gap: 90 },
   pageComplete: { steps: ["Success"], gap: 70 }, sessionComplete: { steps: ["Success", "Heavy"], gap: 300 },
   milestone: { steps: ["Light", "Medium", "Heavy", "Success"], gap: 110 },
-  micStart: { steps: ["Medium"], gap: 70 }, micStop: { steps: ["Light"], gap: 70 }, pageTurn: { steps: ["selection"], gap: 70 },
+  micStart: { steps: ["Light", "Heavy"], gap: 70 }, micStop: { steps: ["Medium", "Light"], gap: 110 }, pageTurn: { steps: ["selection"], gap: 70 },
 };
 const priority: Partial<Record<HifzEvent, number>> = { wrong: 5, skip: 4, drift: 3, small: 2, unsure: 1 };
 type Timer = ReturnType<typeof setTimeout>;

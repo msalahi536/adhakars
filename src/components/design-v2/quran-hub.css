@@ -7,7 +7,7 @@
 }
 .quran-hub *, .qh-mini *, .qh-sheet * { font-family: var(--font-new-home); }
 .app-shell:has(.quran-hub) { overflow: visible; }
-.qh-page { display: flex; flex-direction: column; width: var(--new-design-page-width); height: calc(100% - max(12px,11 * var(--qh-unit)) - 66 * var(--qh-unit)); margin: 0 auto; padding: max(calc(78 * var(--qh-unit)), calc(env(safe-area-inset-top, 0px) + 14px)) calc(20 * var(--qh-unit)) 0; box-sizing: border-box; overflow: visible; }
+.qh-page { display: flex; flex-direction: column; width: var(--new-design-page-width); height: calc(100% - max(12px,11 * var(--qh-unit)) - 66 * var(--qh-unit) - env(safe-area-inset-bottom, 0px)); margin: 0 auto; padding: max(calc(78 * var(--qh-unit)), calc(env(safe-area-inset-top, 0px) + 14px)) calc(20 * var(--qh-unit)) 0; box-sizing: border-box; overflow: visible; }
 .qh-overview { display: contents; }
 .qh-overview > * { flex-shrink: 0; }
 .qh-overview > .dv-page-header { height: calc(68.5 * var(--qh-unit)); }
@@ -100,7 +100,7 @@ body:has(.q2-reader) .qh-mini { z-index: 200; }
 
 /* The surah list runs down to the dock and fades out just above it: the whole page is masked from
    36px above the dock top to fully clear 4px below it, so nothing shows under the dock or in the mic gap. */
-.qh-page { height: calc(100% - max(12px, 11 * var(--qh-unit)));
+.qh-page { height: calc(100% - max(12px, 11 * var(--qh-unit)) - env(safe-area-inset-bottom, 0px));
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 66 * var(--qh-unit) - 36px), transparent calc(100% - 66 * var(--qh-unit) + 4px));
   mask-image: linear-gradient(to bottom, #000 calc(100% - 66 * var(--qh-unit) - 36px), transparent calc(100% - 66 * var(--qh-unit) + 4px)); }
 .qh-list-scroll { padding-bottom: calc(66 * var(--qh-unit) + 28px); }

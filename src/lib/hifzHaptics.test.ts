@@ -31,7 +31,7 @@ const expected: [HifzEvent, string[], number[]][] = [
   ["drift", ["Heavy", "Heavy", "Heavy"], [0,60,120]], ["ayahComplete", ["Light", "Medium"], [0,90]],
   ["pageComplete", ["Success"], [0]], ["sessionComplete", ["Success", "Heavy"], [0,300]],
   ["milestone", ["Light", "Medium", "Heavy", "Success"], [0,110,220,330]],
-  ["micStart", ["Medium"], [0]], ["micStop", ["Light"], [0]], ["pageTurn", ["selection"], [0]],
+  ["micStart", ["Light","Heavy"], [0,70]], ["micStop", ["Medium","Light"], [0,110]], ["pageTurn", ["selection"], [0]],
 ];
 describe("Hifz haptic language", () => {
   for (const [event, values, times] of expected) test(`${event} pattern and exact timing`, () => {

@@ -22,6 +22,8 @@ import { applyThemeForRoute, PRE_PAINT_SCRIPT } from "@/lib/theme-store";
 import { reconcileStreak } from "@/lib/storage";
 import { applyReminders, getJumuahNotificationEnabled, getNotificationPrefs, scheduleJumuahNotification, checkNotificationPermission } from "@/lib/notifications";
 import { supabase } from "@/integrations/supabase/client";
+import "@/components/design-v2/sheets";
+import "@/components/design-v2/taps";
 
 
 function NotFoundComponent() {

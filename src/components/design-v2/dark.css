@@ -234,3 +234,7 @@ html.dv-dark .hadith-row-pill { border: 0; box-shadow: inset 0 0 0 1px rgb(255 2
 html.dv-dark .hadith-row-pill .hadith-detail-text { color: #f4f8fb; }
 html.dv-dark .hadith-source-icon { background: rgb(141 158 166 / .16); color: #c3ccd3; box-shadow: inset 0 0 0 1px rgb(169 183 191 / .22); }
 html.dv-dark body:has(.hadith-details-drawer) div[data-state].fixed.inset-0[class*="bg-black"] { background: rgb(0 0 0 / .55) !important; }
+
+/* The profile button sits at the same spot on every main page; the Quran hub nudges its header up 4pt, so the
+   button is nudged back. */
+html.dv-dark .qh-overview > .dv-page-header .dv-profile-avatar { translate: 0 calc(4 * var(--qh-unit)); }
