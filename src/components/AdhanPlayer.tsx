@@ -109,6 +109,16 @@ export function AdhanPlayer({ visible, prayer, reciterId, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [visible, minimized]);
 
+  // swipe the card down (design-v2/sheets.ts) to tuck it away, like the close button
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = modalRef.current;
+    if (!el) return;
+    const onSwipe = () => closeRef.current();
+    el.addEventListener("dv-swipe-close", onSwipe);
+    return () => el.removeEventListener("dv-swipe-close", onSwipe);
+  });
+  const closeRef = useRef<() => void>(() => {});
   if (!visible) return null;
 
   const duration = p?.duration ?? 0;
@@ -154,6 +164,7 @@ export function AdhanPlayer({ visible, prayer, reciterId, onClose }: Props) {
     setMinimized(true);
   };
 
+  closeRef.current = close;
   if (minimized) {
     return (
       <Portal>
@@ -178,7 +189,7 @@ export function AdhanPlayer({ visible, prayer, reciterId, onClose }: Props) {
 
   return (
     <Portal>
-      <div className="ap-modal" role="dialog" aria-label={`${name} adhan player`}>
+      <div className="ap-modal" role="dialog" aria-label={`${name} adhan player`} data-swipe-close="" ref={modalRef}>
         <div className="ap-head">
           <div className="ap-mosque"><MosqueIcon /></div>
           <div className="ap-heading">

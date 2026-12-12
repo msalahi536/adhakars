@@ -328,6 +328,15 @@ function Salah() {
     if (reciterPrayer) preloadAdhanPreviews();
   }, [reciterPrayer]);
 
+  // swiped down on the grab line (design-v2/sheets.ts)
+  const adhanSheet = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = adhanSheet.current;
+    if (!adhanSettingsOpen || !el) return;
+    const onSwipe = () => closeAdhanSettings();
+    el.addEventListener("dv-swipe-close", onSwipe);
+    return () => el.removeEventListener("dv-swipe-close", onSwipe);
+  });
   const closeAdhanSettings = () => {
     void stopAdhanPreview();
     setPreviewingReciter(null);
@@ -687,7 +696,7 @@ function Salah() {
               busy={locating}
               error={cityError}
             /> : (
-            <section className="adhan-settings-sheet" role="dialog" aria-modal="true" aria-label="Adhan settings" onClick={(event) => event.stopPropagation()}>
+            <section className="adhan-settings-sheet" role="dialog" aria-modal="true" aria-label="Adhan settings" data-swipe-close="" ref={adhanSheet} onClick={(event) => event.stopPropagation()}>
               <header className="adhan-settings-head">
                 {reciterPrayer ? <Button type="button" variant="ghost" size="icon" className="adhan-settings-close" onClick={() => { void stopAdhanPreview(); setPreviewingReciter(null); setReciterPrayer(null); }} aria-label="Back to prayers"><ChevronLeft size={20} /></Button> : <span className="adhan-head-spacer" />}
                 <div className="adhan-head-copy">

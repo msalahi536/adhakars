@@ -6,6 +6,9 @@ import { SwipeStack } from "@/components/SwipeStack";
 import { useSheetDrag } from "@/lib/sheet-drag";
 import { SALAH_PRAYERS, getSalahItems, isItemComplete, type SalahPrayer } from "@/data/salah";
 import { getCounts, setCount, clearCounts, bumpLifetime } from "@/lib/storage";
+import { useDesignV2 } from "@/components/design-v2/design-gate";
+import { AfterSalahHeader, NewAdhkarShell } from "@/components/design-v2/NewAdhkar";
+import { Portal } from "@/components/Portal";
 
 type Props = {
   open: boolean;
@@ -21,9 +24,19 @@ export function AfterSalahSheet({ open, prayer, onPrayer, onClose }: Props) {
   const items = getSalahItems(prayer);
   const completed = items.filter((i) => isItemComplete(i, counts)).length;
 
+  const design = useDesignV2();
+
   useEffect(() => {
     setCounts(getCounts(storageKey));
   }, [storageKey, open]);
+
+  useEffect(() => {
+    if (!open || !design.enabled) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    document.body.classList.add("npm-open");
+    return () => { window.removeEventListener("keydown", onKey); document.body.classList.remove("npm-open"); };
+  }, [open, design.enabled, onClose]);
 
   if (!open) return null;
 
@@ -38,6 +51,25 @@ export function AfterSalahSheet({ open, prayer, onPrayer, onClose }: Props) {
   };
 
   const label = SALAH_PRAYERS.find((p) => p.id === prayer)?.label ?? "";
+
+  // New design: the Morning / Evening focal-card page, full screen over Salah.
+  if (design.enabled) {
+    return <Portal><div className="na-overlay" role="dialog" aria-modal="true" aria-label={`After ${label} adhkar`}>
+      <NewAdhkarShell>
+        <SwipeStack
+          key={prayer}
+          items={items}
+          counts={counts}
+          onIncrement={inc}
+          onReset={() => { clearCounts(storageKey); setCounts({}); }}
+          persistKey={storageKey}
+          dailyLayout
+          dv={{ header: (index, total) => <AfterSalahHeader title={`After ${label}`} index={index} total={total} completed={completed}
+            prayers={SALAH_PRAYERS.map(p => ({ id: p.id, label: p.label }))} prayer={prayer} onPrayer={id => onPrayer(id as SalahPrayer)} onBack={onClose}/> }}
+        />
+      </NewAdhkarShell>
+    </div></Portal>;
+  }
 
   return (
     <div

@@ -278,3 +278,55 @@ html.dv-dark .sunnah-sheet { background: #17212b; color: #f4f8fb; box-shadow: in
 html.dv-dark .sunnah-sheet-handle { background: rgb(255 255 255 / .22); }
 html.dv-dark .sunnah-sheet-btn { background: #f4f8fb; color: #0d171f; }
 html.dv-dark .sunnah-sheet-btn.is-ghost { background: rgb(255 255 255 / .07); color: #dfe6ea; }
+
+/* Adhan settings, new design: a solid dark sheet with the grab line (swipe down to close), glass rows,
+   slate switches and a white primary. */
+html.dv-dark .adhan-settings-backdrop { background: rgb(10 14 22 / .5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.dv-dark .adhan-settings-sheet { position: relative; border: 0; border-radius: 28px 28px 0 0; padding-top: 30px; background: #17212b; color: #f4f8fb; box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 -20px 60px -20px rgb(0 0 0 / .8); font-family: var(--font-new-home); }
+html.dv-dark .adhan-settings-head h2 { font-family: var(--font-new-home); font-size: 22px; font-weight: 600; letter-spacing: -.2px; }
+html.dv-dark .adhan-settings-head .label-caps { color: #8d96a1; }
+html.dv-dark .adhan-settings-close, html.dv-dark .adhan-settings-icon { background: rgb(255 255 255 / .07); color: #c3ccd5; }
+html.dv-dark .adhan-prayer-row, html.dv-dark .adhan-reciter-row { border: 0; background: rgb(255 255 255 / .045); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); color: #f4f8fb; }
+html.dv-dark .adhan-reciter-row.is-selected { background: rgb(141 158 166 / .14); box-shadow: inset 0 0 0 1px rgb(141 158 166 / .55); }
+html.dv-dark .adhan-prayer-details small, html.dv-dark .adhan-reciter-choice small, html.dv-dark .adhan-settings-lead, html.dv-dark .adhan-reciter-intro, html.dv-dark .adhan-settings-note, html.dv-dark .adhan-row-chevron { color: #8d96a1; }
+html.dv-dark .adhan-toggle { background: rgb(255 255 255 / .16); }
+html.dv-dark .adhan-toggle i { background: #f4f8fb; box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
+html.dv-dark .adhan-toggle.is-on { background: #8d9ea6; }
+html.dv-dark .adhan-preview-btn { background: #f4f8fb !important; color: #0d171f !important; border-radius: 50% !important; }
+html.dv-dark .adhan-choice-mark { border-color: rgb(255 255 255 / .25); }
+html.dv-dark .adhan-choice-mark.is-selected { border-color: #8d9ea6; }
+html.dv-dark .prayer-settings-pill { border: 0; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #f4f8fb; }
+
+/* Adhan player (opened from an adhan notification), new design: a dark glass card just above the dock,
+   swipe it down to tuck it into the small pill. */
+html.dv-dark .ap-modal { bottom: calc(max(12px, 11 * min(100vw / 390, 480px / 390)) + env(safe-area-inset-bottom, 0px) + 66 * min(100vw / 390, 480px / 390) + 12px); left: 16px; right: 16px; padding: 24px 18px 18px; border: 0; border-radius: 28px; background: rgb(23 33 43 / .94); color: #f4f8fb; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .08), 0 24px 60px -18px rgb(0 0 0 / .8); -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); font-family: var(--font-new-home); }
+html.dv-dark .ap-mosque { border: 0; border-radius: 16px; background: rgb(141 158 166 / .14); box-shadow: inset 0 0 0 1px rgb(141 158 166 / .3); }
+html.dv-dark .ap-mosque-accent, html.dv-dark .ap-mosque-building { fill: #a9b7bf; }
+html.dv-dark .ap-mosque-door { fill: #17212b; }
+html.dv-dark .ap-kicker { color: #8d9ea6; letter-spacing: .1em; }
+html.dv-dark .ap-title { font-family: var(--font-new-home); font-size: 19px; font-weight: 600; }
+html.dv-dark .ap-reciter, html.dv-dark .ap-times { color: #8d96a1; }
+html.dv-dark .ap-close { background: rgb(255 255 255 / .07); color: #c3ccd5; }
+html.dv-dark .ap-track-bar { background: rgb(255 255 255 / .12); }
+html.dv-dark .ap-track-fill { background: #f4f8fb; }
+html.dv-dark .ap-track-thumb { background: #f4f8fb; }
+html.dv-dark .ap-icon-btn { color: #dfe6ea; }
+html.dv-dark .ap-play { background: #f4f8fb; color: #0d171f; box-shadow: 0 10px 24px -8px rgb(0 0 0 / .6); }
+html.dv-dark .ap-pill { bottom: calc(max(12px, 11 * min(100vw / 390, 480px / 390)) + env(safe-area-inset-bottom, 0px) + 66 * min(100vw / 390, 480px / 390) + 12px); border: 0; background: rgb(23 33 43 / .94); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 14px 30px -12px rgb(0 0 0 / .7); color: #f4f8fb; font-family: var(--font-new-home); }
+html.dv-dark .ap-pill-wave span { background: #8d9ea6; }
+
+/* Adhkar player, new design: an Apple-style now-playing card above the dock, the Husn mark as artwork,
+   white play button, grab line to swipe it down into the mini player. */
+html.dv-dark .quran-player.rec-panel { position: fixed; left: 16px; right: 16px; transform: none; width: auto; max-width: 440px; margin-inline: auto; bottom: calc(max(12px, 11 * min(100vw / 390, 480px / 390)) + env(safe-area-inset-bottom, 0px) + 66 * min(100vw / 390, 480px / 390) + 12px); padding: 26px 18px 16px; border: 0; border-radius: 28px; background: rgb(23 33 43 / .95); color: #f4f8fb; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .08), 0 24px 60px -18px rgb(0 0 0 / .8); -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); font-family: var(--font-new-home); animation: dv-toast-in 300ms cubic-bezier(.2, .7, .2, 1) both; }
+html.dv-dark .rec-panel .qp-avatar { width: 58px; height: 58px; flex: none; border-radius: 14px; overflow: hidden; }
+html.dv-dark .rec-panel-husn { display: grid; place-items: center; width: 100%; height: 100%; background: #0d171f; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+html.dv-dark .rec-panel-husn svg { width: 78%; height: auto; color: #f4f1ea; }
+html.dv-dark .rec-panel .qp-title { color: #f4f8fb; font-family: var(--font-new-home); font-size: 16px; font-weight: 600; }
+html.dv-dark .rec-panel .quran-muted, html.dv-dark .rec-panel .quran-times { color: #8d96a1; }
+html.dv-dark .rec-panel .quran-speed, html.dv-dark .rec-panel .quran-player-x { background: rgb(255 255 255 / .07); color: #c3ccd5; border: 0; }
+html.dv-dark .rec-panel .quran-seek { accent-color: #f4f8fb; --seek-fill: #f4f8fb; }
+html.dv-dark .rec-panel .quran-controls button { color: #dfe6ea; }
+html.dv-dark .rec-panel .quran-play { width: 60px; height: 60px; border-radius: 50%; background: #f4f8fb !important; color: #0d171f !important; box-shadow: 0 10px 24px -8px rgb(0 0 0 / .6); }
+html.dv-dark .rec-panel .rec-pop-all { border: 0; border-radius: 999px; background: rgb(255 255 255 / .07); color: #f4f8fb; }
+html.dv-dark .rec-panel .qp-pop { background: #1c2733; color: #f4f8fb; border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 18px 40px -12px rgb(0 0 0 / .8); }
+@keyframes dv-toast-in { from { opacity: 0; transform: translateY(8px); } }

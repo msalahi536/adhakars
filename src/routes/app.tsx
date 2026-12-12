@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { QuranMiniPlayer } from "@/components/QuranMiniPlayer";
 import { RecitationMiniPlayer } from "@/components/RecitationMiniPlayer";
+import { NewAdhkarMiniPlayer } from "@/components/design-v2/NewAdhkarMiniPlayer";
 import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { NewLaunch } from "@/components/design-v2/NewLaunch";
@@ -386,7 +387,7 @@ function AppLayout() {
         <Outlet />
       </div>
       {design.enabled ? <NewQuranMiniPlayer /> : <QuranMiniPlayer />}
-      {!newHome && <RecitationMiniPlayer />}
+      {design.enabled ? <NewAdhkarMiniPlayer /> : !newHome && <RecitationMiniPlayer />}
       {newDock ? <NewDock /> : <BottomNav />}
       {needsOnboarding && <NewOnboarding onDone={() => setNeedsOnboarding(false)} />}
       {design.enabled && <NewLaunch ready={ready} />}
