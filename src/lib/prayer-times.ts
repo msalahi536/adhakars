@@ -348,16 +348,28 @@ export const fetchMonth = async (year: number, month: number, settings: PrayerSe
 };
 
 /**
- * Look a city up by name. The Al-Adhan address endpoint returns placeholder
- * coordinates for many queries, so we geocode with Open Meteo instead.
+ * Look a city up by name, from the GeoNames list of every city over 15,000 people (CC BY 4.0, bundled at
+ * /geo/cities.json and loaded only when someone searches; works offline once cached). It replaced the
+ * Open-Meteo geocoder, whose free plan is non-commercial only.
  */
 type GeoHit = { name?: string; latitude?: number; longitude?: number; admin1?: string; country?: string; country_code?: string; population?: number };
+type CityRow = [name: string, lat: number, lng: number, cc: string, admin1: string, population: number, alts: string];
+let cityList: Promise<{ countries: Record<string, string>; cities: CityRow[] }> | null = null;
+const loadCities = () => {
+  cityList ??= fetch("/geo/cities.json").then((r) => { if (!r.ok) throw new Error("cities"); return r.json(); });
+  cityList.catch(() => { cityList = null; });
+  return cityList;
+};
 const geoSearch = async (name: string): Promise<GeoHit[]> => {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=10&language=en&format=json`;
+  const n = norm(name);
+  if (!n) return [];
   try {
-    const res = await fetch(url);
-    if (!res.ok) return [];
-    return ((await res.json()) as { results?: GeoHit[] }).results ?? [];
+    const { countries, cities } = await loadCities();
+    const hit = (r: CityRow): GeoHit => ({ name: r[0], latitude: r[1], longitude: r[2], country_code: r[3], admin1: r[4], country: countries[r[3]], population: r[5] });
+    const exact = cities.filter((r) => norm(r[0]) === n || (r[6] && r[6].split("|").includes(n)));
+    if (exact.length) return exact.slice(0, 25).map(hit);
+    // still typing or a partial name: cities whose name starts with it, biggest first (the list is sorted by population)
+    return cities.filter((r) => norm(r[0]).startsWith(n)).slice(0, 10).map(hit);
   } catch { return []; }
 };
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();

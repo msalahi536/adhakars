@@ -50,7 +50,8 @@ export function Tools({ s, update, onUseHistory }: { s: ZakatState; update: Upda
       <Card className="space-y-2">
         <Label>Live prices</Label>
         {s.prices && !s.manualPrices && p.goldPerGram > 0 ? (
-          <Muted>Live prices: gold {money(p.goldPerGram, c)}/g, silver {money(p.silverPerGram, c)}/g, updated {new Date(s.prices.updatedAt).toLocaleString()}</Muted>
+          <><Muted>Live prices: gold {money(p.goldPerGram, c)}/g, silver {money(p.silverPerGram, c)}/g, updated {new Date(s.prices.updatedAt).toLocaleString()}</Muted>
+          <Muted><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">Rates By Exchange Rate API</a></Muted></>
         ) : s.manualPrices ? (
           <Muted>Using your own prices.</Muted>
         ) : (
