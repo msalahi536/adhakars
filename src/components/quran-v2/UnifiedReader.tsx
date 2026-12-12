@@ -2,7 +2,7 @@ import { QURAN_API } from "@/lib/qf-base";
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import { playQariWord } from "@/lib/recite/qari-word";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {Bookmark,ChevronLeft,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";
+import {Bookmark,ChevronLeft,Flag,Volume2,Eye,EyeOff,MessageSquareCheck,LayoutGrid,Mic,MoreHorizontal,Pause,Play,Repeat,RotateCcw,Search,Settings2,Square,Users,X} from "lucide-react";
 import {toast} from "sonner";
 import {Portal} from "@/components/Portal";
 import {BottomNav} from "@/components/BottomNav";
@@ -41,7 +41,7 @@ import { isMarkedForReview, markVerseForReview, verseBox, verseKeyOf, verseShare
 import { DvHadithSheet, DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
 import { ReciterPicker } from "@/components/design-v2/ReciterPicker";
 import { creditHifzReview } from "@/lib/recite/hifz-credit";
-import {DvMicActions,DvOptionsSheet,DvPersonalizeSheet,DvReciteNotice,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
+import {DvMicActions,DvSheet,DvOptionsSheet,DvPersonalizeSheet,DvReciteNotice,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
 import {stuckCandidate,withStuck,withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
@@ -149,7 +149,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   useEffect(()=>{cueMode.current=prefs.mistakeCue??"instant";},[prefs.mistakeCue]);
   useEffect(()=>{if(voice.phase==="finishing"||voice.phase==="idle")flushCue();if(voice.phase==="active"){heldCue.current=null;cueVerse.current="";}},[voice.phase]);
   const stuckPhase=useRef(voice.phase);
-  useEffect(()=>{const was=stuckPhase.current;stuckPhase.current=voice.phase;if(voice.phase==="active"&&was!=="active"){setStuckKeys(new Set());moveSig.current="";lastMove.current=performance.now();liveWords.current=[];}},[voice.phase]);
+  useEffect(()=>{const was=stuckPhase.current;stuckPhase.current=voice.phase;if(voice.phase==="active"&&was!=="active"){setStuckKeys(new Set());setMarkedKeys(new Set());moveSig.current="";lastMove.current=performance.now();liveWords.current=[];}},[voice.phase]);
   useEffect(()=>{
     const secs=prefs.stuckSeconds??0;
     if(!secs||voice.phase!=="active"||voice.mode!=="smart")return;
@@ -163,7 +163,11 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     },400);
     return()=>clearInterval(timer);
   },[prefs.stuckSeconds,voice.phase,voice.mode]);
-  const judged=useMemo(()=>result?withStuck(result,stuckKeys):null,[result,stuckKeys]);
+  // "Mark as a mistake": a word the checker passed but the reciter knows was wrong (tap it after reciting)
+  const [markedKeys,setMarkedKeys]=useState<Set<string>>(()=>new Set());
+  const [wordMenu,setWordMenu]=useState<ReciteWord|null>(null);
+  const judged=useMemo(()=>result?withStuck(withStuck(result,stuckKeys),markedKeys,"marked"):null,[result,stuckKeys,markedKeys]);
+  const markMistake=(w:ReciteWord)=>{setWordMenu(null);setMarkedKeys(old=>new Set(old).add(w.key));setMarks(m=>({...m,[w.key]:"wrong"}));liveMarks.current={...liveMarks.current,[w.key]:"wrong"};if(root.current)paintLiveWords(root.current,liveMarks.current,true,null,liveAdded.current,liveOpener.current,liveTips.current);const hit=result?.words.find(x=>x.key===w.key);if(hit)recordRecitation({words:[{...hit,status:"wrong"}]});feedback("small");toast("Marked as a mistake");};
   useRecitationAudioSession(!lesson&&(voice.phase==="loading"||voice.phase==="finishing"||!!voice.stream),lesson?null:voice.stream);
   async function withBetaStrict<T>(call:()=>Promise<T>):Promise<T>{
     if(!beta)return call();
@@ -363,7 +367,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const words=current?pageWords(current):[];
   const reveal=(ayah:boolean)=>{const pending=words.find(w=>!revealed.has(w.key));if(!pending)return;setRevealed(old=>{const next=new Set(old);for(const w of words)if(w.key===pending.key||(ayah&&w.verse===pending.verse))next.add(w.key);return next;});feedback("reveal");};
   const wordAction=useRef<(w:ReciteWord)=>void>(()=>{});
-  wordAction.current=w=>{if(lesson)lesson.onWord(w);else if(hidden)reveal(false);else{setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}};
+  wordAction.current=w=>{const status=result?.words.find(x=>x.key===w.key)?.status;if(design&&!lesson&&voice.phase!=="active"&&voice.mode==="smart"&&(status==="correct"||status==="unsure")&&!markedKeys.has(w.key)){setWordMenu(w);return;}if(lesson)lesson.onWord(w);else if(hidden)reveal(false);else{setChrome(v=>!v);if(!beta&&!design)setTabbar(chrome);}};
   const onReaderWord=useCallback((w:ReciteWord)=>wordAction.current(w),[]);
   const play=()=>{if(lesson){lesson.listen();return;}if(player.playing){quranPlayer.pause();quranPlayer.repeatVerse(null);setLoopVerse(null);return;}voice.cancel();if(first)void quranPlayer.select(reciter,first.chapter,name,true,first.key).catch(()=>setError("This reciter’s audio is unavailable. Choose another reciter."));};
   const correct=(key:string)=>{audio.current?.pause();const w=words.find(w=>w.key===key);void playQariWord(key,{url:w?.audio,onAudio:a=>{audio.current=a;}}).then(ok=>{if(!ok)setError("Tap again to play this word.");});};
@@ -471,6 +475,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
       copy:()=>{const {verse,page:pg}=verseMenu;setVerseMenu(null);void verseShareText(verse,pg,surahTitle(Number(verse.split(":")[0])),translationMap[verse]).then(t=>navigator.clipboard.writeText(t)).then(()=>toast("Copied"),()=>toast("Couldn’t copy"));},
     }}/>}
     {design&&tafsirFor&&<DvTafsirSheet verse={tafsirFor} title={surahTitle(Number(tafsirFor.split(":")[0]))} translation={translationMap[tafsirFor]} close={()=>setTafsirFor(null)}/>}
+    {design&&wordMenu&&<DvSheet title={wordMenu.text} close={()=>setWordMenu(null)} className="dv-word-menu"><div className="dv-action-list"><button type="button" onClick={()=>markMistake(wordMenu)}><Flag size={20} strokeWidth={1.5}/><span>Mark as a mistake<small>The checker missed it. It goes to your mistakes to review.</small></span></button><button type="button" onClick={()=>{const w=wordMenu;setWordMenu(null);void dvMistakeQari(w.key);}}><Volume2 size={20} strokeWidth={1.5}/><span>Hear the qari<small>How this word is recited</small></span></button></div></DvSheet>}
     {design&&hadithFor&&<DvHadithSheet verse={hadithFor} title={surahTitle(Number(hadithFor.split(":")[0]))} close={()=>setHadithFor(null)}/>}
     {design&&dvSheet==="summary"&&judged&&<DvSummarySheet credited={hifzCredit.length} result={judged} recording={voice.recording} tips={tips} surah={id=>id===1?"Al-Fātiḥah":chapters.find(c=>c.id===id)?.name_simple??"Surah"} qari={key=>void dvMistakeQari(key)} again={()=>{setDvSheet(null);mic();}} close={()=>setDvSheet(null)}/>}
     {tabbar&&chrome&&!beta&&!design&&<div className="q2-tabs"><BottomNav/></div>}

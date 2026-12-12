@@ -83,7 +83,7 @@ export function stuckCandidate(words: readonly Word[]): string | null {
   return verse(next.key) === verse(current.key) ? next.key : null;
 }
 /** Words the reciter got stuck on count as mistakes (unless they were already marked). */
-export function withStuck<R extends { words: readonly Word[] }>(result: R, stuck: ReadonlySet<string>): R {
+export function withStuck<R extends { words: readonly Word[] }>(result: R, stuck: ReadonlySet<string>, flag: "stuck" | "marked" = "stuck"): R {
   if (!stuck.size) return result;
-  return { ...result, words: result.words.map(w => stuck.has(w.key) && w.status !== "wrong" && w.status !== "skipped" && w.status !== "pending" ? { ...w, status: "wrong", stuck: true } : w) } as R;
+  return { ...result, words: result.words.map(w => stuck.has(w.key) && w.status !== "wrong" && w.status !== "skipped" && w.status !== "pending" ? { ...w, status: "wrong", [flag]: true } : w) } as R;
 }
