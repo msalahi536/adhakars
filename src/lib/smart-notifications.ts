@@ -324,6 +324,42 @@ export const rescheduleStreakNotifications = async (): Promise<void> => {
   await schedule(plugin, out, "streak");
 };
 
+/* ---------------- Recitation review ---------------- */
+
+/** One evening reminder when saved recitation mistakes are waiting (only if notifications are already
+ *  allowed; never asks). Opens the reader, where the Mistakes list is one tap away. */
+export const MISTAKES_REVIEW_ID = 883001;
+const K_MISTAKES_NOTIF = "adhkar:mistakes-notification";
+
+export const getMistakesNotificationEnabled = () =>
+  typeof window === "undefined" || localStorage.getItem(K_MISTAKES_NOTIF) !== "0";
+
+export const setMistakesNotificationEnabled = (on: boolean) => {
+  localStorage.setItem(K_MISTAKES_NOTIF, on ? "1" : "0");
+  void rescheduleMistakesReview();
+};
+
+export const rescheduleMistakesReview = async (): Promise<void> => {
+  const plugin = await ready();
+  if (!plugin) return;
+  await cancel(plugin, [MISTAKES_REVIEW_ID]);
+  if (!getMistakesNotificationEnabled()) return;
+  const { loadMistakes, mistakeTotal } = await import("@/lib/recite/mistake-log");
+  const total = mistakeTotal(loadMistakes());
+  if (!total) return;
+  const now = new Date();
+  const at = new Date(now);
+  at.setHours(19, 30, 0, 0);
+  if (at.getTime() <= now.getTime() + MIN) at.setDate(at.getDate() + 1);
+  await schedule(plugin, [note(
+    MISTAKES_REVIEW_ID,
+    total === 1 ? "1 word to fix" : `${total} words to fix`,
+    "From your recitations. Listen to the qari and recite them once more.",
+    at,
+    "/app/quran",
+  )], "mistakes");
+};
+
 /** Everything in this file, for app open. */
 export const rescheduleSmartNotifications = async () => {
   const n = await import("@/lib/notifications");
@@ -332,6 +368,9 @@ export const rescheduleSmartNotifications = async () => {
   await rescheduleSunnahNotification();
   await reschedulePeriodNotifications();
   await rescheduleStreakNotifications();
+  await rescheduleMistakesReview();
+  // Hifz reminders are planned a week ahead; keep them going even when Hifz isn't opened
+  await import("@/lib/hifz/reminders").then(h => h.refreshHifzRemindersFromCache()).catch(() => {});
   await n.enforceBudget();
 };
 

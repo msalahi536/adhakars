@@ -139,6 +139,15 @@ function RootComponent() {
     applyThemeForRoute(pathname);
   }, [pathname]);
 
+  // Offline: the service worker keeps the app's pages and files once they have been used (public/sw.js).
+  // Only on the real site, never in editor previews.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator) || !/(^|\.)sahihaladhkar\.com$/.test(location.hostname)) return;
+    const register = () => void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if (document.readyState === "complete") setTimeout(register, 3000);
+    else window.addEventListener("load", () => setTimeout(register, 3000), { once: true });
+  }, []);
+
   // Native app: keep the launch screen up until the first page has painted.
   useEffect(() => {
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
