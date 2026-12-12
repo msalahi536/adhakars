@@ -12,6 +12,9 @@ export function dockTab(pathname: string): number | null {
   const path = pathname.replace(/\/$/, "");
   const index = DOCK_TABS.findIndex(tab => tab.to === path);
   if (index < 0 && MORE_PAGES.includes(path)) return 3;
+  // a Hifz session runs in the Quran reader; the other Hifz tools stay under More
+  if (index < 0 && path === "/app/hifz/recite") return 1;
+  if (index < 0 && path.startsWith("/app/hifz/")) return 3;
   if (index < 0 && (path === "/app/morning" || path === "/app/evening")) return 0;
   return index < 0 ? null : index;
 }
