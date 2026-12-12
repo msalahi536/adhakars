@@ -15,11 +15,13 @@ const LEGACY = "https://api.quran.com/api/v4";
 const ALLOWED = /^(verses|chapters|juzs|tafsirs|resources|quran|recitations|chapter_recitations|pages|search)(\/|$)/;
 
 let token: { value: string; until: number } | null = null;
+/** Why the last request fell back (shown in X-Qf-Reason; never contains credentials). */
+let reason = "";
 let tokenPending: Promise<string | null> | null = null;
 
 async function getToken(): Promise<string | null> {
   const id = process.env.QF_CLIENT_ID, secret = process.env.QF_CLIENT_SECRET;
-  if (!id || !secret) return null;
+  if (!id || !secret) { reason = `missing ${!id ? "QF_CLIENT_ID" : "QF_CLIENT_SECRET"}`; return null; }
   if (token && Date.now() < token.until) return token.value;
   tokenPending ??= (async () => {
     try {
@@ -31,11 +33,11 @@ async function getToken(): Promise<string | null> {
       // new server apps get granular scopes: ask for all granted ones first, then the documented Qur'an read scope
       let res = await ask();
       if (!res.ok) res = await ask("content.quran.read");
-      if (!res.ok) { console.error("qf token", res.status, (await res.text()).slice(0, 200)); return null; }
+      if (!res.ok) { const body = (await res.text()).slice(0, 120).replace(/[^\w .:,_-]/g, ""); reason = `token ${res.status} ${body}`; console.error("qf token", res.status, body); return null; }
       const j = (await res.json()) as { access_token: string; expires_in?: number };
       token = { value: j.access_token, until: Date.now() + Math.max(60, (j.expires_in ?? 3600) - 120) * 1000 };
       return token.value;
-    } catch (e) { console.error("qf token", e); return null; }
+    } catch (e) { reason = `token error ${String(e).slice(0, 80)}`; console.error("qf token", e); return null; }
     finally { tokenPending = null; }
   })();
   return tokenPending;
@@ -48,11 +50,11 @@ async function forward(path: string, search: string): Promise<Response> {
       const res = await fetch(`${QF}/${path}${search}`, { headers: { "x-auth-token": t, "x-client-id": process.env.QF_CLIENT_ID!, "User-Agent": "Husn/1.0", Accept: "application/json" } });
       if (res.status === 401) token = null;
       if (res.ok || res.status === 404) return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "quran-foundation" } });
-      console.error("qf content", res.status, path);
-    } catch (e) { console.error("qf content", e); }
+      reason = `content ${res.status} ${(await res.text()).slice(0, 80).replace(/[^\w .:,_-]/g, "")}`; console.error("qf content", res.status, path);
+    } catch (e) { reason = `content error ${String(e).slice(0, 80)}`; console.error("qf content", e); }
   }
   const res = await fetch(`${LEGACY}/${path}${search}`, { headers: { Accept: "application/json" } });
-  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy" } });
+  return new Response(res.body, { status: res.status, headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json", "Cache-Control": res.ok ? "public, max-age=86400" : "no-store", "X-Qf-Source": "legacy", "X-Qf-Reason": reason || "unknown" } });
 }
 
 export const Route = createFileRoute("/api/qf/$")({
