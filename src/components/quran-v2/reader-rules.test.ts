@@ -63,3 +63,13 @@ describe("continueRanges", () => {
     expect(continueRanges(p594)).toHaveLength(2);
   });
 });
+
+import { spreadPages, spreadSwipeDestination } from "./reader-rules";
+test("spreads pair an odd page with the next and turn two at a time", () => {
+  expect(spreadPages(1)).toEqual([1, 2]);
+  expect(spreadPages(294)).toEqual([293, 294]);
+  expect(spreadPages(604)).toEqual([603, 604]);
+  expect(spreadSwipeDestination(294, 100, 0)).toBe(295);
+  expect(spreadSwipeDestination(293, -100, 0)).toBe(291);
+  expect(spreadSwipeDestination(2, -100, 0)).toBe(1);
+});

@@ -374,3 +374,10 @@ html.dv-dark .app-shell.is-info main.scroll-area > div > section.space-y-6 > div
    the light bottom bar and old buttons flashed on every load. With the new design on, keep it hidden till then. */
 html.dv-dark .app-shell:not(.dv-checked) > * { visibility: hidden; }
 html.dv-dark .dv-goto .q2-recent-remove { background: #22303d; color: #c6d2d8; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+/* Landscape on phones (and tablets mounted sideways, e.g. on a wheelchair): pages built for a tall screen keep
+   their portrait height and scroll, and the mushaf page sizes to the width so the text stays readable. */
+@media (orientation: landscape) and (max-height: 560px) {
+  html.dv-dark .app-content-frame { overflow-y: auto; -webkit-overflow-scrolling: touch; height: 100%; }
+  html.dv-dark main.new-home, html.dv-dark main.quran-hub, html.dv-dark main.new-salah, html.dv-dark main.na-page { height: calc(844 * var(--new-design-unit, 1px)) !important; min-height: calc(844 * var(--new-design-unit, 1px)) !important; flex: none; }
+  html.dv-dark .dv-reader { --dv-area-h: calc(min(100vw - 32px, 560px) * 1.5) !important; }
+}
