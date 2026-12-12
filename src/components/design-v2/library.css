@@ -6,7 +6,7 @@
 .new-library {
   --u: var(--new-design-unit);
   position: relative; z-index: 1; width: var(--new-design-page-width); margin: 0 auto; box-sizing: border-box;
-  height: calc(100% - max(12px, 11 * var(--u)) - 82 * var(--u));
+  height: calc(100% - max(12px, 11 * var(--u)) - 82 * var(--u) - env(safe-area-inset-bottom, 0px));
   padding: max(calc(61 * var(--u)), calc(env(safe-area-inset-top, 0px) + 4px)) calc(20 * var(--u)) calc(20 * var(--u));
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   font-family: var(--font-new-home); color: var(--new-home-ink);

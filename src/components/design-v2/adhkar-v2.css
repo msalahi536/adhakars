@@ -10,7 +10,7 @@
 .na-page .daily-swipe-stack .adhkar-card-stage, .na-page .adhkar-card-stage { margin-top: calc(18 * var(--u)); padding: 0 !important; overflow: visible; }
 .na-page .adhkar-card-stage > div { flex: 1 1 0%; min-height: 0; }
 /* Leave room for the floating Quran player when it is open. */
-.has-design-player .na-page { height: calc(100% - max(12px, 11 * var(--u)) - 82 * var(--u) - var(--new-design-player-height, 64px) - 12px); }
+.has-design-player .na-page { height: calc(100% - max(12px, 11 * var(--u)) - 82 * var(--u) - var(--new-design-player-height, 64px) - 12px - env(safe-area-inset-bottom, 0px)); }
 
 .na-page .dhikr-card.na-card { border: 0 !important; border-radius: calc(26 * var(--u)); background: var(--new-home-card) !important; box-shadow: var(--new-home-shadow) !important; color: var(--new-home-ink); }
 .na-page .na-card .adhkar-card-footer { background: transparent !important; }

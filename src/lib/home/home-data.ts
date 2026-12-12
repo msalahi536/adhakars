@@ -62,9 +62,14 @@ export function hifzToday(state: HifzState | null, quran: QuranIndex | undefined
 // ---- Adhkar ----
 export type AdhkarToday = { kind: "morning" | "evening"; title: string; done: number; total: number; hint: string; route: "/app" | "/app/evening" };
 /** Morning adhkar until Asr, evening adhkar after (Asr from today's prayer times, 3 pm if unknown). */
-export function adhkarToday(now = new Date(), asrMinutes?: number | null): AdhkarToday {
+/** Morning adhkar from Fajr until Asr; evening adhkar from Asr until the next Fajr (so after midnight too). */
+export function isEveningAdhkarTime(now = new Date(), asrMinutes?: number | null, fajrMinutes?: number | null): boolean {
   const minutes = now.getHours() * 60 + now.getMinutes();
-  const evening = minutes >= (asrMinutes ?? 15 * 60);
+  return minutes >= (asrMinutes ?? 15 * 60) || minutes < (fajrMinutes ?? 5 * 60);
+}
+
+export function adhkarToday(now = new Date(), asrMinutes?: number | null, fajrMinutes?: number | null): AdhkarToday {
+  const evening = isEveningAdhkarTime(now, asrMinutes, fajrMinutes);
   const list = evening ? eveningAdhkar : morningAdhkar;
   const counts = getCounts(evening ? "evening" : "morning");
   const done = list.filter((d) => (counts[d.id] ?? 0) >= d.target).length;
@@ -74,7 +79,7 @@ export function adhkarToday(now = new Date(), asrMinutes?: number | null): Adhka
 }
 
 // ---- Salah ----
-export type NextSalah = { id: PrayerId; name: string; at: Date; inMinutes: number; passedToday: number; asrMinutes: number };
+export type NextSalah = { id: PrayerId; name: string; at: Date; inMinutes: number; passedToday: number; asrMinutes: number; fajrMinutes: number };
 /** Next prayer from the user's saved prayer settings (cached day times). Null without a location. */
 export async function nextSalah(now = new Date()): Promise<NextSalah | null> {
   const settings = getPrayerSettings();
@@ -92,7 +97,7 @@ export async function nextSalah(now = new Date()): Promise<NextSalah | null> {
     date = addCalendarDays(now, 1);
   }
   const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(next.m / 60), next.m % 60);
-  return { id: next.id, name: PRAYER_LABELS[next.id], at, inMinutes: Math.max(0, Math.round((at.getTime() - now.getTime()) / 60000)), passedToday, asrMinutes: day.times.asr };
+  return { id: next.id, name: PRAYER_LABELS[next.id], at, inMinutes: Math.max(0, Math.round((at.getTime() - now.getTime()) / 60000)), passedToday, asrMinutes: day.times.asr, fajrMinutes: day.times.fajr };
 }
 /** "1h 12m", "45m" */
 export const countdown = (minutes: number) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`);

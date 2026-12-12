@@ -5,7 +5,7 @@
 .new-more {
   --nm-unit: var(--new-design-unit);
   position: relative; z-index: 1; width: var(--new-design-page-width); margin: 0 auto; box-sizing: border-box;
-  height: calc(100% - max(12px, 11 * var(--nm-unit)) - 82 * var(--nm-unit));
+  height: calc(100% - max(12px, 11 * var(--nm-unit)) - 82 * var(--nm-unit) - env(safe-area-inset-bottom, 0px));
   padding: max(calc(78 * var(--nm-unit)), calc(env(safe-area-inset-top, 0px) + 14px)) calc(20 * var(--nm-unit)) calc(24 * var(--nm-unit));
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   font-family: var(--font-new-home); color: var(--new-home-ink);

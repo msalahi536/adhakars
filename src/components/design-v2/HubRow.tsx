@@ -14,7 +14,7 @@ export function HubRow({ number, title, subtitle, arabic, read, actions }: {
       long.current=false; origin.current={x:e.clientX,y:e.clientY};
       cancel(); timer.current=setTimeout(()=>{long.current=true;actions();},500);
     }} onPointerMove={e => { if (Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>12) cancel(); }} onPointerUp={cancel} onPointerCancel={cancel} onContextMenu={e => { e.preventDefault();cancel();long.current=true;actions(); }} onClick={e => {if((e.target as HTMLElement).closest('button'))return;cancel();if(long.current){long.current=false;return;}read();}}>
-    <button className="qh-row-read" aria-label={`Read ${title}`} onClick={() => {cancel();if(long.current){long.current=false;return;}read();}}>
+    <button data-tick className="qh-row-read" aria-label={`Read ${title}`} onClick={() => {cancel();if(long.current){long.current=false;return;}read();}}>
       <span className="qh-row-number">{number}</span><span className="qh-row-copy"><strong>{title}</strong><small>{subtitle}</small></span><span className="qh-row-arabic" lang="ar" dir="rtl">{arabic}</span>
     </button>
   </div>;

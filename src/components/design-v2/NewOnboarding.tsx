@@ -6,9 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Lock, Search } from "lucide-react";
 import { HusnLogo } from "./HusnLogo";
-import { triggerHaptic } from "@/lib/theme";
+import { triggerHaptic, triggerMicHaptic, triggerTick } from "@/lib/theme";
 import type { CheckResult, SearchAnswer, WordResult } from "@/lib/hifz-ai";
-import { noteTajweedResult, startTajweedSession, tajweedToday, RULE_FAMILIES, RULE_LABELS, type TajweedSummary } from "@/lib/home/tajweed-day";
+import { noteTajweedResult, onTajweedChange, startTajweedSession, tajweedToday, RULE_FAMILIES, RULE_LABELS, type TajweedSummary } from "@/lib/home/tajweed-day";
 import { getChapters } from "@/lib/quran";
 import {
   PRAYER_LABELS, fetchDay, getPrayerSettings, lookupCity, resolveLocation, setPrayerSettings, slotsForDay, type Slot,
@@ -25,11 +25,16 @@ export function isOnboarded() {
   try { return localStorage.getItem(ONBOARDED_KEY) === "1"; } catch { return true; }
 }
 
-type Step = "welcome" | "recite" | "score" | "name" | "salah" | "done";
-const STEPS: Step[] = ["welcome", "recite", "score", "name", "salah"];
+export const LANGUAGE_KEY = "husn:language";
+const READER_PREFS_KEY = "quran-v2:preferences"; // the reader's own settings: its checking level lives here
+type CheckingLevel = "beginner" | "standard" | "strict";
+
+type Step = "language" | "welcome" | "level" | "recite" | "score" | "name" | "salah" | "done";
+const STEPS: Step[] = ["language", "welcome", "level", "recite", "score", "name", "salah"];
 
 export function NewOnboarding({ onDone }: { onDone: () => void }) {
-  const [step, setStep] = useState<Step>("welcome");
+  const [step, setStep] = useState<Step>("language");
+  const [level, setLevel] = useState<CheckingLevel>(savedLevel);
   const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) ?? ""; } catch { return ""; } });
   const go = (s: Step) => { setStep(s); void triggerHaptic("light"); };
   const finish = () => {
@@ -42,17 +47,110 @@ export function NewOnboarding({ onDone }: { onDone: () => void }) {
   return <div className="hob" role="dialog" aria-modal="true" aria-label="Welcome to Husn">
     {step !== "done" && <div className="hob-dots" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i === dot ? "is-on" : ""}/>)}</div>}
     <div key={step} className="hob-step">
+      {step === "language" && <LanguageStep onNext={() => go("welcome")}/>}
       {step === "welcome" && <Welcome onNext={() => {
         try { localStorage.setItem(TERMS_KEY, JSON.stringify({ version: TERMS_VERSION, at: new Date().toISOString() })); } catch { /* ignore */ }
-        go("recite");
+        go("level");
       }}/>}
-      {step === "recite" && <Recite onDone={heard => go(heard ? "score" : "name")}/>}
+      {step === "level" && <LevelStep level={level} setLevel={setLevel} onNext={() => { saveLevel(level); go("recite"); }}/>}
+      {step === "recite" && <Recite level={level} onDone={heard => go(heard ? "score" : "name")}/>}
       {step === "score" && <Score onNext={() => go("name")}/>}
       {step === "name" && <NameStep name={name} setName={setName} onNext={() => go("salah")}/>}
       {step === "salah" && <SalahStep onNext={() => go("done")}/>}
       {step === "done" && <Done name={name.trim()} onEnter={finish}/>}
     </div>
   </div>;
+}
+
+/* ---------------- Language ---------------- */
+
+/* Husn is in English for now. The choice is stored (husn:language) so the app can switch the day a
+   translation ships; Qur'an and dhikr Arabic is never translated away. */
+const LANGUAGES = [
+  { code: "en", native: "English", name: "English" },
+  { code: "ar", native: "العربية", name: "Arabic" },
+  { code: "ur", native: "اردو", name: "Urdu" },
+  { code: "fr", native: "Français", name: "French" },
+  { code: "tr", native: "Türkçe", name: "Turkish" },
+  { code: "id", native: "Bahasa Indonesia", name: "Indonesian" },
+  { code: "ms", native: "Bahasa Melayu", name: "Malay" },
+  { code: "bn", native: "বাংলা", name: "Bengali" },
+];
+/** The phone's own language when we list it, else English. */
+export function detectLanguage(): string {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (saved && LANGUAGES.some(l => l.code === saved)) return saved;
+  } catch { /* ignore */ }
+  const prefs = typeof navigator === "undefined" ? [] : [...(navigator.languages ?? []), navigator.language];
+  for (const tag of prefs) {
+    const base = tag?.toLowerCase().split("-")[0];
+    if (LANGUAGES.some(l => l.code === base)) return base;
+  }
+  return "en";
+}
+
+function LanguageStep({ onNext }: { onNext: () => void }) {
+  const [picked, setPicked] = useState(detectLanguage);
+  const lang = LANGUAGES.find(l => l.code === picked) ?? LANGUAGES[0];
+  const save = () => { try { localStorage.setItem(LANGUAGE_KEY, picked); } catch { /* ignore */ } onNext(); };
+  return <>
+    <div className="hob-top">
+      <h1 className="hob-title">Choose your language</h1>
+      <p className="hob-sub">We picked the one your phone uses</p>
+    </div>
+    <div className="hob-center hob-pick-wrap">
+      <ul className="hob-pick" role="radiogroup" aria-label="Language">
+        {LANGUAGES.map(l => <li key={l.code}><button type="button" role="radio" aria-checked={picked === l.code} className={picked === l.code ? "is-on" : ""}
+          onClick={() => { setPicked(l.code); void triggerTick(); }}>
+          <span><strong lang={l.code}>{l.native}</strong>{l.code !== "en" && <small>{l.name} · coming soon</small>}</span><Tick/>
+        </button></li>)}
+      </ul>
+      {picked !== "en" && <p className="hob-note">Husn is in English for now. We'll switch to {lang.name} as soon as it's ready, and the Arabic of every ayah and dhikr stays as it is.</p>}
+    </div>
+    <div className="hob-bottom"><button type="button" className="hob-btn" onClick={save}>Continue</button></div>
+  </>;
+}
+
+/* ---------------- Checking level ---------------- */
+
+const LEVELS: { id: CheckingLevel; title: string; text: string; tag?: string }[] = [
+  { id: "beginner", title: "Beginner", text: "Only clear word mistakes are marked. Good if you're still learning to read." },
+  { id: "standard", title: "Standard", text: "Mistakes, plus words Husn isn't sure you said right.", tag: "Recommended" },
+  { id: "strict", title: "Strict", text: "Also checks harakat, vowel length and heavy and light letters.", tag: "Beta" },
+];
+function savedLevel(): CheckingLevel {
+  try {
+    const p = JSON.parse(localStorage.getItem(READER_PREFS_KEY) ?? "null") as { level?: string; strictHarakat?: boolean } | null;
+    if (p?.level === "beginner" || p?.level === "standard" || p?.level === "strict") return p.level;
+    if (p?.strictHarakat) return "strict";
+  } catch { /* ignore */ }
+  return "standard";
+}
+/** Written into the reader's own settings, so the reader and this onboarding check the same way. */
+function saveLevel(level: CheckingLevel) {
+  try {
+    const p = JSON.parse(localStorage.getItem(READER_PREFS_KEY) ?? "{}") as Record<string, unknown>;
+    localStorage.setItem(READER_PREFS_KEY, JSON.stringify({ ...p, level, strictHarakat: level === "strict" }));
+  } catch { /* ignore */ }
+}
+
+function LevelStep({ level, setLevel, onNext }: { level: CheckingLevel; setLevel: (l: CheckingLevel) => void; onNext: () => void }) {
+  return <>
+    <div className="hob-top">
+      <h1 className="hob-title">How closely should Husn listen?</h1>
+      <p className="hob-sub">You can change this any time in the reader's settings</p>
+    </div>
+    <div className="hob-center hob-pick-wrap">
+      <ul className="hob-pick is-levels" role="radiogroup" aria-label="Checking level">
+        {LEVELS.map(l => <li key={l.id}><button type="button" role="radio" aria-checked={level === l.id} className={level === l.id ? "is-on" : ""}
+          onClick={() => { setLevel(l.id); void triggerTick(); }}>
+          <span><strong>{l.title}{l.tag && <em>{l.tag}</em>}</strong><small>{l.text}</small></span><Tick/>
+        </button></li>)}
+      </ul>
+    </div>
+    <div className="hob-bottom"><button type="button" className="hob-btn" onClick={onNext}>Continue</button></div>
+  </>;
 }
 
 /* ---------------- Welcome ---------------- */
@@ -83,34 +181,57 @@ function Welcome({ onNext }: { onNext: () => void }) {
 /* ---------------- Recite anything ---------------- */
 
 type Phase = "idle" | "preparing" | "searching" | "following" | "error";
+type Engine = typeof import("@/lib/hifz-ai");
+type Session = { stream?: MediaStream; stop: () => Promise<unknown> };
+const CHUNK = 8; // ayahs checked per session; the next chunk starts on the same mic before this one ends
 
-function Recite({ onDone }: { onDone: (heard: boolean) => void }) {
+function Recite({ level, onDone }: { level: CheckingLevel; onDone: (heard: boolean) => void }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState(0);
   const [needsDownload, setNeedsDownload] = useState(false);
-  const [place, setPlace] = useState<{ name: string; aya: number } | null>(null);
+  const [surah, setSurah] = useState<{ id: number; name: string; count: number } | null>(null);
   const [words, setWords] = useState<WordResult[]>([]);
+  const [score, setScore] = useState<TajweedSummary>(() => tajweedToday());
   const [error, setError] = useState("");
-  const session = useRef<{ stop: () => Promise<unknown> } | null>(null);
+  const session = useRef<Session | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const earlier = useRef<WordResult[]>([]); // finished chunks, still shown above the live one
+  const surahId = useRef(0);
+  const rolling = useRef(false);
   const counted = useRef(0);
   const alive = useRef(true);
   const ended = useRef(false);
+  const scroller = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     alive.current = true;
     void import("@/lib/hifz-ai/assets").then(a => a.checkerDownloaded()).then(d => { if (alive.current) setNeedsDownload(!d); }).catch(() => {});
-    return () => { alive.current = false; void session.current?.stop().catch(() => {}); };
+    const off = onTajweedChange(() => { if (alive.current) setScore(tajweedToday()); });
+    return () => {
+      alive.current = false; off();
+      void session.current?.stop().catch(() => {});
+      stream.current?.getTracks().forEach(t => t.stop());
+    };
   }, []);
+
+  // keep the word being recited in view, like the reader
+  useEffect(() => {
+    const box = scroller.current;
+    const cur = box?.querySelector<HTMLElement>(".is-now") ?? box?.querySelector<HTMLElement>(".is-pending");
+    if (box && cur) box.scrollTo({ top: Math.max(0, cur.offsetTop - box.clientHeight * 0.35), behavior: "smooth" });
+  }, [words]);
 
   const fail = (e: unknown) => {
     const n = e instanceof Error ? e.name : "";
     setError(n === "NotAllowedError" || n === "SecurityError" ? "Microphone access is off. Allow it in your phone settings, then try again." : "Couldn't start listening. Check your connection and try again.");
     setPhase("error");
+    void triggerMicHaptic(false);
   };
 
   const begin = async () => {
     if (phase === "preparing" || phase === "searching" || phase === "following") return;
-    setError(""); setPhase("preparing"); setProgress(0); void triggerHaptic("light");
+    ended.current = false;
+    setError(""); setPhase("preparing"); setProgress(0); void triggerMicHaptic(true);
     try {
       const engine = await import("@/lib/hifz-ai");
       await engine.prepareChecker(p => { if (alive.current) setProgress(p); });
@@ -121,61 +242,95 @@ function Recite({ onDone }: { onDone: (heard: boolean) => void }) {
     } catch (e) { if (alive.current) fail(e); }
   };
 
-  const found = async (engine: typeof import("@/lib/hifz-ai"), a: SearchAnswer) => {
+  const found = async (engine: Engine, a: SearchAnswer) => {
     if (ended.current) return;
     const m = a.matches[0];
-    if (!a.confident || !m) { setPhase("idle"); setError("We couldn't catch that. Try reciting a little more clearly."); return; }
-    const chapters = await getChapters().catch(() => []);
-    const ch = chapters.find(c => c.id === m.now.sura);
-    const last = Math.min(ch?.verses_count ?? m.now.aya, m.now.aya + 3);
-    setPlace({ name: ch?.name_simple ?? `Surah ${m.now.sura}`, aya: m.now.aya });
-    setPhase("following");
+    if (!a.confident || !m) { setPhase("idle"); setError("We couldn't catch that. Try reciting a little more clearly."); void triggerMicHaptic(false); return; }
     void triggerHaptic("medium");
     startTajweedSession();
-    const passage = { sura: m.now.sura, first: m.now.aya, last };
+    await jump(engine, m.now.sura, m.now.aya);
+  };
+
+  /** Starts (or moves) the live check to a surah and ayah, reusing the open mic. */
+  const jump = async (engine: Engine, sura: number, aya: number) => {
+    const chapters = await getChapters().catch(() => []);
+    const ch = chapters.find(c => c.id === sura);
+    const count = ch?.verses_count ?? aya;
+    if (surahId.current !== sura) { earlier.current = []; setWords([]); }
+    surahId.current = sura;
+    setSurah({ id: sura, name: ch?.name_simple ?? `Surah ${sura}`, count });
+    setPhase("following");
+    await run(engine, sura, aya, count);
+  };
+
+  const run = async (engine: Engine, sura: number, first: number, count: number) => {
+    const last = Math.min(count, first + CHUNK - 1);
+    const old = session.current;
     try {
-      const s = await engine.startSmartRecite({
-        passages: [passage], level: "standard", onElsewhere: () => {}, onError: fail,
+      const s: Session = await engine.startSmartRecite({
+        passages: [{ sura, first, last }], level, stream: stream.current ?? undefined, keepStream: true, onError: fail,
+        onElsewhere: p => { if (alive.current && !ended.current && !rolling.current) { rolling.current = true; earlier.current = []; void jump(engine, p.sura, p.aya).finally(() => { rolling.current = false; }); } },
         onUpdate: (r: CheckResult) => {
-          if (!alive.current) return;
+          if (!alive.current || ended.current) return;
           noteTajweedResult(r);
-          counted.current = r.words.filter(w => w.status === "correct" || w.status === "wrong").length;
-          setWords(r.words);
-          if (r.reachedIndex >= r.words.length - 1 && r.words.length) void stop(true);
+          counted.current = earlier.current.filter(judged).length + r.words.filter(judged).length;
+          setWords([...earlier.current, ...r.words]);
+          const done = r.words.length > 0 && r.reachedIndex >= r.words.length - 1;
+          if (done && !rolling.current) {
+            if (last < count) {
+              // the next ayahs start on the same mic, so the reciter can simply keep going
+              rolling.current = true;
+              earlier.current = [...earlier.current, ...r.words];
+              void run(engine, sura, last + 1, count).finally(() => { rolling.current = false; });
+            } else setTimeout(() => void stop(true), 1200); // end of the surah
+          }
         },
       });
+      stream.current = s.stream ?? stream.current;
       session.current = s;
+      if (old && old !== s) void old.stop().then(r => { if (r && typeof r === "object" && "words" in r) noteTajweedResult(r as CheckResult); }).catch(() => {});
     } catch (e) { if (alive.current) fail(e); }
   };
 
   const stop = async (heard: boolean) => {
     if (ended.current) return;
     ended.current = true;
+    void triggerMicHaptic(false);
     const s = session.current; session.current = null;
     if (s) { const r = await s.stop().catch(() => null) as CheckResult | null; if (r && "words" in r) noteTajweedResult(r); }
+    stream.current?.getTracks().forEach(t => t.stop()); stream.current = null;
     if (alive.current) onDone(heard && counted.current > 0);
   };
 
   const listening = phase === "searching" || phase === "following";
-  const curAya = ayahOfReached(words) || place?.aya || 0;
-  const shown = words.filter(w => Number(w.key.split(":")[1]) === curAya);
+  const nowIndex = words.findIndex(w => w.status === "in_progress");
+  const curAya = ayahOf(words[nowIndex] ?? [...words].reverse().find(w => w.status !== "pending")) || ayahOf(words[0]);
   return <>
     <div className="hob-top">
       <h1 className="hob-title">Recite any ayah you know</h1>
-      <p className="hob-sub">{phase === "following" ? "Keep going, Husn is listening along" : "Husn will find it and listen along"}</p>
+      <p className="hob-sub">{phase === "following" ? "Keep going, Husn is following every word" : "Husn will find it and follow along"}</p>
     </div>
-    <div className="hob-center hob-recite">
-      <div className="hob-ayah" aria-live="polite">
-        {phase === "following" && shown.length > 0 ? <p className="hob-ar" lang="ar" dir="rtl">{shown.map(w => <span key={w.key} className={`is-${w.status}`}>{w.text} </span>)}</p>
-          : <p className="hob-ar is-hint" lang="ar" dir="rtl">قُلْ هُوَ ٱللَّهُ أَحَدٌ</p>}
-        <p className="hob-place">{place ? `${place.name} · Ayah ${curAya}` : phase === "searching" ? "Listening…" : "Tap and start reciting"}</p>
-      </div>
-      <button type="button" className={`hob-orb${listening ? " is-live" : ""}`} onClick={() => listening ? void stop(true) : void begin()} aria-label={listening ? "I'm done" : "Start listening"}>
+    <div className={`hob-center hob-recite${phase === "following" ? " is-following" : ""}`}>
+      {phase === "following" && words.length > 0 ? <>
+        <div className="hob-live" ref={scroller} aria-live="polite">
+          <p className="hob-ar" lang="ar" dir="rtl">{words.map((w, i) => {
+            const aya = ayahOf(w), next = words[i + 1];
+            return <span key={w.key}><span className={`is-${w.status}${w.issue ? " has-issue" : ""}${i === nowIndex ? " is-now" : ""}`}>{w.text}</span>{" "}{(!next || ayahOf(next) !== aya) && <span className="hob-mark">{arabicDigits(aya)}</span>}{" "}</span>;
+          })}</p>
+        </div>
+        <p className="hob-place">{surah ? `${surah.name} · Ayah ${curAya}` : ""}</p>
+        <LiveScore t={score}/>
+      </> : <div className="hob-ayah" aria-live="polite">
+        <p className="hob-ar is-hint" lang="ar" dir="rtl">قُلْ هُوَ ٱللَّهُ أَحَدٌ</p>
+        <p className="hob-place">{phase === "searching" ? "Listening…" : phase === "following" ? "Found it, keep going" : "Tap and start reciting"}</p>
+      </div>}
+      <button type="button" className={`hob-orb${listening ? " is-live" : ""}${phase === "following" ? " is-small" : ""}`} onClick={() => listening ? void stop(true) : void begin()} aria-label={listening ? "I'm done" : "Start listening"}>
         <i/><i/><i/><span/>
       </button>
       {phase === "preparing" && <p className="hob-note">Getting Husn's listener ready · {Math.round(progress * 100)}%</p>}
       {phase === "idle" && needsDownload && !error && <p className="hob-note">A one-time download of about 30 MB, then it works on your phone.</p>}
-      {listening && <p className="hob-note">Tap the circle when you're done</p>}
+      {phase === "searching" && <p className="hob-note">Start from any ayah</p>}
+      {phase === "following" && <p className="hob-note">Tap the circle when you're done</p>}
       {error && <p className="hob-note is-error" role="alert">{error}</p>}
     </div>
     <div className="hob-bottom">
@@ -184,9 +339,16 @@ function Recite({ onDone }: { onDone: (heard: boolean) => void }) {
     </div>
   </>;
 }
-function ayahOfReached(words: WordResult[]) {
-  const active = [...words].reverse().find(w => w.status !== "pending");
-  return active ? Number(active.key.split(":")[1]) : 0;
+const judged = (w: WordResult) => w.status === "correct" || w.status === "wrong";
+function ayahOf(w: WordResult | undefined) { return w ? Number(w.key.split(":")[1]) : 0; }
+function arabicDigits(n: number) { return String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]); }
+
+/** Today's tajweed, live while reciting: overall accuracy and each rule once there were enough chances. */
+function LiveScore({ t }: { t: TajweedSummary }) {
+  return <div className="hob-live-score">
+    <div className="hob-live-acc"><b>{t.accuracy ?? "–"}{t.accuracy !== null && <small>%</small>}</b><small>accuracy</small></div>
+    <ul>{RULE_FAMILIES.map(r => <li key={r} className={t.rules[r] === null ? "is-wait" : ""}><b>{t.rules[r] === null ? "–" : `${t.rules[r]}%`}</b><small>{RULE_LABELS[r]}</small></li>)}</ul>
+  </div>;
 }
 
 /* ---------------- Your score ---------------- */
@@ -232,7 +394,7 @@ function NameStep({ name, setName, onNext }: { name: string; setName: (n: string
       <input className="hob-name" value={name} onChange={e => setName(e.target.value.slice(0, 40))} placeholder="Your name" autoComplete="given-name" aria-label="Your name" onKeyDown={e => { if (e.key === "Enter") save(); }}/>
       <p className="hob-q">What brings you here?</p>
       <div className="hob-chips">{INTERESTS.map(i => <button key={i} type="button" aria-pressed={picked.includes(i)} className={picked.includes(i) ? "is-on" : ""}
-        onClick={() => { setPicked(p => p.includes(i) ? p.filter(x => x !== i) : [...p, i]); void triggerHaptic("light"); }}>{i}</button>)}</div>
+        onClick={() => { setPicked(p => p.includes(i) ? p.filter(x => x !== i) : [...p, i]); void triggerTick(); }}>{i}</button>)}</div>
     </div>
     <div className="hob-bottom">
       <button type="button" className="hob-btn" onClick={save}>Continue</button>
@@ -339,4 +501,5 @@ function Svg({ children }: { children: React.ReactNode }) { return <svg viewBox=
 function MicIcon() { return <Svg><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></Svg>; }
 function BookIcon() { return <Svg><path d="M4 19.5V5a1.5 1.5 0 0 1 1.5-1.5H19v15H5.5A1.5 1.5 0 0 0 4 20a1.5 1.5 0 0 0 1.5 1.5H19"/><path d="M9 7.5h6"/></Svg>; }
 function ShieldIcon() { return <Svg><path d="M12 3 5 5.5v5.8c0 4.4 3 7.6 7 9.2 4-1.6 7-4.8 7-9.2V5.5z"/></Svg>; }
+function Tick() { return <svg className="hob-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>; }
 function MoonIcon() { return <Svg><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></Svg>; }

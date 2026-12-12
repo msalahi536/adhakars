@@ -129,3 +129,28 @@ export const triggerHaptic = async (strength: HapticStrength = "heavy") => {
     else navigator.vibrate(strength === "medium" ? 25 : strength === "heavy" ? 40 : 12);
   }
 };
+
+/** The calmest tick: a selection click on iOS (lighter than a Light impact), a 6ms tap elsewhere.
+ *  Used for navigation and small choices, so moving around the app feels quiet rather than buzzy. */
+export const triggerTick = async () => {
+  if (typeof window === "undefined" || !getDisplay().haptics) return;
+  if (isNative()) {
+    try { await Haptics.selectionChanged(); return; } catch { /* fall through */ }
+  }
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(6);
+};
+
+/** Mic start rises (light then firm), mic stop falls (firm then light), so you can feel which one happened. */
+export const triggerMicHaptic = async (on: boolean) => {
+  if (typeof window === "undefined" || !getDisplay().haptics) return;
+  const order = on ? [ImpactStyle.Light, ImpactStyle.Heavy] : [ImpactStyle.Medium, ImpactStyle.Light];
+  if (isNative()) {
+    try {
+      await Haptics.impact({ style: order[0] });
+      await wait(on ? 70 : 110);
+      await Haptics.impact({ style: order[1] });
+      return;
+    } catch { /* fall through */ }
+  }
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(on ? [10, 60, 30] : [22, 90, 8]);
+};

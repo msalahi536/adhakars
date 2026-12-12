@@ -48,6 +48,7 @@ function followLocation(sura:number,aya:number,word:number){const id=`${sura}:${
 const DEFAULTS:ReaderPreferences={layout:"Mushaf text",paging:"scroll",size:26,tajweed:false,highlight:true,follow:true,arabic:true,translit:true,translation:true,translitSize:15,translationSize:16,translator:20,english:true,strictHarakat:false};
 const EMPTY_MARKS:Marks={};
 export type ReaderLesson={pill:ReactNode;marks:Marks;hidden:boolean;stream:MediaStream|null;busy:boolean;mic:()=>void;listen:()=>void;peek:()=>void;onWord:(w:ReciteWord)=>void;overlays:ReactNode;highlight?:string|null;peeked?:boolean;keys?:Set<string>;onSilence?:(last:number)=>void;onPage?:(page:number)=>void;tools?:ReactNode};
+const PERSONALIZED_KEY="quran-v2:personalized";
 export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,lesson,beta}:{chapterId?:number;verse?:number;initialPage?:number;initialMode?:"follow"|"search"|"smart";back:()=>void;lesson?:ReaderLesson;beta?:TajweedReaderBridge}){
   const client=useQueryClient();const chapters=useQuery(reciteChaptersOptions).data??[];
   const [page,setPage]=useState(initialPage??1),[loaded,setLoaded]=useState(!!initialPage);
@@ -71,7 +72,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const [hifzCredit,setHifzCredit]=useState<number[]>([]);
   // long-press verse bar (design reader): the pressed ayah, where it sits, and the tafsir sheet
   const [verseMenu,setVerseMenu]=useState<{verse:string;page:number;anchor:VerseAnchor;at:number}|null>(null),[tafsirFor,setTafsirFor]=useState<string|null>(null),[loopVerse,setLoopVerse]=useState<string|null>(null);
-  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("night"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"mic"|"summary"|"mistakes"|null>(null);
+  const [dvTheme,setDvThemeState]=useState<DvMushafTheme>("night"),[dvTextStyle,setDvTextStyleState]=useState<DvMushafStyle>("smooth"),[dvSheet,setDvSheet]=useState<"options"|"personalize"|"mic"|"summary"|"mistakes"|null>(null);
   const [dvPractice,setDvPractice]=useState<{page:number;generation:number}|null>(null);
   const dvQariGeneration=useRef(0);
   useEffect(()=>()=>{dvQariGeneration.current++;},[]);
@@ -199,6 +200,9 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
   const glowLine=(word:HTMLElement)=>{const line=word.closest<HTMLElement>(".q2-line");if(!line||!designRef.current)return;line.setAttribute("data-dv-landed","");window.setTimeout(()=>line.removeAttribute("data-dv-landed"),1500);};
   useEffect(()=>{if(initialPage){setPage(initialPage);setPageWindow(openingWindow(initialPage));pendingScroll.current={page:initialPage,top:0,landing:true};setLoaded(true);}else void go(chapterId,verse);},[chapterId,verse,initialPage]);
   const started=useRef(false);
+  // New design: the first time the reader opens (not straight into reciting), offer "Personalize your mushaf" once.
+  useEffect(()=>{if(!design||!loaded||initialMode)return;try{if(localStorage.getItem(PERSONALIZED_KEY))return;}catch{return;}const t=setTimeout(()=>setDvSheet(s=>s??"personalize"),650);return()=>clearTimeout(t);},[design,loaded,initialMode]);
+  const personalized=()=>{try{localStorage.setItem(PERSONALIZED_KEY,"1");}catch{/* storage may be restricted */}};
   useEffect(()=>{if(loaded&&current&&initialMode&&!started.current){started.current=true;void requestVoice(initialMode,pageRanges(current));}},[loaded,current,initialMode]);
   useEffect(()=>{autoSaveMushaf();},[]);
   useEffect(()=>{if(voice.phase==="active")startTajweedSession();},[voice.phase]);
@@ -391,6 +395,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     </div>
     {design&&<DvReaderBar hidden={hidden} eye={()=>{setHidden(v=>!v);setRevealed(new Set());}} options={()=>setDvSheet("options")} play={play} playing={player.playing} mistakes={()=>setDvSheet("mistakes")} mic={mic} longPress={()=>setDvSheet("mic")} active={voice.phase==="active"} disabled={voice.phase==="loading"||voice.phase==="finishing"} stream={voice.stream}/>}
     {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} hidden={hidden} setHidden={setHidden} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
+    {design&&dvSheet==="personalize"&&<DvOptionsSheet first mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} hidden={hidden} setHidden={setHidden} reciter={reciter} openReciter={()=>{personalized();setDvSheet(null);setSheet("reciter");}} close={()=>{personalized();setDvSheet(null);}}/>}
     {design&&dvSheet==="mistakes"&&<DvMistakesSheet chapters={chapters} jump={key=>void dvMistakeJump(key,false)} practise={key=>void dvMistakeJump(key,true)} qari={key=>void dvMistakeQari(key)} close={()=>{dvQariGeneration.current++;audio.current?.pause();setDvSheet(null);}}/>}
     {design&&dvSheet==="mic"&&<DvMicActions sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
     {design&&verseMenu&&<DvVerseBar verse={verseMenu.verse} anchor={verseMenu.anchor} at={verseMenu.at} bookmarked={verseBookmarked(verseMenu.verse)} reviewing={isMarkedForReview(verseMenu.verse)} repeating={loopVerse===verseMenu.verse&&player.playing} close={()=>setVerseMenu(null)} actions={{

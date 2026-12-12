@@ -6,6 +6,7 @@ import { MosqueIcon, MoreIcon } from "./dock-icons";
 import { DOCK_TABS, ACTIVE_SLOT, INACTIVE_SLOT, dockTab, dockOffset } from "./dock-rules";
 import { continueReading } from "@/lib/home/home-data";
 import { reciteChaptersOptions } from "@/lib/recite/data";
+import { triggerHaptic, triggerTick } from "@/lib/theme";
 
 /** Mounted by AppLayout, never by a leaf page: route changes preserve the moving pill. */
 export function NewDock() {
@@ -18,10 +19,12 @@ export function NewDock() {
   useEffect(() => () => clearTimeout(timer.current), []);
   const press = (index: number) => {
     clearTimeout(timer.current);
+    if (index !== active) void triggerTick();
     setPressed(index);
     timer.current = setTimeout(() => setPressed(null), 100);
   };
   const openReader = () => {
+    void triggerHaptic("medium");
     const spot = continueReading(chapters);
     void navigate({ to: "/app/quran", search: { s: spot?.surah ?? 1, v: spot?.ayah ?? 1, voice: "smart" } });
   };

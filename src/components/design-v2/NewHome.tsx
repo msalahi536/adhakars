@@ -1,14 +1,15 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { triggerHaptic, triggerTick } from "@/lib/theme";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Repeat2 } from "lucide-react";
 import { PageHeader } from "./PageHeader";
 import { MosqueIcon } from "./dock-icons";
 import { useHomeDemo } from "./design-gate";
-import { DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
+import { SAMPLE_TAJWEED, DEMO_TAJWEED, DEMO_READING, DEMO_HIFZ, DEMO_ADHKAR, DEMO_MORNING_ADHKAR, hifzCaption, historyBarHeight } from "./home-demo";
 import { HomeSky } from "@/components/home/HomeSky";
 import { TajweedFan } from "@/components/home/TajweedFan";
-import { adhkarToday, continueReading, countdown, hifzToday, nextSalah, useTajweedToday, type NextSalah } from "@/lib/home/home-data";
+import { adhkarToday, isEveningAdhkarTime, continueReading, countdown, hifzToday, nextSalah, useTajweedToday, type NextSalah } from "@/lib/home/home-data";
 import { reciteChaptersOptions } from "@/lib/recite/data";
 import { quranIndexOptions } from "@/lib/hifz/program";
 import { loadState, type HifzState } from "@/lib/hifz";
@@ -28,13 +29,15 @@ function RisingLine() {
   return <svg className="nh-line" width="64" height="40" viewBox="0 0 64 40" fill="none" aria-hidden="true"><defs><linearGradient id={glow} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#E98A9B" stopOpacity="0.32"/><stop offset="55%" stopColor="#E98A9B" stopOpacity="0.12"/><stop offset="100%" stopColor="#E98A9B" stopOpacity="0"/></linearGradient></defs><path d="M2 22 C 9 15, 15 13, 22 16 C 29 19, 34 23, 41 21 C 48 19, 54 12, 62 6 L 62 40 L 2 40 Z" fill={`url(#${glow})`}/><path d="M2 22 C 9 15, 15 13, 22 16 C 29 19, 34 23, 41 21 C 48 19, 54 12, 62 6" stroke="#E5788C" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 function Card({ title, icon, tone, children, onClick }: { title: string; icon: ReactNode; tone: string; children: ReactNode; onClick: () => void }) {
-  return <button className={`nh-card nh-${tone}`} onClick={onClick}><span className="nh-card-title"><span className="nh-icon">{icon}</span>{title}</span><span className="nh-card-bottom">{children}</span></button>;
+  return <button className={`nh-card nh-${tone}`} onClick={() => { void triggerTick(); onClick(); }}><span className="nh-card-title"><span className="nh-icon">{icon}</span>{title}</span><span className="nh-card-bottom">{children}</span></button>;
 }
 export function NewHome() {
   const navigate = useNavigate();
   const demo = useHomeDemo();
   const realToday = useTajweedToday();
-  const today = demo ? DEMO_TAJWEED : realToday;
+  // Before the first recitation the meter shows a clearly labelled sample (owner's choice) instead of an empty dash.
+  const sample = !demo && realToday.accuracy === null;
+  const today = demo ? DEMO_TAJWEED : sample ? SAMPLE_TAJWEED : realToday;
   const chapters = useQuery(reciteChaptersOptions).data;
   const [hifzState, setHifzState] = useState<HifzState | null>(null);
   const index = useQuery({ ...quranIndexOptions, enabled: hifzState !== null }).data;
@@ -55,7 +58,7 @@ export function NewHome() {
   const realSpot = continueReading(chapters);
   const spot = demo ? DEMO_READING : realSpot;
   const review = demo ? DEMO_HIFZ : hifzToday(hifzState, index);
-  const adhkar = demo ? DEMO_ADHKAR : adhkarToday(new Date(), salah?.asrMinutes);
+  const adhkar = demo ? (isEveningAdhkarTime(new Date(), salah?.asrMinutes, salah?.fajrMinutes) ? DEMO_ADHKAR : DEMO_MORNING_ADHKAR) : adhkarToday(new Date(), salah?.asrMinutes, salah?.fajrMinutes);
   const prayerName = demo ? "Asr" : salah?.name ?? "Salah";
   const prayerCountdown = demo ? "1h 12m" : salah ? countdown(salah.inMinutes) : null;
   const prayerTime = demo ? "3:24 PM" : salah ? salah.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Set your location";
@@ -64,7 +67,7 @@ export function NewHome() {
   return <><HomeSky /><main className="new-home" data-testid="new-home" data-refresh={updated}>
     {demo && <span className="nh-demo-pill">Demo data</span>}
     <PageHeader title="Assalamu alaikum" showName/>
-    <button className="nh-hero" onClick={() => openReader(true)} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong className={today.accuracy === null ? "nh-score-empty" : ""}>{today.accuracy ?? "—"}<small>%</small></strong><span>{today.accuracy === null ? <>Recite to see<br/>today's tajweed score</> : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><span className="nh-fan-wrap"><TajweedFan rules={today.rules}/></span></button>
+    <button className="nh-hero" onClick={() => { void triggerHaptic("medium"); openReader(true); }} aria-label="Recite to check today's Tajweed accuracy"><span className="nh-score"><strong>{today.accuracy ?? 99}<small>%</small></strong><span>{sample ? <>Sample score<br/>Recite to see yours</> : <>Today's Tajweed<br/>Accuracy • {today.verses} verses</>}</span></span><span className="nh-fan-wrap"><TajweedFan rules={today.rules}/></span></button>
     <section className="nh-grid" aria-label="Your day">
       <Card title="Continue" icon={<BookOpen size={22} strokeWidth={1.6}/>} tone="sage" onClick={() => openReader()}><span className="nh-hint">{spot ? `Page ${spot.page}` : ""}</span><span className="nh-value">{spot ? <>{spot.percent ?? "—"}<small>%</small></> : "Start"}</span><span className="nh-caption">{spot ? `${spot.name} · Ayah ${spot.ayah}` : "Open the Quran"}</span><Gauge value={spot?.percent ?? 0}/></Card>
       <Card title="Salah" icon={<MosqueIcon/>} tone="amber" onClick={() => void navigate({ to: "/app/salah" })}><span className="nh-value nh-prayer">{prayerName}{prayerCountdown && <small>in {prayerCountdown}</small>}</span><span className="nh-caption">{prayerTime}</span><span className="nh-dots" aria-label={`${passedPrayers} prayers passed today`}>{[0,1,2,3,4].map(i => <i key={i} className={i < passedPrayers ? "is-filled" : ""}/>)}</span></Card>

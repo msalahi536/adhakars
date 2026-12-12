@@ -50,3 +50,11 @@ body:has(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)) div[data-sta
 @media (prefers-reduced-motion: reduce) {
   :is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet)[data-state] { animation-duration: 1ms !important; }
 }
+
+/* Every other popup in the app gets the same grabber, so people know they can swipe it away
+   (sheets.ts does the drag). Popups that draw their own handle are left alone. */
+[role="dialog"][data-state]:not(:is(.dv-sheet, .dv-goto, .dl-sheet, .rp-sheet, .qh-sheet, .more-stats-sheet)):not([data-vaul-drawer]):not([data-no-swipe]):not(:has(> .dhs-handle))::before {
+  content: ""; position: absolute; z-index: 2; top: 8px; left: 50%; translate: -50% 0;
+  width: 36px; height: 5px; border-radius: 3px; background: color-mix(in oklab, currentColor 22%, transparent); pointer-events: none;
+}
+[role="dialog"][data-state].is-dragging { touch-action: none; user-select: none; }

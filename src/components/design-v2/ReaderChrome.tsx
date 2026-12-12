@@ -13,7 +13,7 @@ import { ADDED_CLIP, mistakeCount } from "@/components/recite/ai-feedback";
 import { useMistakes } from "@/lib/recite/use-mistakes";
 import { clearMistakes } from "@/lib/recite/mistake-log";
 import type { Chapter } from "@/lib/quran";
-import type { ReaderPreferences } from "@/components/quran-v2/ReaderSheets";
+import type { CheckingLevel, ReaderPreferences } from "@/components/quran-v2/ReaderSheets";
 import { mistakeExplanation } from "@/components/quran-v2/ReaderSheets";
 import { ayatRangeLabel, DV_MUSHAF_STYLES, DV_MUSHAF_THEMES, judgedAyat, plural, sessionAccuracy, type DvMushafStyle, type DvMushafTheme } from "./reader-v2-rules";
 import "./reader-v2.css";
@@ -79,7 +79,12 @@ export function DvMicActions({ sheikh, echo, close }: { sheikh: () => void; echo
   </DvSheet>;
 }
 
-export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, prefs, change, hidden, setHidden, reciter, openReciter, close }: {
+const LEVEL_CHOICES: [CheckingLevel, string, string][] = [["beginner", "Beginner", "Clear mistakes only"], ["standard", "Standard", "Recommended"], ["strict", "Strict", "Harakat too · beta"]];
+
+/** The Mushaf options. `first` turns it into the one-time "Personalize your mushaf" sheet shown the first time
+ *  the reader opens: a short intro, the checking level as well, and a Done button. */
+export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, prefs, change, hidden, setHidden, reciter, openReciter, close, first = false }: {
+  first?: boolean;
   mushafStyle: DvMushafStyle; setMushafStyle: (s: DvMushafStyle) => void;
   theme: DvMushafTheme; setTheme: (t: DvMushafTheme) => void; prefs: ReaderPreferences; change: (p: Partial<ReaderPreferences>) => void;
   hidden: boolean; setHidden: (hidden: boolean) => void;
@@ -88,7 +93,9 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
   const r = findReciter(reciter), name = reciterName(r), photo = localReciterPhoto(name) ?? reciterPhoto(r);
   const toggle = (key: "tajweed" | "highlight" | "translation" | "follow", label: string, help?: string) =>
     <label className={`dv-toggle${help ? " dv-memorize-toggle" : ""}`}>{help ? <span>{label}<small>{help}</small></span> : label}<Switch aria-label={label} checked={prefs[key]} onCheckedChange={v => change({ [key]: v })}/></label>;
-  return <DvSheet title="Mushaf" close={close}>
+  const level: CheckingLevel = prefs.level ?? (prefs.strictHarakat ? "strict" : "standard");
+  return <DvSheet title={first ? "Personalize your mushaf" : "Mushaf"} close={close} className={first ? "dv-personalize" : ""}>
+    {first && <p className="dv-personalize-intro">Set it up the way you like to read. You can change any of this later from the options button.</p>}
     <h3>Style</h3>
     <div className="dv-mode-row" role="radiogroup" aria-label="Mushaf text style">
       {DV_MUSHAF_STYLES.map(s => <button type="button" role="radio" aria-checked={mushafStyle === s.id} key={s.id} className={mushafStyle === s.id ? "is-on" : ""} onClick={() => setMushafStyle(s.id)}>{s.label}<small>{s.hint}</small></button>)}
@@ -104,6 +111,12 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
       <button type="button" role="radio" aria-checked={prefs.paging === "swipe"} className={prefs.paging === "swipe" ? "is-on" : ""} onClick={() => change({ paging: "swipe", ...(prefs.layout === "Translation" ? { layout: "Mushaf text" as const } : {}) })}>Pages<small>15-line mushaf</small></button>
       <button type="button" role="radio" aria-checked={prefs.paging === "scroll"} className={prefs.paging === "scroll" ? "is-on" : ""} onClick={() => change({ paging: "scroll", ...(prefs.layout === "Framed mushaf" ? { layout: "Mushaf text" as const } : {}) })}>Scroll<small>Continuous vertical</small></button>
     </div>
+    {first && <>
+      <h3>Checking level</h3>
+      <div className="dv-mode-row is-three" role="radiogroup" aria-label="Checking level">
+        {LEVEL_CHOICES.map(([id, label, hint]) => <button type="button" role="radio" aria-checked={level === id} key={id} className={level === id ? "is-on" : ""} onClick={() => change({ level: id, strictHarakat: id === "strict" })}>{label}<small>{hint}</small></button>)}
+      </div>
+    </>}
     {toggle("tajweed", "Tajweed colors")}
     {toggle("highlight", "Word-by-word highlight")}
     {toggle("follow", "Move page with recitation", "Turn pages and scroll to the word being recited")}
@@ -118,6 +131,7 @@ export function DvOptionsSheet({ mushafStyle, setMushafStyle, theme, setTheme, p
       <span className="dv-reciter-photo">{photo ? <img src={photo} alt="" width="28" height="28"/> : name.split(" ").map(n => n[0]).slice(0, 2).join("")}</span>
       <span>{name}</span><ChevronRight size={16}/>
     </button>
+    {first && <button type="button" className="dv-personalize-done" onClick={close}>Done</button>}
   </DvSheet>;
 }
 

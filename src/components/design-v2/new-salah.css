@@ -6,7 +6,7 @@
   --ns-green: #4e8f6e; --ns-divider: rgba(15,23,42,.07); --ns-highlight: #e9f3ec;
   --ns-shadow: 0 0 0 .5px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.08), 0 6px 14px -4px rgba(15,23,42,.12);
   position: relative; z-index: 1; width: var(--new-design-page-width); min-height: 0;
-  height: calc(100% - max(12px,11 * var(--ns-unit)) - 82 * var(--ns-unit));
+  height: calc(100% - max(12px,11 * var(--ns-unit)) - 82 * var(--ns-unit) - env(safe-area-inset-bottom, 0px));
   margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column;
   padding: max(calc(78 * var(--ns-unit)), calc(env(safe-area-inset-top,0px) + 14px)) calc(20 * var(--ns-unit)) 0;
   font-family: var(--font-new-home); color: var(--ns-ink); overflow: visible;
