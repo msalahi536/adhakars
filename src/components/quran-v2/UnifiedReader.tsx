@@ -39,7 +39,7 @@ import { isMarkedForReview, markVerseForReview, verseBox, verseKeyOf, verseShare
 import { DvTafsirSheet, DvVerseBar, type VerseAnchor } from "@/components/design-v2/VerseActions";
 import { ReciterPicker } from "@/components/design-v2/ReciterPicker";
 import { creditHifzReview } from "@/lib/recite/hifz-credit";
-import {DvMicActions,DvOptionsSheet,DvReciteNotice,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
+import {DvMicActions,DvOptionsSheet,DvPersonalizeSheet,DvReciteNotice,DvReaderBar,DvReaderHeader,DvMistakesPill,DvMistakesSheet,DvScoreChip,DvSummarySheet} from "@/components/design-v2/ReaderChrome";
 import {withTajweedDefault,DV_STYLE_KEY,DV_SMOOTH_INK,DV_THEME_KEY,dvMushafStyle,dvMushafTheme,type DvMushafStyle,type DvMushafTheme} from "@/components/design-v2/reader-v2-rules";
 import "./reader.css";
 const verseLocation=offlineVerseLocation;
@@ -413,7 +413,7 @@ export function UnifiedReader({chapterId=1,verse=1,initialPage,initialMode,back,
     </div>
     {design&&<DvReaderBar hidden={hidden} eye={()=>{setHidden(v=>!v);setRevealed(new Set());}} options={()=>setDvSheet("options")} play={play} playing={player.playing} mistakes={()=>setDvSheet("mistakes")} mic={mic} longPress={()=>setDvSheet("mic")} active={voice.phase==="active"} disabled={voice.phase==="loading"||voice.phase==="finishing"} stream={voice.stream}/>}
     {design&&dvSheet==="options"&&<DvOptionsSheet mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} hidden={hidden} setHidden={setHidden} reciter={reciter} openReciter={()=>{setDvSheet(null);setSheet("reciter");}} close={()=>setDvSheet(null)}/>}
-    {design&&dvSheet==="personalize"&&<DvOptionsSheet first mushafStyle={dvTextStyle} setMushafStyle={setDvTextStyle} theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} hidden={hidden} setHidden={setHidden} reciter={reciter} openReciter={()=>{personalized();setDvSheet(null);setSheet("reciter");}} close={()=>{personalized();setDvSheet(null);}}/>}
+    {design&&dvSheet==="personalize"&&<DvPersonalizeSheet theme={dvTheme} setTheme={setDvTheme} prefs={prefs} change={change} close={()=>{personalized();setDvSheet(null);}}/>}
     {design&&dvSheet==="notice"&&<DvReciteNotice start={()=>{try{localStorage.setItem(RECITE_NOTICE_KEY,"1");}catch{/* storage may be restricted */}setDvSheet(null);setTimeout(mic,0);}} close={()=>setDvSheet(null)}/>}
     {design&&dvSheet==="mistakes"&&<DvMistakesSheet sessionTips={tips.length} sessionUnsure={result?result.words.filter(w=>w.status==="unsure").length:0} openSession={result?()=>setDvSheet("summary"):undefined} chapters={chapters} jump={key=>void dvMistakeJump(key,false)} practise={key=>void dvMistakeJump(key,true)} qari={key=>void dvMistakeQari(key)} close={()=>{dvQariGeneration.current++;audio.current?.pause();setDvSheet(null);}}/>}
     {design&&dvSheet==="mic"&&<DvMicActions sheikh={()=>{setDvSheet(null);voice.cancel();quranPlayer.pause();setSheet("sheikh");}} echo={()=>{setDvSheet(null);setSheet("echo");}} close={()=>setDvSheet(null)}/>}
